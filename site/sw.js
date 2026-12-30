@@ -1,5 +1,5 @@
 /* Açılmış sayfaları çevrimdışı da çalıştırır. Kod önce ağdan gelir; böylece yeni uygulama ve düzeltmeler hemen görünür. */
-const AD = 'tekrar-ussu-v1', CEKIRDEK = ['./', 'app.css', 'app.js', 'katalog.js', 'ortak/kopru.js', 'manifest.webmanifest', 'ikon/ikon-192.png'];
+const AD = 'tekrar-ussu-v2', CEKIRDEK = ['./', 'app.css', 'app.js', 'katalog.js', 'ortak/kopru.js', 'ortak/tank/motor.js', 'ortak/tank/tank.css', 'gunluk/', 'gunluk/gunluk.js', 'gunluk/secim.js', 'gunluk/gunluk.css', 'gunluk/banka.js', 'manifest.webmanifest', 'ikon/ikon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(AD).then(c => c.addAll(CEKIRDEK)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('tekrar-ussu-') && x !== AD).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

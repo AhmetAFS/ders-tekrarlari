@@ -7,17 +7,25 @@ Birden çok profil, telefon desteği, ana ekrana ekleme ve çevrimdışı açıl
 
 - `site/` yayınlanan klasör
   - `katalog.js` uygulama listesi
-  - `app.js`, `app.css` ana ekran, profiller, yedek
+  - `app.js`, `app.css` ana ekran, profiller, sınav takvimi, veli özeti, yedek
+  - `gunluk/` Bugünün tekrarı: `secim.js` seçim ve aralıklı tekrar kuralları, `gunluk.js` ekran, `banka.js` toplanan sorular (elle değiştirilmez)
   - `ortak/kopru.js` her uygulamanın kaydını profile göre ayırır, öğrencinin adını verir, dönüş çubuğunu koyar
-  - `apps/<id>/` uygulamalar
+  - `ortak/tank/` dört tank oyununun ortak motoru ve görünümü
+  - `apps/<id>/` uygulamalar; tank oyunlarında yalnızca `index.html` ve `sorular.js` vardır
 - `araclar/ekle.py` yeni uygulama ekleme aracı
+- `araclar/banka.py` soruları uygulamalardan toplayıp `site/gunluk/banka.js` dosyasını yazar (Google Chrome gerekir)
+
+Profil kaydı `tu:m:<profil>` içinde durur: `son` uygulamaların son açılışı, `gun` çalışılan günler, `sinav` sınav tarihleri, `yedek` son yedek zamanı.
 
 ## Yeni uygulama eklemek
 
 1. `python3 araclar/ekle.py yeni-oyun ~/Downloads/yeni-oyun.html`
 2. Aracın uyarılarını düzelt. Sabit ad yerine JavaScript'te `TU.ad` ya da `TU.ek('in')` ("Deniz’in"), HTML'de `<span data-tu-ad="in"></span>` kullan. Kişi ve okul adlarını, sayfada geçmemesi gerekenler olarak `yasakli-kelimeler.txt` dosyasına satır satır yaz; bu dosya depoya girmez.
 3. Yazdırdığı kaydı `site/katalog.js` listesine ekle, `ilerleme` hesabını yaz (0 ile 1 arası).
-4. Yerelde dene: `python3 -m http.server 8765 --directory site`
-5. `main` dalına gönder. GitHub Actions kendiliğinden yayınlar.
+4. Soruları günlük tekrara kat: uygulamanın sayfasına `window.TU_BANKA = () => [{ i: kimlik, k: konu, q: soru, o: [şıklar], d: doğru şık, e: açıklama }]` ekle (yazılı soruda `o` ve `d` yerine `y: [kabul edilen cevaplar]`), sonra `python3 araclar/banka.py` çalıştır. Zorlanılan soruların öne gelmesi için katalogda `durum` işlevini yaz. Soru metni değişince de aynı komutu çalıştır.
+5. Yerelde dene: `python3 -m http.server 8765 --directory site`
+6. `main` dalına gönder. GitHub Actions kendiliğinden yayınlar.
 
-Yayındaki bir uygulamanın `localStorage` anahtarını ya da klasör adını değiştirme: öğrencilerin ilerlemesi kaybolur.
+Yeni tank oyunu için `site/apps/gezegen-kuvvet/` klasörünü kopyala, `sorular.js` içindeki soruları, `BOL`, `CARDS` ve `AYAR` değerlerini değiştir. `AYAR.kayit` her oyunda farklı olmalı.
+
+Yayındaki bir uygulamanın `localStorage` anahtarını, klasör adını ya da soru kimliklerini değiştirme: öğrencilerin ilerlemesi kaybolur.

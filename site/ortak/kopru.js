@@ -21,7 +21,7 @@
   function iz() {
     if (Date.now() - izT < 20000) return; izT = Date.now();
     const m = j('tu:m:' + pr.id, {}), d = new Date(), g = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    m.son = { ...m.son, [uyg]: izT }; m.gun = [...new Set([...(m.gun || []), g])].slice(-60);
+    if (uyg && uyg !== 'index.html') m.son = { ...m.son, [uyg]: izT }; m.gun = [...new Set([...(m.gun || []), g])].slice(-60);
     try { yaz.call(L, 'tu:m:' + pr.id, JSON.stringify(m)); } catch { }
   }
 
@@ -35,9 +35,10 @@
     return pr.ad + '’' + ({ in: (acik ? 'n' : '') + dort + 'n', e: (acik ? 'y' : '') + iki, i: (acik ? 'y' : '') + dort, den: ('fstkçşhp'.includes(son) ? 't' : 'd') + iki + 'n' }[tur] || '');
   }
   const cik = () => { location.href = KOK.href; };
-  window.TU = Object.freeze({ ad: pr.ad, ek, cik, kok: KOK.href });
+  window.TU = Object.freeze({ ad: pr.ad, sinif: pr.sinif, ek, cik, kok: KOK.href, meta: () => j('tu:m:' + pr.id, {}) });
 
   const hazir = () => {
+    if (!document.documentElement.lang) document.documentElement.lang = 'tr';
     document.querySelectorAll('[data-tu-ad]').forEach(e => { e.textContent = ek(e.dataset.tuAd); });
     if (betik.dataset.cubuk === 'yok') return;
     const s = document.createElement('style');

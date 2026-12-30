@@ -14,7 +14,7 @@
    PICTURE: kâğıt ızgara üstünde uçuş rotası çizen üstten görünüş jet
    COLOUR and TYPE: zeytin #3b4634 baskın, kâğıt #e9ebe4, sinyal turuncusu #e0532c; Barlow Condensed + Barlow
    LAYOUT: zeytin üst bant ve sekmeler; görev kartları ızgarası; görev ekranında soru + yan panel; dar ekranda üst üste */
-:root{color-scheme:light dark;--ol:#3b4634;--ol2:#4a5741;--ol3:#2c3527;--pap:#e9ebe4;--bg:light-dark(#f3f4ef,#171b15);--card:light-dark(#ffffff,#21271e);--sunk:light-dark(#eceee7,#1c2119);--ink:light-dark(#1b1f18,#e8eae3);--mut:light-dark(#5c6555,#a3ab9b);--ln:light-dark(#d6d9cf,#343b2f);--acc:#e0532c;--accd:light-dark(#b8401f,#ff7a52);--ok:light-dark(#2f7a3a,#7cc987);--okb:light-dark(#e4f2e3,#1f3322);--no:light-dark(#b3261e,#ff8a80);--nob:light-dark(#fbe6e3,#3a1f1c)}
+:root{color-scheme:light dark;--ol:#3b4634;--ol2:#4a5741;--ol3:#2c3527;--pap:#e9ebe4;--bg:light-dark(#f3f4ef,#171b15);--card:light-dark(#ffffff,#21271e);--sunk:light-dark(#eceee7,#1c2119);--ink:light-dark(#1b1f18,#e8eae3);--mut:light-dark(#5c6555,#a3ab9b);--ln:light-dark(#d6d9cf,#343b2f);--acc:#c8431c;--accd:light-dark(#b8401f,#ff7a52);--ok:light-dark(#2f7a3a,#7cc987);--okb:light-dark(#e4f2e3,#1f3322);--no:light-dark(#b3261e,#ff8a80);--nob:light-dark(#fbe6e3,#3a1f1c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -87,7 +87,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .mc h4{font-size:21px}
 .mc p{margin:0;font-size:14px;color:var(--mut)}
 .mc .ft{display:flex;align-items:center;gap:8px;margin-top:auto}
-.stars{color:var(--acc);font-size:18px;letter-spacing:2px}.stars .e{color:var(--ln)}
+.stars{color:var(--acc);font-size:18px;letter-spacing:2px}.stars .e{color:light-dark(#7d8374,#7f8a75)}
 .mc.done{border-color:var(--ol2)}
 .mc.fin{background:var(--ol);color:#fff;border-color:var(--ol)}.mc.fin p{color:#c9d0bf}.mc.fin .no{background:var(--acc)}
 .mc.lock{opacity:.75}
@@ -423,6 +423,8 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const norm=s=>String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/\s*\/\s*/g," / ").replace(/[.!?]+$/,"").replace(/\s+/g," ").trim();
 const nf=(v,d)=>v.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
 const B={};MS.forEach(m=>{B[m.id]=m.q().map((q,i)=>Object.assign({},q,{id:m.id+":"+i}))});
+/* Günlük tekrar bankası için (araclar/banka.py) */
+window.TU_BANKA=()=>["be","ten","time","reg","irr1","irr2","v1","v2"].flatMap(m=>B[m].filter(q=>q.t==="mc"||q.t==="w").map(q=>{const k=MS.find(x=>x.id===m).t,p=(q.k?`<small>${esc(q.k)}</small><br>`:"")+esc(q.p).replace(/_{3,}/g,'<span class="bsl"></span>')+(q.tr&&!q.p.includes(q.tr)?` <small>(${esc(q.tr)})</small>`:"");return Object.assign({i:q.id,k,q:p,e:esc(q.ex)},q.t==="mc"?{o:q.o.map(esc),d:0}:{y:q.a})}));
 
 /* Kayıt */
 const KEY="pilot-akademisi-en-v1";

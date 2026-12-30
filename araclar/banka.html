@@ -1,0 +1,44 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Banka toplayıcı</title>
+<body>
+<script>onerror = m => fetch('/', { method: 'POST', body: JSON.stringify({ cik: {}, hata: ['sayfa: ' + m] }) }); onunhandledrejection = e => onerror(e.reason);</script>
+<script src="katalog.js"></script>
+<script>
+/* Uygulamaları tek tek gizli çerçevede açar, sorularını ortak biçime çevirir. banka.py çalıştırır.
+   Soru: { i: kimlik, k: konu, q: soru (HTML), o: şıklar (HTML), d: doğru şık } ya da { i, k, q, y: [kabul edilen yazılı cevaplar] }
+   e: açıklama (HTML), x: metin (HTML), b: birim. Uygulama window.TU_BANKA işlevi yazarsa o kullanılır. */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const tohum = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return () => (h = (h * 1103515245 + 12345) >>> 0) / 2 ** 32; };
+const sec = (a, n, t) => { const r = tohum(t), b = a.slice(), c = []; while (c.length < n && b.length) c.push(b.splice(Math.floor(r() * b.length), 1)[0]); return c; };
+const rak = n => n >= 20 ? n / 10 : n % 10; // 17 ve 70 aynı kökten: en öğretici çeldirici
+const sayiYakin = (it, L) => [...L.filter(x => rak(x.n) === rak(it.n)), ...sec(L.filter(x => rak(x.n) !== rak(it.n) && (x.n > 12) === (it.n > 12)), 3, it.id)].slice(0, 3);
+const GORSEL = /görsel|şekilde|şekil |grafi|haritada|tabloda|resimde|dinamometre.*(göster|okun)/i; // çizim olmadan anlaşılmayan sorular
+const tankSor = E => E('Q').filter(q => !q.fig && (q.kind === 'mc' || q.kind === 'write')).map(q => ({ i: q.id, k: E('BOL')[q.b].t, q: q.p + (q.hint ? `<br><small>${q.hint}</small>` : ''), ...(q.kind === 'mc' ? { o: q.o.map(esc), d: q.a, s: q.fixed ? 1 : 0 } : { y: q.acc }), e: q.exp, x: q.ctx ? esc(q.ctx) : '' }));
+const CEVIR = {
+  'birlikte-tanklari': tankSor, 'birlikte-tekrar': tankSor, 'gezegen-kuvvet': tankSor,
+  'kelime-tanklari': E => E('W').flatMap((w, i) => ['def', 'sent', 'write'].map(t => {
+    const baska = sec(E(`W.map((_,j)=>j).filter(j=>j!==${i}&&!blocked(${i},j))`), 3, w.id + t).map(j => E('W')[j].h), m = E(`mask(W[${i}].${t === 'sent' ? 'sent' : 'def'},${i})`), e = `<b>${esc(w.h)}</b> ${esc(w.pos)}: ${esc(w.def)}`;
+    return { i: `${i}:${t}`, k: 'Kelimeler', q: (t === 'sent' ? 'Boşluğa hangi kelime gelir?' : t === 'def' ? 'Bu tanım hangi kelimenin?' : 'Bu tanımın kelimesini İngilizce yaz.') + `<br>${m}`, ...(t === 'write' ? { y: E(`[...ACC[${i}]]`) } : { o: [w.h, ...baska].map(esc), d: 0 }), e };
+  })),
+  'sushi-din': E => E('Q').filter(q => q.type === 'mc').map(q => ({ i: String(q.id), k: E('SECS')[q.s], q: q.q, o: q.opts, d: q.a, s: q.fixed ? 1 : 0, e: q.teach })),
+  'lego-matematik': E => E('ATOLYE').flatMap(a => { let n = 0; return a.b.flatMap(b => b.s.map(q => [a.id + n++, a, b, q])); }).filter(([, , , q]) => q.f?.length === 1 && !q.svg && !/<svg|<table/.test(q.q)).map(([i, a, b, q]) => {
+    const f = q.f[0], kb = [].concat(f.a); if (b.on && /<svg|<table|<img/.test(b.on)) return null;
+    return { i, k: a.t, q: q.q, ...(f.o ? { o: f.o, d: f.o.findIndex(o => kb.includes(o)), s: 1 } : { y: kb, b: f.l || '' }), e: q.c, x: b.on || '' };
+  }).filter(q => q && q.d !== -1),
+  'deutsch-mission': E => E('MODS').flatMap(m => { const L = E('ITEMS')[m.id], ad = it => E(`full`)(m.id, it); return L.map(it => { const aday = L.filter(x => x !== it && ad(x) !== ad(it) && x.tr !== it.tr); return { i: m.id + ':' + it.id, k: m.name, q: m.id === 'num' ? `Almanca <b>${it.n}</b> nasıl yazılır?` : `“${esc(it.tr)}” Almanca nasıl denir?`, o: [ad(it), ...(m.id === 'num' ? sayiYakin(it, aday).map(ad) : sec(aday.map(ad), 3, m.id + it.id))].map(esc), d: 0, e: `<b>${esc(ad(it))}</b>: ${esc(it.tr)}. ${esc(it.use || it.tip || '')}` }; }); }),
+  'haritasiz-gun': E => E('SEKTOR').flatMap(s => s.soru.flatMap(q => q.f || q.h ? [] : q.t === 'sec' ? [{ i: q.id, k: s.ad, q: q.q, o: q.o, d: q.sabit ? q.d : 0, s: q.sabit ? 1 : 0, e: q.e }] : q.t === 'sayi' ? [{ i: q.id, k: s.ad, q: q.q, y: [String(q.a)], b: q.br, e: q.e }] : q.t === 'dy' ? q.m.map(([m, d, n], j) => ({ i: q.id + '/' + j, k: s.ad, q: `Doğru mu, yanlış mı?<br>${m}`, o: ['Doğru', 'Yanlış'], d: d ? 0 : 1, s: 1, e: n })) : [])),
+};
+(async () => {
+  const P = { id: 'bankatoplayici', ad: 'Banka', av: 0, sinif: 6 }; localStorage.setItem('tu:profiller', JSON.stringify([P])); localStorage.setItem('tu:aktif', P.id);
+  const cik = {}, hata = [];
+  for (const u of KATALOG) {
+    if (u.tur !== 'tekrar') continue;
+    const f = document.createElement('iframe'); f.src = `apps/${u.id}/`; const l = new Promise(r => { f.onload = r; setTimeout(r, 8000); }); (document.body || document.documentElement).append(f); await l;
+    try { const E = c => f.contentWindow.eval(c); let T = f.contentWindow.TU_BANKA ? f.contentWindow.TU_BANKA() : CEVIR[u.id]?.(E); if (!T?.length) throw 'soru yok: TU_BANKA işlevi yaz';
+      T = T.filter(q => !GORSEL.test(q.q + ' ' + (q.x || ''))); T.forEach(q => { if (!q.q || !(q.o ? q.o[q.d] && new Set(q.o).size === q.o.length : q.y?.length)) hata.push(`${u.id} ${q.i}: bozuk soru`); for (const a of ['e', 'x', 'b', 's']) if (!q[a]) delete q[a]; });
+      if (new Set(T.map(q => q.i)).size !== T.length) hata.push(u.id + ': yinelenen kimlik'); cik[u.id] = JSON.parse(JSON.stringify(T));
+    } catch (e) { hata.push(`${u.id}: ${e.message || e}`); }
+    f.remove();
+  }
+  await fetch('/', { method: 'POST', body: JSON.stringify({ cik, hata }) });
+})();
+</script>

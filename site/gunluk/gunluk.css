@@ -1,0 +1,22 @@
+.gb{max-width:680px;margin:0 auto}
+.cub{display:flex;gap:5px;margin-bottom:22px}
+.cub i{flex:1;height:10px;border-radius:5px;background:var(--cizgi)}
+.cub i.s{background:var(--sari)}.cub i.d{background:#23804a}.cub i.y{background:#c4452f}
+.nr{font-size:15px;color:var(--sonuk);margin-bottom:10px}.nr b{color:var(--yazi);margin-right:4px}
+.et{background:var(--sari);color:#13233a;border-radius:5px;padding:1px 7px;font-size:13px;font-weight:600;white-space:nowrap}
+.mt{background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:12px 14px;font-size:16px;margin-bottom:14px}
+.so{font-size:clamp(20px,5.4vw,25px);line-height:1.4;font-weight:600;outline:0}.so small{font-size:15px;font-weight:400;color:var(--sonuk)}
+.bsl,.blank{display:inline-block;min-width:3.4em;height:1.1em;border-bottom:3px solid var(--vurgu);color:transparent;vertical-align:baseline}
+.sk{display:grid;gap:10px;margin-top:22px}.sk.iki{grid-template-columns:1fr 1fr}
+.sk button{min-height:56px;padding:12px 16px;text-align:left;border-radius:12px;border:2px solid var(--cizgi);background:var(--kart);font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.sk button.d{border-color:#23804a;background:#d8f0e0;color:#0e3a20}.sk button.y{border-color:#c4452f;background:#fbe0da;color:#5a170b}
+.sk button:disabled{cursor:default}
+#yf{display:grid;gap:12px;margin-top:22px}#yf label{display:grid;gap:6px;font-weight:600}#yf label span{font-weight:400;color:var(--sonuk)}
+.sn{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--kart);border:2px solid #23804a;display:grid;gap:8px;overflow-wrap:anywhere}
+.sn.y{border-color:#c4452f}.sn .k{color:var(--sonuk);font-size:15px}
+.ilr2{width:100%;margin-top:14px;min-height:54px}
+.bt{font-size:clamp(30px,9vw,48px);line-height:1.08;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.ac{margin:12px 0 18px;color:var(--sonuk);max-width:50ch}
+.yk{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:10px}
+.yk a{display:grid;padding:14px 16px;border-radius:12px;background:var(--kart);border:1px solid var(--cizgi);color:inherit;text-decoration:none}.yk span{color:var(--sonuk);font-size:15px}
+a.btn{color:inherit;text-decoration:none;display:inline-grid;place-items:center}a.btn.s{color:#13233a}

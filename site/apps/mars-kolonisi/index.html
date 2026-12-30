@@ -90,7 +90,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
 td input{padding:6px;font-size:16px}
 td.n{text-align:end;white-space:nowrap}
-.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:0 6px;background:var(--chip);color:var(--ok);margin-inline-start:4px}
+.tag{display:inline-block;font-size:14px;font-weight:800;border-radius:6px;padding:0 6px;background:var(--chip);color:var(--ok);margin-inline-start:4px}
 .total{display:flex;justify-content:space-between;align-items:baseline;font:800 22px "Baloo 2",sans-serif;margin-top:10px}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
 .chk input{width:24px;height:24px;flex:none;accent-color:var(--rust)}
@@ -108,6 +108,8 @@ td.n{text-align:end;white-space:nowrap}
 .scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:800;color:var(--mute)}.stack td.n{text-align:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.lbls .lbl::after{content:"";position:absolute;inset:-9px -4px}
 </style>
 </head>
 <body>

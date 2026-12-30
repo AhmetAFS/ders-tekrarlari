@@ -1,7 +1,7 @@
 /* Tank oyunlarının ortak motoru: öğren → sınav → final → garaj → arena.
    Oyun klasöründeki sorular.js bundan SONRA yüklenir; BOL, CARDS, Q ve AYAR değişkenlerini tanımlar, en sonda basla() çağırır.
    sorular.js aynı adlı bir işlev yazarsa buradaki işlevin yerine geçer (örnek: kelime-tanklari).
-   AYAR: { kayit, final, dil, hiz, kaynak, bittiMetni, sinavMetni, finalMetni, finalKurallari, durum(), finalListesi() } */
+   AYAR: { kayit, final, dil, hiz, kaynak, bittiMetni, sinavMetni, finalMetni, finalKurali, durum(), finalListesi() } */
 let S,GROUPS,SK=[],NQ=0,FINAL_N=0,LS;const QID={};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TRM={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'};

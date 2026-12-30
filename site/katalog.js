@@ -5,22 +5,38 @@
    renk     kart rengi (üstünde beyaz yazı okunmalı)
    simge    app.js içindeki SIMGE adlarından biri (yoksa ilk harf görünür)
    yeni     eklendiği tarih; 21 gün "Yeni" etiketi görünür
-   ilerleme oku(anahtar) ile uygulamanın kendi kaydını alır, 0-1 arası sayı döndürür */
-const tank = k => oku => { const n = Object.values(oku(k)?.need || {}); return n.length ? n.filter(x => x === 0).length / n.length : 0; };
+   ilerleme oku(anahtar) ile uygulamanın kendi kaydını alır, 0-1 arası sayı döndürür
+   durum    (isteğe bağlı) oku alır; soru kimliğini 'z' (zorlandı), 'g' (gördü) ya da '' yapan işlev döndürür. Günlük tekrar ve veli özeti kullanır.
+   sonuc    (isteğe bağlı) oku alır; veli özetinde görünen kısa sınav sonucu metnini döndürür */
+/* tank oyunları: öğren %25, sınav %50, final %25 */
+const tank = k => ({
+  ilerleme: oku => { const s = oku(k); if (!s) return 0; if (s.finalPassed) return 1; const n = Object.values(s.need || {}); return (s.learned || []).filter(Boolean).length / 4 * .25 + (n.length ? n.filter(x => x === 0).length / n.length * .5 : 0); },
+  durum: oku => { const n = oku(k)?.need || {}; return i => n[i] === 2 ? 'z' : n[i] === 0 ? 'g' : ''; },
+  sonuc: oku => { const s = oku(k); return s?.finalPassed ? 'Final geçildi' : s?.finalBest ? `Finalde en iyi ${s.finalBest} doğru` : s?.testDone ? 'Sınav bitti, final bekliyor' : ''; },
+});
 const KATALOG = [
   { id: 'haritasiz-gun', ad: 'Haritasız Gün', konu: 'Evimiz Dünya: koordinat, iklim, nüfus, Türk dünyası', ders: 'Sosyal', sinif: 6, tur: 'tekrar', renk: '#0b1a33', simge: 'dunya', resim: 'apps/haritasiz-gun/g/sh_k.webp', yeni: '2026-12-27',
+    durum: oku => { const d = oku('haritasiz-gun-2'), q = d?.ogr?.[d.akt]?.q || {}; return i => { const x = q[i.split('/')[0]]; return !x ? '' : x[2] === 0 ? 'z' : 'g'; }; },
+    sonuc: oku => { const d = oku('haritasiz-gun-2'), s = d?.ogr?.[d.akt]; return s?.fin ? 'Final savaşı kazanıldı' : s ? `${s.sek.filter(x => x.y > 0).length} sektör kurtarıldı` : ''; },
     ilerleme: oku => { const d = oku('haritasiz-gun-2'), s = d?.ogr?.[d.akt]; return s ? (s.sek.filter(x => x.y > 0).length * 12 + (s.fin ? 16 : 0)) / 100 : 0; } },
-  { id: 'birlikte-tekrar', ad: 'Birlikte Yaşamak Tekrarı', konu: '6.1 ünite tekrarı, yazılı soruları', ders: 'Sosyal', sinif: 6, tur: 'tekrar', renk: '#9c3d10', simge: 'tank', ilerleme: tank('sb6-birlikte-yasamak-tekrar-v1') },
-  { id: 'birlikte-tanklari', ad: 'Birlikte Yaşamak Tankları', konu: 'Gruplar, roller, kültür, toplumsal birlik', ders: 'Sosyal', sinif: 6, tur: 'tekrar', renk: '#b3301f', simge: 'tank', ilerleme: tank('sb6-birlikte-tanks-v1') },
-  { id: 'gezegen-kuvvet', ad: 'Gezegen ve Kuvvet Tankları', konu: 'Güneş sistemi, kuvvet ve hareket', ders: 'Fen', sinif: 6, tur: 'tekrar', renk: '#4b3aa8', simge: 'gezegen', ilerleme: tank('fen6-gezegen-kuvvet-tanks-v2') },
+  { id: 'birlikte-tekrar', ad: 'Birlikte Yaşamak Tekrarı', konu: '6.1 ünite tekrarı, yazılı soruları', ders: 'Sosyal', sinif: 6, tur: 'tekrar', renk: '#9c3d10', simge: 'tank', ...tank('sb6-birlikte-yasamak-tekrar-v1') },
+  { id: 'birlikte-tanklari', ad: 'Birlikte Yaşamak Tankları', konu: 'Gruplar, roller, kültür, toplumsal birlik', ders: 'Sosyal', sinif: 6, tur: 'tekrar', renk: '#b3301f', simge: 'tank', ...tank('sb6-birlikte-tanks-v1') },
+  { id: 'gezegen-kuvvet', ad: 'Gezegen ve Kuvvet Tankları', konu: 'Güneş sistemi, kuvvet ve hareket', ders: 'Fen', sinif: 6, tur: 'tekrar', renk: '#4b3aa8', simge: 'gezegen', ...tank('fen6-gezegen-kuvvet-tanks-v2') },
   { id: 'lego-matematik', ad: 'LEGO Matematik Atölyesi', konu: 'Sayılar, kesirler, cebir, geometri, alan, istatistik, olasılık', ders: 'Matematik', sinif: 5, tur: 'tekrar', renk: '#1a5fb4', simge: 'tugla', yeni: '2026-12-30',
+    durum: oku => { const s = oku('lego-matematik-v1') || {}; return i => s[i] === 2 ? 'z' : s[i] === 1 ? 'g' : ''; },
     ilerleme: oku => Object.values(oku('lego-matematik-v1') || {}).filter(x => x === 1).length / 70 },
   { id: 'pilot-akademisi', ad: 'Pilot Akademisi', konu: 'Üç zaman, düzensiz fiiller, okuma ve dinleme', ders: 'İngilizce', sinif: 6, tur: 'tekrar', renk: '#0f5e78', simge: 'jet',
+    durum: oku => { const p = oku('pilot-akademisi-en-v1') || {}; return i => p.miss?.[i] > 0 ? 'z' : p.done?.[i.split(':')[0]] ? 'g' : ''; },
+    sonuc: oku => oku('pilot-akademisi-en-v1')?.final ? 'Final geçildi' : '',
     ilerleme: oku => { const p = oku('pilot-akademisi-en-v1'); return p ? (Object.keys(p.done || {}).filter(k => k !== 'v3' && k !== 'final').length + (p.final ? 1 : 0)) / 12 : 0; } },
-  { id: 'kelime-tanklari', ad: 'Kelime Tankları', konu: 'PA1 kelimeleri: anlam, cümle, yazım', ders: 'İngilizce', sinif: 6, tur: 'tekrar', renk: '#1f6b3b', simge: 'tank', ilerleme: tank('pa1-lego-tanks-v1') },
+  { id: 'kelime-tanklari', ad: 'Kelime Tankları', konu: 'PA1 kelimeleri: anlam, cümle, yazım', ders: 'İngilizce', sinif: 6, tur: 'tekrar', renk: '#1f6b3b', simge: 'tank', ...tank('pa1-lego-tanks-v1') },
   { id: 'deutsch-mission', ad: 'Deutsch-Mission', konu: 'Selamlaşma, sayılar, okul, ülkeler', ders: 'Almanca', sinif: 6, tur: 'tekrar', renk: '#8a1538', simge: 'konusma',
+    durum: oku => { const m = oku('deutsch-mission-v1')?.mods || {}; return i => { const [a, b] = i.split(':'); return m[a]?.weak?.[b] > 0 ? 'z' : m[a]?.attempts?.length ? 'g' : ''; }; },
+    sonuc: oku => { const a = Object.values(oku('deutsch-mission-v1')?.mods || {}).flatMap(m => m.attempts || []).sort((x, y) => x.d < y.d ? 1 : -1)[0]; return a ? `Son sınav: test %${+a.mc}, yazılı %${+a.wr}` : ''; },
     ilerleme: oku => Object.values(oku('deutsch-mission-v1')?.mods || {}).filter(m => m.passed).length / 5 },
-  { id: 'sushi-din', ad: 'Sushi Ustası', konu: 'Din Kültürü 1. sınav hazırlığı, 25 soru', ders: 'Din Kültürü', sinif: 6, tur: 'tekrar', renk: '#b02a4c', simge: 'sushi', ilerleme: oku => (oku('din6_sushi_v1')?.done || []).length / 25 },
+  { id: 'sushi-din', ad: 'Sushi Ustası', konu: 'Din Kültürü 1. sınav hazırlığı, 25 soru', ders: 'Din Kültürü', sinif: 6, tur: 'tekrar', renk: '#b02a4c', simge: 'sushi',
+    durum: oku => { const s = oku('din6_sushi_v1') || {}, d = new Set((s.done || []).map(String)), t = new Set((s.tried || []).map(String)); return i => d.has(i) ? 'g' : t.has(i) ? 'z' : ''; },
+    ilerleme: oku => (oku('din6_sushi_v1')?.done || []).length / 25 },
   { id: 'mars-kolonisi', ad: 'Görev: Mars Kolonisi', konu: '3B maket planı, ölçüler, malzeme listesi', ders: 'Fen', sinif: 6, tur: 'proje', renk: '#a83a14', simge: 'kubbe',
     ilerleme: oku => Object.values(oku('marsKoloni.v1')?.done || {}).filter(Boolean).length / 24 },
   { id: 'strafor-dunya', ad: 'Strafordan Dünya', konu: '12 adımda küre maketi ve matematiği', ders: 'Fen', sinif: 6, tur: 'proje', renk: '#17695f', simge: 'dunya', ilerleme: oku => (oku('strafo-done') || []).length / 12 },
