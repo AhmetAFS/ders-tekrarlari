@@ -1,0 +1,787 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="robots" content="noindex">
+<script src="../../ortak/kopru.js"></script>
+<title>Birlikte Yaşamak Tankları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=JetBrains+Mono:wght@500;700&family=Lexend:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: LEGO instruction booklet meets field manual. One column, step tabs, one work panel. */
+:root{
+  --bg:#dde5e6; --surface:#f6f8f7; --sunk:#e7eded; --ink:#1b2320; --muted:#56635f; --line:#b7c3c1;
+  --olive:#4b5a26; --olive-ink:#ffffff; --red:#c9281d; --red-ink:#ffffff; --yellow:#f2c200; --yellow-ink:#2a2100;
+  --ok:#22682f; --ok-bg:#dcefdc; --bad:#a8231b; --bad-bg:#f7dfdc; --pic:#ffffff; --mark:#fff0a8;
+  --f-display:"Black Ops One", Impact, "Arial Black", system-ui, sans-serif;
+  --f-body:"Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#121714; --surface:#1b221e; --sunk:#232c27; --ink:#e6ebe5; --muted:#9aa79f; --line:#36433c;
+  --olive:#a3b86a; --olive-ink:#141a0c; --red:#e2463a; --red-ink:#ffffff; --yellow:#f2c200; --yellow-ink:#2a2100;
+  --ok:#86d491; --ok-bg:#1c3421; --bad:#f39389; --bad-bg:#3b201d; --pic:#f3f3f0; --mark:#5a4d10; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#121714; --surface:#1b221e; --sunk:#232c27; --ink:#e6ebe5; --muted:#9aa79f; --line:#36433c;
+  --olive:#a3b86a; --olive-ink:#141a0c; --red:#e2463a; --red-ink:#ffffff; --yellow:#f2c200; --yellow-ink:#2a2100;
+  --ok:#86d491; --ok-bg:#1c3421; --bad:#f39389; --bad-bg:#3b201d; --pic:#f3f3f0; --mark:#5a4d10; color-scheme:dark; }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:16px;padding-block:18px 40px;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;letter-spacing:.02em;text-wrap:balance;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.top h1{font-size:clamp(28px,5vw,40px);line-height:1.05}
+.top h1 span{color:var(--red)}
+.bank{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:8px 14px;position:relative}
+.bank b{font-family:var(--f-mono);font-size:24px;line-height:1;font-variant-numeric:tabular-nums;display:block}
+.bank small{color:var(--muted);font-size:12px}
+.bico{width:34px;height:22px;background:var(--yellow);border-radius:3px;position:relative;margin-top:6px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);flex:none}
+.bico::before,.bico::after{content:"";position:absolute;top:-6px;width:10px;height:6px;background:var(--yellow);border-radius:2px 2px 0 0;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.bico::before{left:5px}.bico::after{right:5px}
+.pop{position:absolute;right:10px;top:-6px;font-family:var(--f-mono);font-weight:700;color:var(--ok);pointer-events:none;animation:pop .9s ease-out forwards}
+@keyframes pop{from{transform:translateY(0);opacity:1}to{transform:translateY(-26px);opacity:0}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.step{display:flex;align-items:center;gap:10px;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;min-width:0}
+.step .n{font-family:var(--f-display);font-size:22px;width:30px;height:30px;display:grid;place-items:center;border-radius:4px;background:var(--sunk);flex:none}
+.step .t{font-weight:600;display:block;line-height:1.2}
+.step .s{font-family:var(--f-mono);font-size:11px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step>span:last-child{min-width:0}
+.step.on{border-color:var(--olive);background:var(--olive);color:var(--olive-ink)}
+.step.on .n{background:rgba(0,0,0,.18)}
+.step.on .s{color:inherit;opacity:.85}
+.step.locked{border-style:dashed}
+.step.locked .n svg{width:16px;height:16px}
+.step.done .n{background:var(--ok);color:var(--surface)}
+@media (max-width:720px){.steps{grid-template-columns:repeat(5,minmax(0,1fr))}.step{flex-direction:column;gap:4px;padding:8px 4px;text-align:center}.step .s{display:none}.step .t{font-size:13px}}
+
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:clamp(14px,3vw,24px);display:flex;flex-direction:column;gap:18px;min-width:0}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;border:2px solid var(--line);background:var(--surface);border-radius:6px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:46px}
+.btn:hover{border-color:var(--olive)}
+.btn.primary{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+kbd{font-family:var(--f-mono);font-size:11px;padding:1px 5px;border-radius:3px;background:rgba(0,0,0,.18)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--muted)}
+.lead{max-width:62ch}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.sec-h h2{font-size:24px}
+.tag{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+
+/* group chips */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chip{border:2px solid var(--line);background:var(--sunk);border-radius:6px;padding:8px 10px;text-align:left;cursor:pointer;min-width:0}
+.chip b{display:block;font-family:var(--f-display);font-weight:400;font-size:17px}
+.chip span{font-size:12px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.on{border-color:var(--olive);background:var(--surface)}
+.chip.done b::after{content:" ✓";color:var(--ok)}
+@media (max-width:620px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* word card */
+.card{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:680px){.card{grid-template-columns:1fr}}
+.pic{background:var(--pic);border:2px solid var(--line);border-radius:8px;aspect-ratio:4/3;display:grid;place-items:center;padding:10px;max-width:100%}
+.pic img{max-width:100%;max-height:100%;object-fit:contain}
+.word-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.word{font-family:var(--f-body);font-weight:700;font-size:clamp(34px,6vw,48px);line-height:1;letter-spacing:-.01em}
+.pos{font-family:var(--f-mono);font-size:14px;background:var(--sunk);border:1px solid var(--line);border-radius:4px;padding:2px 8px;white-space:nowrap}
+.lbl{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:14px;margin-bottom:4px}
+.def{font-size:19px;max-width:60ch}
+.sent{font-size:17px;max-width:60ch;font-style:italic}
+mark{background:var(--mark);color:inherit;padding:0 2px;border-radius:2px;font-style:normal;font-weight:600}
+.listen{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--sunk);border-radius:20px;padding:4px 12px;font-size:13px;cursor:pointer;margin-top:8px}
+.listen svg{width:14px;height:14px}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:2px;background:var(--line)}
+.dots i.on{background:var(--olive)}
+.dots i.seen{background:var(--muted)}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:2px dashed var(--line);padding-top:14px}
+
+/* question */
+.q{display:flex;flex-direction:column;gap:14px}
+.q-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.q-kind{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--surface);padding:3px 8px;border-radius:3px}
+.q-meta{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.q-grid{display:grid;grid-template-columns:1fr;gap:18px}
+.q-grid.has-pic{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+@media (max-width:640px){.q-grid.has-pic{grid-template-columns:1fr}.q-grid.has-pic .pic{max-width:260px}}
+.q-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.q-prompt .big{font-size:20px;max-width:62ch}
+.q-prompt .hint{color:var(--muted);font-size:14px;margin-top:6px}
+.blank{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--red);color:transparent;line-height:1.1;user-select:none}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:6px;padding:10px 12px;min-height:54px;cursor:pointer;font-size:17px;font-weight:500}
+.opt:hover:not(:disabled){border-color:var(--olive)}
+.opt .key{font-family:var(--f-mono);font-size:12px;width:22px;height:22px;display:grid;place-items:center;border-radius:3px;background:var(--sunk);flex:none}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default}
+.write{display:flex;gap:10px;flex-wrap:wrap}
+.write input{flex:1 1 220px;min-width:0;font:inherit;font-size:20px;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.write input.ok{border-color:var(--ok);background:var(--ok-bg)}
+.write input.no{border-color:var(--bad);background:var(--bad-bg)}
+.fb{border:2px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.fb.is-ok{border-color:var(--ok)}
+.fb.is-no{border-color:var(--bad)}
+.fb-top{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.fb.is-ok .fb-top strong{color:var(--ok)}
+.fb.is-no .fb-top strong{color:var(--bad)}
+.given{color:var(--muted);font-size:14px}
+.mini{background:var(--sunk);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.mini-w b{font-size:18px}
+.mini .sent{font-size:15px}
+.fb-act{display:flex;justify-content:flex-end}
+
+/* progress */
+.prog{height:22px;border-radius:4px;background:var(--sunk);border:2px solid var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--yellow) radial-gradient(circle at 9px 50%,rgba(255,255,255,.45) 0 4px,transparent 4.5px) 0 0/18px 100% repeat-x;transition:width .4s}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.mcell{background:var(--sunk);border-radius:4px;padding:5px 7px;font-size:12px;min-width:0}
+.mcell span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:4px}
+.segs i{height:6px;border-radius:1px;background:var(--line)}
+.segs i.d{background:var(--ok)}
+.segs i.r{background:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:6px;border-radius:1px;margin-right:5px;vertical-align:middle}
+
+/* lock */
+.lock{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.checklist li{display:flex;gap:10px;align-items:center}
+.checklist li::before{content:"";width:18px;height:18px;border-radius:3px;border:2px solid var(--line);flex:none}
+.checklist li.y::before{background:var(--ok);border-color:var(--ok)}
+.big-msg{font-family:var(--f-display);font-size:clamp(26px,5vw,38px);line-height:1.1}
+.celebrate{animation:bounce .6s ease-out}
+@keyframes bounce{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+
+/* garage */
+.garage{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tcard{border:2px solid var(--line);background:var(--sunk);border-radius:6px;padding:6px 8px 8px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tcard.on{border-color:var(--olive);background:var(--surface)}
+.tcard canvas{width:100%;height:64px;display:block}
+.tcard b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcard small{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.tcard.built small{color:var(--ok)}
+.era{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);grid-column:1/-1;margin-top:4px}
+.bench{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media (max-width:760px){.bench{grid-template-columns:1fr}}
+.stage{background:var(--sunk);border:2px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.stage canvas{width:100%;height:250px;display:block}
+.stepline{font-family:var(--f-mono);font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.bars{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.bar{display:grid;grid-template-columns:76px 1fr 38px;gap:8px;align-items:center}
+.bar i{height:10px;background:var(--sunk);border-radius:2px;overflow:hidden;display:block}
+.bar i b{display:block;height:100%;background:var(--olive)}
+.bar span:last-child{font-family:var(--f-mono);text-align:right}
+.note{font-size:12px;color:var(--muted)}
+
+/* arena */
+.pickrow{display:flex;flex-wrap:wrap;gap:6px}
+.pick{border:2px solid var(--line);background:var(--sunk);border-radius:20px;padding:6px 12px;cursor:pointer;font-size:14px}
+.pick.on{border-color:var(--olive);background:var(--olive);color:var(--olive-ink)}
+.arena-box{position:relative;border-radius:8px;overflow:hidden;border:3px solid var(--ink);max-width:100%}
+.arena-box canvas{display:block;width:100%;height:auto;aspect-ratio:760/440;max-width:100%;touch-action:none}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,14,12,.62);color:#fff;text-align:center;padding:16px}
+.overlay .big-msg{color:#fff}
+.overlay .btn{color:var(--ink)}
+.overlay .btn.primary{color:var(--red-ink)}
+.pad{display:grid;grid-template-columns:repeat(3,64px) 1fr 110px;grid-template-rows:56px 56px;gap:8px;user-select:none;-webkit-user-select:none}
+.pad button{border:2px solid var(--line);background:var(--sunk);border-radius:8px;touch-action:none;font-size:20px;cursor:pointer}
+.pad .fire{grid-column:5;grid-row:1/3;background:var(--red);border-color:var(--red);color:var(--red-ink);font-family:var(--f-display);font-size:20px}
+.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+@media (min-width:900px) and (pointer:fine){.pad{display:none}}
+.keys{font-size:13px;color:var(--muted)}
+@media (max-width:899px),(pointer:coarse){.keys{display:none}}
+
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}
+.linkbtn{background:none;border:none;text-decoration:underline;cursor:pointer;color:var(--muted);font-size:12px;padding:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Sosyal Bilgiler ekleri */
+.kaz{font-size:14px;color:var(--muted);max-width:70ch}
+.kaz b{font-family:var(--f-mono);font-size:12px;background:var(--ink);color:var(--surface);padding:2px 6px;border-radius:3px;margin-right:6px}
+.kcard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:620px){.kcard{grid-template-columns:1fr;gap:12px}}
+.kno{background:var(--yellow);color:var(--yellow-ink);border-radius:6px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);margin-top:10px;max-width:96px}
+.kno::before,.kno::after{content:"";position:absolute;top:-9px;width:26px;height:9px;background:var(--yellow);border-radius:3px 3px 0 0}
+.kno::before{left:14px}.kno::after{right:14px}
+.kno span{font-family:var(--f-display);font-size:40px;line-height:1}
+.kno small{font-family:var(--f-mono);font-size:12px}
+@media (max-width:620px){.kno{width:64px;max-width:64px}.kno span{font-size:28px}.kno::before,.kno::after{width:16px;top:-7px;height:7px}.kno::before{left:9px}.kno::after{right:9px}}
+.kbody{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ktitle{font-size:clamp(24px,4vw,32px);line-height:1.1}
+.ktext{font-size:18px;max-width:62ch}
+.ktext b{color:var(--red)}
+.olist{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px}
+.ex{background:var(--sunk);border-left:5px solid var(--olive);border-radius:4px;padding:10px 14px;font-size:16px;max-width:66ch}
+.ctx{background:var(--sunk);border:2px dashed var(--line);border-radius:8px;padding:12px 14px;font-size:15px;max-width:75ch}
+.src{font-family:var(--f-mono);font-size:11px;padding:2px 7px;border-radius:3px;border:1px solid var(--line)}
+.src.e{background:var(--red);color:var(--red-ink);border-color:var(--red)}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:520px){.opts.two,.opts.three{grid-template-columns:1fr}}
+.bstat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.mcell em{font-style:normal;font-family:var(--f-mono);font-weight:500;color:var(--muted);float:right}
+.wlist .mini{gap:6px}
+.mini p{max-width:70ch}
+
+/* Tekrar Üssü: arena telefonda sığsın */
+@media (max-width:520px){.pad{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr)!important;grid-template-rows:56px 56px!important;gap:8px!important;width:100%;box-sizing:border-box}.pad .fire{grid-column:4!important}.overlay{padding:8px!important;gap:4px!important}.overlay h3,.overlay h2,.overlay .big{font-size:18px!important;line-height:1.15!important;margin:0 0 4px!important}.overlay p{font-size:14px!important;line-height:1.3!important;margin:0 0 6px!important}.overlay .btn{min-height:44px;padding:6px 16px!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">6. Sınıf · Sosyal Bilgiler · 1. Dönem 1. Performans</div>
+      <h1>Birlikte Yaşamak <span>Tankları</span></h1>
+    </div>
+    <div class="bank" id="bank" aria-live="polite"><span class="bico" aria-hidden="true"></span><div><b id="bankN">0</b><small id="bankS">LEGO parçası</small></div></div>
+  </header>
+  <nav class="steps" id="steps" aria-label="Aşamalar"></nav>
+  <main id="main" class="panel"></main>
+  <footer>
+    <span>Kaynak: Etüt Çalışması 1 (Birlikte Yaşamak) ve 6. Sınıf 1. Dönem 1. Performans Değerlendirme Kapsamı. Kırmızı etiketli sorular etütten birebir alındı; ek sorular kapsamdaki kazanımlara göre hazırlandı. İlerleme bu cihazda, senin profilinde saklanır.</span>
+    <span id="resetBox"><button class="linkbtn" id="resetBtn" type="button">İlerlemeyi sıfırla</button></span>
+  </footer>
+</div>
+
+<script>
+/* ---------- Bölümler (Kapsam: 6. Sınıf 1. Dönem 1. Performans Değerlendirme) ---------- */
+const BOL=[
+{t:"Gruplar ve Roller",k:"SB.6.1.1",s:"Zaman İçinde Değişen Gruplar ve Roller"},
+{t:"Kültür ve Millî Değerler",k:"SB.6.1.2",s:"Kültürel Bağlarımızın ve Millî Değerlerimizin Toplumsal Birlikteliğe Etkisi"},
+{t:"Toplumsal Sorunlar",k:"SB.6.1.3",s:"Toplumsal Sorunlar ve Çözüm Önerileri"},
+{t:"Hak, Özgürlük, Sorumluluk",k:"Etüt D",s:"Hak mı, özgürlük mü, sorumluluk mu?"}];
+const HOS=["Hak","Özgürlük","Sorumluluk"];
+
+/* ---------- Bilgi kartları + kontrol soruları ---------- */
+const CARDS=[
+/* Bölüm 1 */
+{b:0,h:"Grup nedir?",body:"Ortak bir amaç, ilgi ya da bağ etrafında bir araya gelen insan topluluğuna <b>grup</b> denir. İnsan doğduğu andan itibaren gruplara katılır. Dahil olduğumuz <b>ilk grup ailedir</b>.",ex:"Aile, sınıf, okul, arkadaş grubu, mahalle, spor takımı, izcilik ya da robotik kulübü birer gruptur.",q:{p:"Bir insanın dahil olduğu ilk grup hangisidir?",o:["Aile","Okul","Spor kulübü","Arkadaş grubu"],a:0}},
+{b:0,h:"Rol nedir?",body:"Bir grupta üstlendiğimiz görev ve davranışların bütününe <b>rol</b> denir. Her rol beraberinde <b>sorumluluklar</b> getirir. Bir kişi aynı anda birçok gruba üye olduğu için birçok role sahiptir.",ex:"Ali evde evlat ve ağabey, okulda öğrenci ve sınıf başkanı, futbol takımında kalecidir.",q:{p:"Ali'nin evde evlat, okulda sınıf başkanı, takımda kaleci olması neyi gösterir?",o:["Bir kişi aynı anda birden fazla role sahip olabilir.","Her insanın yalnızca bir rolü vardır.","Roller yalnızca ailede kazanılır.","Sınıf başkanlığı doğuştan gelen bir roldür."],a:0}},
+{b:0,h:"Doğuştan mı, sonradan mı?",body:"Rollerimizi doğuştan kazanabildiğimiz gibi sonradan kazandığımız rollerimiz de bulunmaktadır. <b>Doğuştan kazandığımız roller süreklidir</b> ama <b>sonradan kazandığımız roller değişebilir.</b> Doğuştan roller bir aileye doğmakla gelir; sonradan roller eğitim, meslek, üyelik ya da tercihlerle kazanılır.",ex:"<b>Doğuştan:</b> evlat, kardeş, ağabey, abla, torun, teyze, amca, kuzen.<br><b>Sonradan:</b> öğrenci, öğretmen, mimar, müşteri, spor kulübü üyesi, sınıf başkanı.",q:{p:"Aşağıdakilerden hangisi doğuştan edinilen bir roldür?",o:["Kuzen","Öğrenci","Mimar","Müşteri"],a:0}},
+{b:0,h:"Roller zamanla değişir",body:"Yaşımız ilerledikçe, okul değiştirdiğimizde, bir meslek edindiğimizde, evlendiğimizde ya da başka bir yere taşındığımızda rollerimiz değişir. Bazı roller biter, yenileri eklenir.",ex:"Bebek → ilkokul öğrencisi → ortaokul öğrencisi → üniversite öğrencisi → mühendis → anne/baba → dede/nine.",q:{p:"Hangisi rollerimizin değişmesine yol açan bir durumdur?",o:["Başka bir şehre taşınmak","Her gün aynı saatte uyanmak","Aynı kitabı ikinci kez okumak","En sevdiği rengin aynı kalması"],a:0}},
+{b:0,h:"Nazmiye Hanım örneği",body:"Etüt çalışmasındaki Nazmiye Hanım köyde eşine tarla işlerinde yardım ediyordu. Ekonomik koşullar nedeniyle Ankara'ya taşınınca bir temizlik firmasında çalışmaya ve halk eğitim merkezinde dikiş-nakış kursuna gitmeye başladı. <b>Yaşadığı ortam değişince rolleri de değişti:</b> çalışan ve kursiyer oldu.",ex:"Çıkarımlar: Taşınmak rolleri değiştirebilir. İnsan para kazandığı işini yaparken sosyal faaliyetlere de katılabilir. Sosyal faaliyetler duygu dünyamıza iyi gelir.",q:{p:"Nazmiye Hanım Ankara'ya taşındıktan sonra hangi rolü edinmiştir?",o:["Kursiyer","Torun","Kardeş","Evlat"],a:0}},
+{b:0,h:"Gruplar da değişir",body:"Yalnızca roller değil, dahil olduğumuz gruplar da zamanla değişir. Okul bitince sınıf grubundan ayrılır, yeni kulüplere katılırız. Grupların yapısı da değişebilir: Geçmişte daha yaygın olan <b>geniş ailelerin</b> yerini şehirlerde çoğunlukla <b>çekirdek aileler</b> almıştır. Teknolojiyle çevrim içi gruplar da ortaya çıkmıştır.",ex:"<b>Geniş aile:</b> büyükanne, büyükbaba, anne, baba ve çocuklar aynı evde.<br><b>Çekirdek aile:</b> anne, baba ve çocuklar.",q:{p:"Anne, baba ve çocuklardan oluşan aileye ne denir?",o:["Çekirdek aile","Geniş aile","Kulüp","Mahalle"],a:0}},
+/* Bölüm 2 */
+{b:1,h:"Kültür nedir?",body:"Bir toplumun tarih boyunca oluşturduğu <b>maddi ve manevi</b> değerlerin bütününe <b>kültür</b> denir. Kültür kuşaktan kuşağa aktarılarak yaşar ve toplumu bir arada tutar.",ex:"Dilimiz, bayramlarımız, yemeklerimiz, camilerimiz, halılarımız ve atasözlerimiz kültürümüzün parçalarıdır.",q:{p:"Kültür nasıl yaşatılır?",o:["Kuşaktan kuşağa aktarılarak","Her yıl tamamen değiştirilerek","Yalnızca müzelerde saklanarak","Yalnızca kitaplara yazılarak"],a:0}},
+{b:1,h:"Kültürümüzü oluşturan unsurlar",body:"Etüt çalışmasındaki altı unsur: <b>Din, Dil, Tarih, Gelenek-Görenek, Mimari, Yemek</b>. Müzik, halk oyunları, giyim ve el sanatları da kültürümüzün unsurlarıdır.",ex:"<b>★ Din:</b> ibadetler, dinî bayramlar (teravih namazı)<br><b>▲ Dil:</b> Türkçe, yöresel ağızlar ve kelimeler<br><b>● Tarih:</b> tarihî mekânlar, savaşlar, kahramanlar (Sümela Manastırı)<br><b>▬ Gelenek-Görenek:</b> kına gecesi, yöresel kıyafetler<br><b>■ Mimari:</b> yapılar, evler, köprüler (Beypazarı evleri)<br><b>♥ Yemek:</b> yöresel yemekler (Diyarbakır'ın acılı yemekleri)",q:{p:"Düğünden önce kına gecesi düzenlenmesi hangi kültür unsuruna örnektir?",o:["Gelenek-Görenek","Mimari","Yemek","Dil"],a:0}},
+{b:1,h:"Maddi ve manevi kültür",body:"<b>Maddi kültür</b> elle tutulup gözle görülebilen unsurlardır: camiler, köprüler, evler, halılar, yemekler, kıyafetler. <b>Manevi kültür</b> soyut unsurlardır: dil, din, inançlar, gelenek-görenekler, atasözleri, değerler.",ex:"İpucu: Fotoğrafını çekebiliyorsan büyük ihtimalle maddi kültürdür.",q:{p:"Hangisi manevi kültür unsurudur?",o:["Atasözleri","Halı","Köprü","Cami"],a:0}},
+{b:1,h:"Millî değerlerimiz",body:"Bir milleti millet yapan ve herkesin ortak sahiplendiği değerlerdir: <b>bayrağımız, İstiklal Marşı'mız, vatanımız, bağımsızlığımız, Türkçe, şehitlerimiz ve ortak tarihimiz</b>. Millî bayramlarımız: <b>23 Nisan, 19 Mayıs, 30 Ağustos, 29 Ekim</b>.",ex:"Ramazan ve Kurban Bayramı dinî bayramlardır, millî bayram değildir; ama onlar da ortak kültürümüzün parçasıdır.",q:{p:"Hangisi millî bayramlarımızdan biridir?",o:["29 Ekim Cumhuriyet Bayramı","Kurban Bayramı","Ramazan Bayramı","Yılbaşı"],a:0}},
+{b:1,h:"Kültürel bağlar birliği güçlendirir",body:"Ortak dil, tarih, değerler ve gelenekler insanları birbirine bağlar; <b>aidiyet duygusu</b> ve <b>dayanışma</b> oluşur. Bayramlaşma, düğün ve cenazelerde bir araya gelme, imece, yardımlaşma ve misafirperverlik toplumsal birliği güçlendirir.",ex:"6 Şubat 2023 Kahramanmaraş merkezli depremlerden sonra ülkenin her yerinden insanlar yardım için seferber oldu.",q:{p:"İmece ve yardımlaşma gibi geleneklerin topluma en önemli katkısı nedir?",o:["Dayanışmayı ve birliği güçlendirmesi","İnsanları birbirinden uzaklaştırması","Kültürel farklılıkları yok etmesi","Teknolojiyi geliştirmesi"],a:0}},
+{b:1,h:"Kültürel çeşitlilik zenginliktir",body:"Ülkemizin bölgeleri arasında yemek, ağız (yöresel konuşma), kıyafet ve halk oyunlarında farklılıklar vardır. Bu farklılıklar <b>kültürel zenginliğimizdir</b>. Farklılıklara saygı ve hoşgörü birlikte yaşamayı kolaylaştırır.",ex:"Karadeniz'de horon, Ege'de zeybek, Doğu ve Güneydoğu Anadolu'da halay oynanır. İzmirli Cem'in Diyarbakır'ın acılı yemeklerine alışması zaman almıştır.",q:{p:"Bölgeler arasındaki kültürel farklılıklar için hangisi doğrudur?",o:["Kültürel zenginliğimizi oluşturur.","Birliğimize zarar verir.","Ortadan kaldırılmalıdır.","Yalnızca geçmişte vardı."],a:0}},
+/* Bölüm 3 */
+{b:2,h:"Toplumsal sorun nedir?",body:"Toplumun büyük bir kısmını etkileyen ve birlikte yaşamayı zorlaştıran sorunlara <b>toplumsal sorun</b> denir.",ex:"Çevre kirliliği, trafik kazaları, su ve gıda israfı, akran zorbalığı, siber zorbalık, gürültü, çarpık kentleşme, ekran bağımlılığı, sokak hayvanlarının bakımı.",q:{p:"Hangisi toplumsal bir sorundur?",o:["Çevre kirliliği","Ödevini evde unutmak","Sevdiği yemeği bulamamak","Kalemin ucunun kırılması"],a:0}},
+{b:2,h:"Sorunların nedenleri",body:"Toplumsal sorunların çoğu <b>kurallara uyulmaması</b>, <b>bilinç eksikliği</b>, <b>empati eksikliği</b> ve <b>hızlı, plansız büyüme</b> gibi nedenlerden doğar.",ex:"Köyden kente hızlı ve plansız göç; çarpık kentleşmeye, trafik yoğunluğuna ve altyapı sorunlarına yol açabilir.",q:{p:"Toplumsal sorunların nedenlerinden biri hangisidir?",o:["Kurallara uyulmaması","Kitap okunması","Ağaç dikilmesi","Yardımlaşma"],a:0}},
+{b:2,h:"Çözüm önerisi geliştirme adımları",body:"<ol class=\"olist\"><li>Sorunu doğru belirle.</li><li>Nedenlerini araştır.</li><li>Farklı çözüm önerileri üret.</li><li>Önerileri tartış, en uygununu seç.</li><li>Çözümü uygula.</li><li>Sonucu değerlendir: İşe yaradı mı?</li></ol>",ex:"Örnek: Okul bahçesinde çöp sorunu → Neden? Çöp kutusu az. → Öneriler: kutu sayısını artırmak, afiş hazırlamak, nöbet listesi. → Uygula → Bir ay sonra bahçeyi kontrol et.",q:{p:"Bir soruna çözüm ararken ilk adım hangisidir?",o:["Sorunu doğru belirlemek","Çözümü hemen uygulamak","Sonucu değerlendirmek","Tek bir öneride ısrar etmek"],a:0}},
+{b:2,h:"Müzakere",body:"Farklı görüşteki kişilerin bir sorunu <b>saygı çerçevesinde konuşarak</b> ortak bir çözüme ulaşmaya çalışmasına <b>müzakere</b> denir. Kuralları: dikkatle dinle, söz hakkına saygı göster, görüşünü gerekçesiyle açıkla, <b>empati</b> kur (kendini karşındakinin yerine koy), ortak noktada uzlaş.",ex:"Sınıf, teneffüste top oynama alanı konusunda anlaşamıyor. Herkes görüşünü anlatıyor, birbirini dinliyor ve günlere göre sıra yapılmasına karar veriliyor.",q:{p:"Müzakerede hangisi yapılmalıdır?",o:["Söz hakkına saygı göstermek","Bağırarak konuşmak","Karşı tarafın sözünü kesmek","Kendi fikrinde ısrar edip dinlememek"],a:0}},
+{b:2,h:"Çözümde kimler rol alır?",body:"Toplumsal sorunlar herkesin sorumluluğudur: <b>bireyler, aileler, okul</b> (öğrenci meclisi), <b>belediyeler, devlet kurumları</b> ve <b>sivil toplum kuruluşları (STK)</b>. STK'lar kâr amacı gütmeden, gönüllülük esasıyla çalışır.",ex:"<b>TEMA Vakfı:</b> erozyonla mücadele, ağaçlandırma<br><b>Yeşilay:</b> bağımlılıkla mücadele<br><b>Türk Kızılay:</b> afet ve insani yardım<br><b>LÖSEV:</b> lösemili çocuklara destek",q:{p:"Bağımlılıkla mücadele eden sivil toplum kuruluşu hangisidir?",o:["Yeşilay","TEMA Vakfı","LÖSEV","Türk Kızılay"],a:0}},
+{b:2,h:"Akran ve siber zorbalık",body:"Bir kişiye bilerek ve tekrar tekrar zarar vermeye <b>zorbalık</b> denir. Okulda olursa <b>akran zorbalığı</b>, internette olursa <b>siber zorbalık</b> olur.",ex:"Ne yapmalı? Güvendiğin bir yetişkine (aile, öğretmen, rehber öğretmen) haber ver. Karşılık verme. Mesajların ekran görüntüsünü al. Kişiyi engelle.",q:{p:"Siber zorbalığa uğrayan biri ne yapmalıdır?",o:["Güvendiği bir yetişkine haber vermek","Aynı şekilde karşılık vermek","Kimseye söylememek","Şifresini arkadaşlarıyla paylaşmak"],a:0}},
+/* Bölüm 4 */
+{b:3,h:"Hak",body:"Kişinin doğuştan ya da yasalarla sahip olduğu, başkalarından talep edebileceği şeylere <b>hak</b> denir: yaşama, beslenme, sağlık, eğitim, oyun ve dinlenme hakkı gibi.",ex:"Etütten: Doğa'nın kahvaltı yapması (beslenme), teneffüste kantinden su alıp içmesi, anlamadığı konuda öğretmeninden yardım istemesi (eğitim) → <b>HAK</b>.",q:{p:"Anlamadığı konuyu öğretmenine sormak hangisine örnektir?",o:HOS,a:0,fixed:1}},
+{b:3,h:"Özgürlük",body:"Kişinin <b>başkalarına zarar vermeden</b> kendi tercihini yapabilmesine <b>özgürlük</b> denir. Özgürlüğümüz, başkalarının haklarının başladığı yerde biter.",ex:"Etütten: istediği meyveyi yemesi, annesi haber izlerken kendisinin maç izlemesi, ödevlerine en sevdiği dersten başlaması → <b>ÖZGÜRLÜK</b>. Seçimi Doğa yapıyor.",q:{p:"Beslenme saatinde istediği meyveyi seçmek hangisine örnektir?",o:HOS,a:1,fixed:1}},
+{b:3,h:"Sorumluluk",body:"Kişinin yerine getirmesi gereken görev ve yükümlülüklere <b>sorumluluk</b> denir. Kendimize, ailemize, çevremize ve topluma karşı sorumluluklarımız vardır.",ex:"Etütten: yatağını düzeltmesi, trafik kurallarına uyması, çöpünü yere atan arkadaşını uyarması, maçtan sonra ödevlerini yapmak için odasına gitmesi → <b>SORUMLULUK</b>.",q:{p:"Okula giderken trafik kurallarına uymak hangisine örnektir?",o:HOS,a:2,fixed:1}},
+{b:3,h:"Nasıl ayırt ederim?",body:"Haklar, özgürlükler ve sorumluluklar birbirini tamamlar; her hak beraberinde bir sorumluluk getirir. Ayırt etmek için kendine sor:<ul class=\"olist\"><li><b>Bunu isteyebilir, talep edebilir miyim?</b> → Hak</li><li><b>Seçim bende mi?</b> → Özgürlük</li><li><b>Bu benim görevim mi, yapmam gerekiyor mu?</b> → Sorumluluk</li></ul>",ex:"Eğitim hakkımız var; bu hak, derslerimize çalışma sorumluluğunu da getirir.",q:{p:"«Özgürlüğümüz, başkalarının haklarının başladığı yerde biter.» sözü neyi anlatır?",o:["Özgürlüğün bir sınırı vardır.","Özgürlüğün hiçbir sınırı yoktur.","Hakların önemi yoktur.","Sorumluluklar gereksizdir."],a:0}}
+];
+
+/* ---------- Soru bankası ---------- */
+/* src E = Etüt Çalışması 1 (dokümandan birebir), X = ek soru (kapsam kazanımına göre) */
+const Q=[];
+const TF=["Doğru (D)","Yanlış (Y)"];
+const ROL=["Doğuştan edinilen rol","Sonradan edinilen rol"];
+const CU=["★ Din","▲ Dil","● Tarih","▬ Gelenek-Görenek","■ Mimari","♥ Yemek"];
+const CTX_A="Rollerimizi doğuştan kazanabildiğimiz gibi sonradan kazandığımız rollerimiz de bulunmaktadır. Doğuştan kazandığımız roller süreklidir ama sonradan kazandığımız roller değişebilir.";
+const CTX_B="Köyde yaşayan ve eşine tarla işlerinde yardımcı olan Nazmiye Hanım, ekonomik koşullardan dolayı Ankara'ya taşındığında bir temizlik firmasında çalışmaya başlamıştır. Aynı zamanda halk eğitim merkezinde dikiş – nakış kursuna katılmıştır. Nazmiye Hanım hem ev ekonomisine katkı sağlayıp hem de sosyal yönünü geliştirdiği için çok mutludur.";
+
+/* A Bölümü: Rollerim: Doğuştan mı, sonradan mı? */
+[["Kardeş",0,"Bir aileye doğmakla kazanılır."],["Öğretmen",1,"Eğitim alıp meslek edinerek kazanılır."],["Öğrenci",1,"Okula başlayınca kazanılır, okul bitince sona erer."],["Ağabey",0,"Aile içindeki kardeşlik rolüdür; aileye doğmakla gelir."],["Torun",0,"Bir aileye doğmakla kazanılır."],
+ ["Mimar",1,"Eğitim alıp meslek edinerek kazanılır."],["Spor Kulübü Üyeliği",1,"Kulübe üye olmayı seçerek kazanılır; bırakınca sona erer."],["Teyze",0,"Aile bağıyla gelen, akrabalık rolüdür."],["Evlat",0,"Bir aileye doğmakla kazanılır ve süreklidir."],["Müşteri",1,"Bir şey satın alırken üstlenilen roldür; değişebilir."]]
+.forEach(([r,a,e],k)=>Q.push({id:"A"+(k+1),b:0,src:"E",sec:"A Bölümü · Rollerim: Doğuştan mı, sonradan mı?",kind:"mc",fixed:1,ctx:CTX_A,p:(k+1)+". <b>"+r+"</b> rolü nasıl edinilir?",o:ROL,a,exp:"<b>"+r+"</b> → "+ROL[a]+". "+e}));
+
+/* B Bölümü: Doğru mu, yanlış mı? */
+[["Yaşadığı ortam değiştiğinde Nazmiye Hanım'ın rollerinde de değişiklikler olmuştur.",0,"Köyde eşine tarla işlerinde yardım ederken Ankara'da temizlik firmasında çalışan ve kursiyer olmuştur."],
+ ["İnsanlar ekonomik kazanç elde ettikleri işlerini yaparken sosyal konularla da ilgilenebilir.",0,"Nazmiye Hanım hem çalışıyor hem de dikiş-nakış kursuna gidiyor."],
+ ["İnsanların başka bir yere taşınması rollerinde herhangi bir değişikliğe yol açmaz.",1,"Nazmiye Hanım taşındıktan sonra yeni roller edinmiştir; taşınmak rolleri değiştirebilir."],
+ ["Nazmiye Hanım yaptığı çalışmalardan dolayı ailesini ihmal etmektedir.",1,"Metinde böyle bir bilgi yok. Aksine ev ekonomisine katkı sağlıyor."],
+ ["Sosyal faaliyetlerde bulunmak insanın duygu dünyasına da iyi gelmektedir.",0,"Metinde Nazmiye Hanım'ın sosyal yönünü geliştirdiği için çok mutlu olduğu yazıyor."]]
+.forEach(([s,a,e],k)=>Q.push({id:"B"+(k+1),b:0,src:"E",sec:"B Bölümü · Doğru mu, yanlış mı?",kind:"mc",fixed:1,ctx:CTX_B,p:s,o:TF,a,exp:(a?"Yanlış (Y). ":"Doğru (D). ")+e}));
+
+/* C Bölümü: Kültürümüzü Oluşturan Unsurlar */
+[["I","Teyzesinin kına gecesine katılan Doğa yöresel kıyafetler giyinmiştir.",3,"Kına gecesi ve yöresel kıyafet giymek bir gelenek-göreneğimizdir."],
+ ["II","Beypazarı'ndaki evlerin düzenli ve şirin görünümü birçok kişiyi etkilemiştir.",4,"Evlerin yapısı ve görünümü mimari unsurudur."],
+ ["III","Yaz tatilinde Trabzon'a giden Ayşe, Sümela Manastırının birçok fotoğrafını çekmiştir.",2,"Sümela Manastırı yüzyıllar öncesinden kalan tarihî bir mekândır; geçmişimize tanıklık eder."],
+ ["IV","Ramazan ayında arkadaşlarıyla teravih namazına giden Ahmet, kendisini oldukça mutlu hissetmiştir.",0,"Teravih namazı bir ibadettir; din unsurudur."],
+ ["V","İzmirli olan Cem, babasının tayininden dolayı taşındıkları Diyarbakır'da bir müddet acılı yemeklerden yiyememiştir.",5,"Acılı yemekler yöresel mutfağın, yani yemek unsurunun örneğidir."],
+ ["VI","Dil kursuna giderek Türkçe öğrenen Alman turist, tatil için geldiği Ege Bölgesinde köy ve kasabaları gezerken konuşulan birçok kelimeyi anlamakta güçlük çekmiştir.",1,"Yöresel ağızlar ve kelimeler dil unsurudur."]]
+.forEach(([n,s,a,e])=>Q.push({id:"C"+n,b:1,src:"E",sec:"C Bölümü · Kültürümüzü Oluşturan Unsurlar",kind:"mc",fixed:1,p:"<b>"+n+".</b> "+s,hint:"Bu cümle kültürümüzü oluşturan hangi unsurla eşleşir?",o:CU,a,exp:"<b>"+n+" → "+CU[a]+"</b>. "+e}));
+
+/* D Bölümü: Hak mı, özgürlük mü, sorumluluk mu? */
+[["Sabah kalkınca yatağını düzeltmesi",2,"Kendi düzenini sağlamak görevidir."],
+ ["Okula gitmeden önce kahvaltı yapması",0,"Beslenme hakkıdır."],
+ ["Okula giderken trafik kurallarına uyması",2,"Kurallara uymak her bireyin görevidir."],
+ ["Beslenme saatinde istediği meyveyi yemesi",1,"Hangi meyveyi yiyeceğini kendisi seçiyor."],
+ ["Teneffüste kantinden su alıp içmesi",0,"Temel ihtiyaçlarını karşılamak hakkıdır."],
+ ["Anlamadığı konu için öğretmeninden yardım istemesi",0,"Eğitim hakkını kullanıyor."],
+ ["Eve giderken çöpünü yere atan arkadaşını uyarması",2,"Çevreyi korumak herkesin görevidir."],
+ ["Annesi haber izlerken kendisinin maç izlemesi",1,"Ne izleyeceğini kendisi seçiyor."],
+ ["Maç bittikten sonra ödevlerini yapmak için odasına gitmesi",2,"Ödev yapmak öğrencinin görevidir."],
+ ["Ödevlerini yaparken en sevdiği dersten başlaması",1,"Hangi dersten başlayacağını kendisi seçiyor."]]
+.forEach(([s,a,e],k)=>Q.push({id:"D"+(k+1),b:3,src:"E",sec:"D Bölümü · Hak mı, özgürlük mü, sorumluluk mu?",kind:"mc",fixed:1,p:"Doğa'nın yaptığı: <b>"+s+"</b>",hint:"Bu davranış hak mı, özgürlük mü, sorumluluk mu?",o:HOS,a,exp:"<b>"+HOS[a]+"</b>. "+e}));
+
+/* ---------- Ek sorular (kapsamdaki kazanımlara göre) ---------- */
+const X=(b,id,o)=>Q.push(Object.assign({id,b,src:"X",sec:"Ek soru · "+BOL[b].k},o));
+/* SB.6.1.1 */
+X(0,"x01",{kind:"mc",p:"Aşağıdakilerden hangisi sonradan edinilen bir rol <u>değildir</u>?",o:["Amca","Doktor","Sınıf başkanı","Satranç kulübü üyesi"],a:0,exp:"Amca bir akrabalık rolüdür, aile bağıyla gelir. Diğerleri eğitim, seçim ya da üyelikle sonradan kazanılır."});
+X(0,"x02",{kind:"mc",p:"Aşağıdakilerden hangisi sonradan edinilen bir roldür?",o:["Doktor","Torun","Kardeş","Evlat"],a:0,exp:"Doktorluk bir meslektir; eğitimle sonradan kazanılır."});
+X(0,"x03",{kind:"mc",p:"Mehmet Bey 30 yıl öğretmenlik yaptıktan sonra emekli olmuş, kızının çocuğu doğunca da dede olmuştur. Buna göre Mehmet Bey için hangisi söylenebilir?",o:["Zaman içinde rolleri değişmiştir.","Hiçbir gruba dahil değildir.","Yalnızca doğuştan gelen rolleri vardır.","Rolleri hiç değişmemiştir."],a:0,exp:"Öğretmenlik rolü emeklilikle bitmiş, dedelik rolü eklenmiştir. Roller zamanla değişir."});
+X(0,"x04",{kind:"mc",p:"Aşağıdakilerden hangisi bir rol değişikliğine örnek <u>değildir</u>?",o:["Ayşe'nin her gün aynı servisle okula gitmesi","Ece'nin ortaokula başlayınca ortaokul öğrencisi olması","Ali'nin kardeşi doğunca ağabey olması","Can'ın satranç kulübüne katılarak kulüp üyesi olması"],a:0,exp:"Her gün aynı servisle gitmek bir alışkanlıktır; yeni bir rol kazanılmamıştır."});
+X(0,"x05",{kind:"mc",fixed:1,p:"Bir grupta üstlenilen her rol, beraberinde bazı sorumluluklar getirir.",o:TF,a:0,exp:"Doğru. Örneğin sınıf başkanı sınıfını temsil etmekle, kaleci kaleyi korumakla sorumludur."});
+X(0,"x06",{kind:"mc",fixed:1,p:"Bir kişi hayatı boyunca yalnızca tek bir gruba üye olabilir.",o:TF,a:1,exp:"Yanlış. Aynı anda aileye, sınıfa, kulübe, mahalleye üye olabiliriz."});
+X(0,"x07",{kind:"mc",fixed:1,p:"Doğuştan kazandığımız roller süreklidir, sonradan kazandığımız roller ise değişebilir.",o:TF,a:0,exp:"Doğru. Bu cümle etüt çalışmasının A Bölümündeki bilgidir."});
+X(0,"x08",{kind:"write",p:"Bir grup içinde kişinin üstlendiği görev ve davranışların bütününe ne ad verilir?",acc:["rol","roller"],ans:"Rol",exp:"Bir grupta üstlenilen görev ve davranışlar <b>rol</b> olarak adlandırılır."});
+X(0,"x09",{kind:"write",p:"Ortak amaç ya da ilgi etrafında bir araya gelen insan topluluğuna ne ad verilir?",acc:["grup","gruplar"],ans:"Grup",exp:"Aile, sınıf, takım ve kulüpler birer <b>grup</b>tur."});
+X(0,"x10",{kind:"mc",p:"Elif ilkokulda halk oyunları kulübündeydi. Ortaokulda robotik kulübüne katıldı ve takım kaptanı seçildi. Bu bilgilerden hangi çıkarım yapılabilir?",o:["Kişinin dahil olduğu gruplar ve rolleri zamanla değişebilir.","Kulüpler yalnızca ilkokulda vardır.","Takım kaptanlığı doğuştan kazanılan bir roldür.","Elif'in ailesindeki rolleri değişmiştir."],a:0,exp:"Elif'in kulübü (grubu) ve rolü (kaptan) değişmiştir."});
+X(0,"x11",{kind:"mc",p:"Geçmişte büyükanne, büyükbaba, anne, baba ve çocukların aynı evde yaşadığı geniş aileler daha yaygındı. Günümüzde şehirlerde çekirdek aileler artmıştır. Bu durum neyi gösterir?",o:["Gruplar da zaman içinde değişebilir.","Aile bir grup değildir.","Roller hiçbir zaman değişmez.","Çekirdek ailelerde rol yoktur."],a:0,exp:"Ailenin yapısı zamanla değişmiştir; yani grupların kendisi de değişebilir."});
+/* SB.6.1.2 */
+X(1,"x12",{kind:"mc",p:"Bir toplumun tarih boyunca oluşturduğu maddi ve manevi değerlerin tümüne ne denir?",o:["Kültür","Coğrafya","Ekonomi","Mimari"],a:0,exp:"Bu tanım <b>kültür</b> kavramına aittir."});
+X(1,"x13",{kind:"mc",p:"Aşağıdakilerden hangisi maddi kültür unsurudur?",o:["Selimiye Camii","Dil","İnançlar","Atasözleri"],a:0,exp:"Selimiye Camii elle tutulup gözle görülebilen bir yapıdır; maddi kültür unsurudur."});
+X(1,"x14",{kind:"mc",p:"Aşağıdakilerden hangisi millî bayramlarımızdan biri <u>değildir</u>?",o:["Ramazan Bayramı","23 Nisan Ulusal Egemenlik ve Çocuk Bayramı","30 Ağustos Zafer Bayramı","29 Ekim Cumhuriyet Bayramı"],a:0,exp:"Ramazan Bayramı dinî bir bayramdır."});
+X(1,"x15",{kind:"mc",p:"Bayrağımız ve İstiklal Marşı'mız aşağıdakilerden hangisine örnektir?",o:["Millî değerlerimize","Mimari eserlerimize","Yöresel yemeklerimize","El sanatlarımıza"],a:0,exp:"Bayrak ve İstiklal Marşı ortak millî değerlerimiz ve sembollerimizdir."});
+X(1,"x16",{kind:"mc",p:"Ramazan ayında komşulara iftar yemeği götürülmesi, bayramlarda büyüklerin ziyaret edilmesi gibi davranışların toplumsal birliğe en önemli katkısı hangisidir?",o:["İnsanlar arasındaki sevgi, saygı ve dayanışmayı güçlendirmesi","Ekonominin hızla büyümesini sağlaması","Teknolojinin gelişmesine katkı sağlaması","Kültürel farklılıkları ortadan kaldırması"],a:0,exp:"Ortak gelenekler insanları birbirine bağlar ve dayanışmayı güçlendirir."});
+X(1,"x17",{kind:"mc",p:"6 Şubat 2023 Kahramanmaraş merkezli depremlerden sonra yurdun dört bir yanından insanların yardım kampanyalarına katılması en çok hangi değeri gösterir?",o:["Yardımlaşma ve dayanışma","Tasarruf","Estetik","Bilimsellik"],a:0,exp:"Zor zamanlarda birbirine destek olmak yardımlaşma ve dayanışmadır."});
+X(1,"x18",{kind:"mc",fixed:1,p:"Kültür, kuşaktan kuşağa aktarılarak yaşatılır.",o:TF,a:0,exp:"Doğru. Büyüklerimizden öğrendiklerimizi bizden sonrakilere aktarırız."});
+X(1,"x19",{kind:"mc",fixed:1,p:"Ülkemizin farklı bölgelerinde görülen yöresel farklılıklar, birlik ve beraberliğimize zarar verir.",o:TF,a:1,exp:"Yanlış. Yöresel farklılıklar kültürel zenginliğimizdir."});
+X(1,"x20",{kind:"mc",fixed:1,p:"Ortak bir dil, toplumu oluşturan bireylerin birbirini anlamasını ve birbirine bağlanmasını kolaylaştırır.",o:TF,a:0,exp:"Doğru. Ortak dil, birliğin en güçlü bağlarından biridir."});
+X(1,"x21",{kind:"write",p:"Kültürümüzün unsurlarından hangisi, insanların duygu ve düşüncelerini aktarmasını sağlayan en önemli iletişim aracıdır?",acc:["dil","dilimiz","turkce"],ans:"Dil",exp:"<b>Dil</b> duygu ve düşünceleri aktarmanın en önemli aracıdır."});
+X(1,"x22",{kind:"mc",p:"Karadeniz'de horon, Ege'de zeybek, Doğu ve Güneydoğu Anadolu'da halay oynanması kültürümüzün hangi özelliğini gösterir?",o:["Kültürel zenginlik ve çeşitliliği","Bölgeler arasında hiçbir ortak değer olmadığını","Halk oyunlarının yalnızca bir bölgede yaşadığını","Kültürün hiç değişmediğini"],a:0,exp:"Her bölgenin kendi halk oyunu olması kültürel çeşitliliğimizi gösterir."});
+X(1,"x23",{kind:"mc",p:"Aşağıdakilerden hangisi kültürümüzün <b>tarih</b> unsuruna örnektir?",o:["Çanakkale'de şehitliği ziyaret edip Çanakkale Savaşı'nı öğrenmek","Gaziantep'te baklava yemek","Düğünden önce kına gecesi düzenlemek","Bayramda büyüklerin elini öpmek"],a:0,exp:"Çanakkale Savaşı ortak tarihimizin bir parçasıdır. Baklava yemek unsuruna; kına gecesi ve el öpme gelenek-göreneğe örnektir."});
+/* SB.6.1.3 */
+X(2,"x24",{kind:"mc",p:"Aşağıdakilerden hangisi toplumsal bir sorundur?",o:["Trafik kazaları","Ders çalışırken kalemin kırılması","Sevdiği takımın maçı kaybetmesi","Kahvaltıda çay yerine süt içmek"],a:0,exp:"Trafik kazaları toplumun büyük kısmını etkiler."});
+X(2,"x25",{kind:"mc",p:"Farklı görüşteki kişilerin bir sorunu saygı çerçevesinde konuşarak ortak bir çözüme ulaşmaya çalışmasına ne denir?",o:["Müzakere","Önyargı","Rekabet","İsraf"],a:0,exp:"Bu tanım <b>müzakere</b>dir."});
+X(2,"x26",{kind:"mc",p:"Müzakere sırasında aşağıdakilerden hangisi <u>yapılmamalıdır</u>?",o:["Karşı tarafın sözünü sürekli kesmek","Farklı fikirleri dikkatle dinlemek","Görüşlerini gerekçeleriyle açıklamak","Ortak bir noktada uzlaşmaya çalışmak"],a:0,exp:"Söz kesmek müzakere kurallarına aykırıdır."});
+X(2,"x27",{kind:"mc",p:"Bir toplumsal soruna yönelik çözüm önerisi uygulandıktan sonra yapılması gereken hangisidir?",o:["Sonucun işe yarayıp yaramadığını değerlendirmek","Sorunu görmezden gelmek","Yeni sorunları başkalarına bırakmak","Uygulamayı gizli tutmak"],a:0,exp:"Son adım sonucu değerlendirmektir; işe yaramadıysa başka bir öneri denenir."});
+X(2,"x28",{kind:"mc",p:"Okulda bir arkadaşıyla sürekli alay edildiğini gören bir öğrencinin yapması gereken en doğru davranış hangisidir?",o:["Durumu öğretmenine veya rehber öğretmenine bildirmek","Görmezden gelmek","Alay edenlere katılmak","Olayı sosyal medyada paylaşmak"],a:0,exp:"Akran zorbalığında güvenilir bir yetişkine haber vermek gerekir."});
+X(2,"x29",{kind:"mc",p:"Çevrim içi bir oyunda sürekli hakarete uğrayan Kerem'in yapması gereken en doğru davranış hangisidir?",o:["Mesajların ekran görüntüsünü alıp ailesine haber vermek ve kişiyi engellemek","Aynı şekilde karşılık vermek","Şifresini arkadaşlarıyla paylaşmak","Kimseye söylemeden oyuna devam etmek"],a:0,exp:"Siber zorbalıkta kanıtı saklamak, yetişkine haber vermek ve engellemek gerekir."});
+X(2,"x30",{kind:"mc",p:"Erozyonla mücadele ve ağaçlandırma çalışmaları yapan sivil toplum kuruluşu hangisidir?",o:["TEMA Vakfı","Yeşilay","LÖSEV","Türk Kızılay"],a:0,exp:"TEMA Vakfı erozyonla mücadele eder. Yeşilay bağımlılıkla, LÖSEV lösemiyle mücadele eder; Kızılay afet ve insani yardım yapar."});
+X(2,"x31",{kind:"mc",p:"Su israfını önlemeye yönelik bireysel bir çözüm önerisi hangisidir?",o:["Dişlerini fırçalarken musluğu kapatmak","Bahçeyi öğle sıcağında sulamak","Bulaşık makinesini yarı dolu çalıştırmak","Damlayan musluğu tamir ettirmemek"],a:0,exp:"Musluğu kapatmak suyu boşa akıtmayı önler. Diğerleri israfa yol açar."});
+X(2,"x32",{kind:"mc",fixed:1,p:"Toplumsal sorunların çözümünde yalnızca devletin sorumluluğu vardır; bireylerin yapabileceği bir şey yoktur.",o:TF,a:1,exp:"Yanlış. Bireyler, aileler, okullar ve STK'lar da çözüme katkı sağlar."});
+X(2,"x33",{kind:"mc",fixed:1,p:"Bir soruna farklı çözüm önerileri getirilmesi, en uygun çözümün bulunmasını kolaylaştırır.",o:TF,a:0,exp:"Doğru. Öneriler karşılaştırılarak en uygunu seçilir."});
+X(2,"x34",{kind:"write",p:"Kâr amacı gütmeden, gönüllülük esasıyla topluma hizmet eden kuruluşlara kısaca ne denir? (3 harfli kısaltma)",acc:["stk","sivil toplum kurulusu","sivil toplum kuruluslari"],ans:"STK (Sivil Toplum Kuruluşu)",exp:"TEMA, Yeşilay, LÖSEV ve Kızılay birer <b>STK</b>'dır."});
+X(2,"x35",{kind:"mc",p:"Köyden kente hızlı ve plansız göç, şehirlerde aşağıdaki sorunlardan hangisine yol açabilir?",o:["Çarpık kentleşme ve trafik yoğunluğu","Tarım alanlarının şehirlerde artması","Hava kirliliğinin tamamen ortadan kalkması","Okullardaki öğrenci sayısının azalması"],a:0,exp:"Plansız göç; düzensiz yapılaşma, trafik ve altyapı sorunları doğurur."});
+X(2,"x36",{kind:"write",p:"Bir sorunu çözerken kendini karşındakinin yerine koyup onun duygu ve düşüncelerini anlamaya ne ad verilir?",acc:["empati","empati kurmak"],ans:"Empati",exp:"<b>Empati</b>, müzakerenin en önemli kurallarından biridir."});
+/* Hak / özgürlük / sorumluluk */
+X(3,"x37",{kind:"mc",p:"Aşağıdakilerden hangisi bir <b>hak</b>tır?",o:["Sağlık hizmeti almak","Okul eşyalarını korumak","Sırasını beklemek","Trafik kurallarına uymak"],a:0,exp:"Sağlık hizmeti almak haktır; diğerleri sorumluluktur."});
+X(3,"x38",{kind:"mc",p:"Özgürlüğün sınırı ile ilgili hangisi doğrudur?",o:["Başkalarının haklarına zarar vermemelidir.","Özgürlüğün hiçbir sınırı yoktur.","Özgürlük yalnızca yetişkinlere aittir.","Özgürlük kuralları çiğneme hakkı verir."],a:0,exp:"Özgürlüğümüz başkalarının haklarının başladığı yerde biter."});
+X(3,"x39",{kind:"mc",p:"Gece saat 23.00'te yüksek sesle müzik dinleyen Burak, neyi göz ardı etmektedir?",o:["Özgürlüğünü kullanırken komşularının dinlenme hakkını","Müzik dinleme hakkını","Okula gitme sorumluluğunu","Beslenme hakkını"],a:0,exp:"Müzik dinlemek özgürlüğüdür ama komşuların dinlenme hakkına zarar verirse sınırı aşar."});
+X(3,"x40",{kind:"mc",fixed:1,p:"Her hakkımız beraberinde bazı sorumluluklar getirir.",o:TF,a:0,exp:"Doğru. Örneğin eğitim hakkı, derslere çalışma sorumluluğunu getirir."});
+X(3,"x41",{kind:"write",p:"Kişinin yerine getirmesi gereken görev ve yükümlülüklere ne ad verilir?",acc:["sorumluluk","sorumluluklar"],ans:"Sorumluluk",exp:"Görev ve yükümlülükler <b>sorumluluk</b>tur."});
+
+
+/* ---------- yardımcılar ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TRM={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'};
+const fold=s=>String(s).toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,c=>TRM[c]).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const QID={};Q.forEach(q=>QID[q.id]=q);
+const ETUT=Q.filter(q=>q.src==='E'),EXTRA=Q.filter(q=>q.src==='X');
+const NQ=Q.length;
+const GROUPS=BOL.map((_,b)=>CARDS.map((c,i)=>c.b===b?i:-1).filter(i=>i>=0));
+
+/* ---------- state ---------- */
+const KEY='sb6-birlikte-tanks-v1';
+const defaults=()=>({bricks:0,earned:0,correct:0,wrong:0,learned:[false,false,false,false],need:{},testDone:false,finalPassed:false,finalBest:0,builds:{},wins:0,losses:0});
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r==='object')return Object.assign(defaults(),r)}catch(e){}return defaults()}
+let S=load();
+const initNeed=()=>Q.forEach(q=>{if(typeof S.need[q.id]!=='number')S.need[q.id]=1});initNeed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const allLearned=()=>S.learned.every(Boolean);
+const mastered=()=>Q.filter(q=>S.need[q.id]===0).length;
+
+/* ---------- sesli okuma ---------- */
+const canSpeak=typeof window.speechSynthesis!=='undefined';
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/[★▲●▬■♥→]/g,' ')};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+/* ---------- üst bar / adımlar ---------- */
+let view='learn';
+const FINAL_N=ETUT.length+9;
+function updateTop(){
+  document.getElementById('bankN').textContent=S.bricks;
+  document.getElementById('bankS').textContent='LEGO parçası · toplam '+S.earned;
+  const built=TANKS.filter(t=>isBuilt(t)).length,td=S.testDone||S.finalPassed;
+  const items=[
+    {id:'learn',n:'1',t:'Öğren',s:S.learned.filter(Boolean).length+'/4 bölüm',lock:false,done:allLearned()},
+    {id:'test',n:'2',t:'Sınav',s:td?NQ+'/'+NQ:mastered()+'/'+NQ+' soru',lock:!allLearned(),done:td},
+    {id:'final',n:'3',t:'Final',s:S.finalPassed?FINAL_N+'/'+FINAL_N+' geçti':FINAL_N+' soru · %100',lock:!td,done:S.finalPassed},
+    {id:'garage',n:'4',t:'Garaj',s:built+'/'+TANKS.length+' tank',lock:!S.finalPassed,done:false},
+    {id:'arena',n:'5',t:'Arena',s:S.wins+' galibiyet',lock:!S.finalPassed,done:false}];
+  document.getElementById('steps').innerHTML=items.map(x=>`<button type="button" class="step ${x.id===view?'on':''} ${x.lock?'locked':''} ${x.done&&x.id!==view?'done':''}" data-v="${x.id}"><span class="n">${x.lock?LOCK:x.n}</span><span><span class="t">${x.t}</span><span class="s">${x.s}</span></span></button>`).join('');
+  document.querySelectorAll('.step').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+}
+function popBrick(){const b=document.getElementById('bank');const p=document.createElement('span');p.className='pop';p.textContent='+1';b.appendChild(p);setTimeout(()=>p.remove(),950)}
+function grade(ok){if(ok){S.bricks++;S.earned++;S.correct++;popBrick()}else S.wrong++;save();updateTop()}
+
+function setView(v){stopBattle();activeQ=null;view=v;updateTop();render();window.scrollTo({top:0,behavior:'instant'})}
+function render(){({learn:renderLearn,test:renderTest,final:renderFinal,garage:renderGarage,arena:renderArena})[view]()}
+const main=document.getElementById('main');
+
+function lockPanel(title,items,btn){
+  main.innerHTML=`<div class="lock"><h2>${title}</h2><p class="lead muted">Bu bölüm kilitli. Önce şu adımları tamamla:</p><ul class="checklist">${items.map(([ok,t])=>`<li class="${ok?'y':''}">${t}</li>`).join('')}</ul>${btn?`<button class="btn primary" id="lockGo" type="button">${btn[0]}</button>`:''}</div>`;
+  if(btn)document.getElementById('lockGo').onclick=()=>setView(btn[1]);
+}
+function req(){const td=S.testDone||S.finalPassed;return [[allLearned(),'Öğren: 4 bölümün bilgi kartlarını çalış ve kontrol sorularını bitir ('+S.learned.filter(Boolean).length+'/4)'],[td,'Sınav: '+NQ+' sorunun hepsini doğru cevapla ('+(td?NQ:mastered())+'/'+NQ+')'],[S.finalPassed,'Final: '+FINAL_N+' sorudan '+FINAL_N+' doğru (%100)']]}
+
+/* ---------- soru bileşeni ---------- */
+let activeQ=null;
+function srcTag(q){return q.src==='E'?`<span class="src e">Etüt Çalışması 1</span>`:q.src==='X'?`<span class="src x">Ek soru · ${esc(BOL[q.b].k)}</span>`:`<span class="src x">Kontrol · ${esc(BOL[q.b].t)}</span>`}
+function prepQ(q){
+  if(q.kind!=='mc'||q.fixed)return {...q};
+  const ord=shuffle(q.o.map((_,k)=>k));return {...q,o:ord.map(k=>q.o[k]),a:ord.indexOf(q.a)};
+}
+function askQuestion(host,q0,cb,meta){
+  const q=prepQ(q0),mc=q.kind==='mc';
+  const ansText=mc?q.o[q.a]:q.ans;
+  host.innerHTML=`<div class="q"><div class="q-head"><span class="q-kind">${esc(q.sec||BOL[q.b].t)}</span><span class="q-meta">${srcTag(q)}${meta?' · '+meta:''}</span></div>
+  ${q.ctx?`<div class="ctx"><span class="lbl" style="margin:0 0 4px">Metin</span><p>${esc(q.ctx)}</p></div>`:''}
+  <div class="q-main"><div class="q-prompt"><p class="big">${q.p}</p>${q.hint?`<p class="hint">${q.hint}</p>`:q.kind==='write'?'<p class="hint">Cevabı yaz. Büyük/küçük harf ve Türkçe karakterler (ç, ş, ı…) sorun değil.</p>':''}</div>
+  ${mc?`<div class="opts ${q.o.length===2?'two':q.o.length===3?'three':''}">${q.o.map((o,k)=>`<button type="button" class="opt" data-k="${k}"><span class="key">${k+1}</span><span>${esc(o)}</span></button>`).join('')}</div>`
+  :`<form class="write" id="wform" autocomplete="off"><input id="wr" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Cevabını yaz" aria-label="Cevap"><button class="btn primary" type="submit">Kontrol et</button></form>`}
+  </div><div class="fb" id="fb" hidden></div></div>`;
+  let answered=false;
+  function finish(ok,given){
+    if(answered)return;answered=true;grade(ok);
+    if(mc)host.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=+b.dataset.k;if(k===q.a)b.classList.add('ok');else if(k===given)b.classList.add('no')});
+    else{const inp=host.querySelector('#wr');inp.disabled=true;inp.classList.add(ok?'ok':'no');host.querySelector('#wform button').disabled=true}
+    const fb=host.querySelector('#fb');fb.hidden=false;fb.className='fb '+(ok?'is-ok':'is-no');
+    fb.innerHTML=`<div class="fb-top"><strong>${ok?'Doğru! +1 LEGO parçası':'Yanlış, bu soru tekrar gelecek.'}</strong>${ok?'':`<span>Doğru cevap: <b>${esc(ansText)}</b></span>`}${!ok&&!mc&&given?`<span class="given">Senin yazdığın: ${esc(given)}</span>`:''}</div>${q.exp?`<div class="mini"><p>${q.exp}</p></div>`:''}<div class="fb-act"><button class="btn primary" id="cont" type="button">Devam <kbd>Enter</kbd></button></div>`;
+    const c=host.querySelector('#cont');c.onclick=()=>{activeQ=null;cb(ok)};c.focus({preventScroll:true});
+  }
+  if(mc)host.querySelectorAll('.opt').forEach(b=>b.onclick=()=>finish(+b.dataset.k===q.a,+b.dataset.k));
+  else{const acc=new Set(q.acc.map(fold));host.querySelector('#wform').onsubmit=e=>{e.preventDefault();const v=host.querySelector('#wr').value;if(!v.trim())return;finish(acc.has(fold(v)),v.trim())};setTimeout(()=>{const i=host.querySelector('#wr');if(i&&!i.disabled)i.focus({preventScroll:true})},40)}
+  activeQ={key(e){if(answered){if(e.key==='Enter'){e.preventDefault();host.querySelector('#cont')?.click()}return}if(mc&&/^[1-9]$/.test(e.key)){const k=+e.key-1;if(k<q.o.length)finish(k===q.a,k)}}};
+}
+const cardQ=i=>({kind:'mc',b:CARDS[i].b,src:'K',sec:CARDS[i].h,...CARDS[i].q,exp:CARDS[i].body});
+
+/* ---------- 1. Öğren ---------- */
+let LS={g:Math.max(0,S.learned.indexOf(false)),mode:'cards',idx:0,seen:new Set([0]),queue:[]};
+function renderLearn(){
+  const g=LS.g,G=GROUPS[g],n=G.length;
+  const chips=`<div class="chips">${BOL.map((b,k)=>`<button type="button" class="chip ${k===g?'on':''} ${S.learned[k]?'done':''}" data-g="${k}"><b>Bölüm ${k+1}</b><span>${esc(b.t)}</span></button>`).join('')}</div>`;
+  if(LS.mode==='cards'){
+    const i=G[LS.idx],c=CARDS[i],last=LS.idx===n-1;
+    main.innerHTML=`<div class="sec-h"><h2>Öğren · Bölüm ${g+1}</h2><span class="tag">${esc(BOL[g].k)} · Kart ${LS.idx+1} / ${n}</span></div>${chips}
+    <p class="kaz"><b>${esc(BOL[g].k)}</b> ${esc(BOL[g].s)}</p>
+    <article class="kcard"><div class="kno" aria-hidden="true"><span>${LS.idx+1}</span><small>/ ${n}</small></div>
+    <div class="kbody"><h3 class="ktitle">${esc(c.h)}</h3><div class="ktext">${c.body}</div>
+    <div class="ex"><div class="lbl" style="margin-top:0">Örnek</div><p>${c.ex}</p></div>
+    ${canSpeak?`<button type="button" class="listen" id="sk">${SPK} Kartı dinle</button>`:''}</div></article>
+    <div class="navrow"><button class="btn" id="prev" type="button" ${LS.idx===0?'disabled':''}>Geri</button>
+    <div class="dots">${G.map((_,k)=>`<i class="${k===LS.idx?'on':LS.seen.has(k)?'seen':''}"></i>`).join('')}</div>
+    <button class="btn primary" id="next" type="button">${last?'Kontrol sorularına geç':'İleri'} <kbd>→</kbd></button></div>`;
+    if(canSpeak)document.getElementById('sk').onclick=()=>speak(c.h+'. '+plain(c.body)+' Örnek: '+plain(c.ex));
+    document.getElementById('prev').onclick=()=>{LS.idx--;renderLearn()};
+    document.getElementById('next').onclick=()=>{if(last){LS.mode='check';LS.queue=shuffle(G)}else{LS.idx++;LS.seen.add(LS.idx)}renderLearn()};
+    activeQ={key(e){if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();document.getElementById('next').click()}else if(e.key==='ArrowLeft'&&LS.idx>0){LS.idx--;renderLearn()}}};
+  }else if(LS.mode==='check'){
+    main.innerHTML=`<div class="sec-h"><h2>Kontrol · Bölüm ${g+1}</h2><span class="tag">Kalan: ${LS.queue.length} · yanlışlar sona eklenir</span></div>${chips}<div id="qh"></div>`;
+    askQuestion(document.getElementById('qh'),cardQ(LS.queue[0]),ok=>{const c=LS.queue.shift();if(!ok)LS.queue.push(c);if(!LS.queue.length){S.learned[g]=true;save();updateTop();LS.mode='done'}renderLearn()});
+  }else{
+    const nx=S.learned.indexOf(false);
+    main.innerHTML=`<div class="sec-h"><h2>Bölüm ${g+1} tamam</h2></div>${chips}<p class="big-msg celebrate">${esc(BOL[g].t)}: kontrol bitti.</p>
+    <p class="lead">${nx>=0?'Sıradaki bölüme geç. Dört bölüm bitince Sınav açılır.':'Dört bölüm bitti. Şimdi Sınav: '+NQ+' soru ('+ETUT.length+' tanesi etüt çalışmasından birebir). Hepsi doğru olmadan Final açılmaz.'}</p>
+    <div class="row">${nx>=0?`<button class="btn primary" id="go" type="button">Bölüm ${nx+1}'e geç</button>`:`<button class="btn primary" id="go" type="button">Sınava başla</button>`}<button class="btn" id="again" type="button">Bu bölümün kartlarına tekrar bak</button></div>`;
+    document.getElementById('go').onclick=()=>{if(nx>=0){LS={g:nx,mode:'cards',idx:0,seen:new Set([0]),queue:[]};renderLearn()}else setView('test')};
+    document.getElementById('again').onclick=()=>{LS={g,mode:'cards',idx:0,seen:new Set([0]),queue:[]};renderLearn()};
+  }
+  main.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{LS={g:+b.dataset.g,mode:'cards',idx:0,seen:new Set([0]),queue:[]};renderLearn()});
+}
+
+/* ---------- 2. Sınav ---------- */
+let recent=[];
+function nextKey(){
+  const open=Q.filter(q=>S.need[q.id]>0).map(q=>q.id);if(!open.length)return null;
+  let c=open.filter(k=>!recent.includes(k));if(!c.length)c=open.filter(k=>k!==recent[recent.length-1]);if(!c.length)c=open;
+  return pick(c);
+}
+function renderTest(){
+  if(!allLearned())return lockPanel('Sınav',req().slice(0,1),['Öğren bölümüne git','learn']);
+  if(S.finalPassed)return renderPractice();
+  if(S.testDone){
+    main.innerHTML=`<div class="lock"><p class="big-msg celebrate">${NQ} / ${NQ} doğru.</p><p class="lead">Sınavın tüm sorularını doğru cevapladın. Şimdi Final: ${FINAL_N} soru (etüt çalışmasının tamamı + ${FINAL_N-ETUT.length} ek soru). Garaj ve Arena yalnızca ${FINAL_N}/${FINAL_N} ile açılır.</p><button class="btn primary" id="go" type="button">Final'e geç</button></div>`;
+    document.getElementById('go').onclick=()=>setView('final');return;
+  }
+  const k=nextKey(),q=QID[k],m=mastered(),retry=Q.filter(x=>S.need[x.id]===2).length;
+  main.innerHTML=`<div class="sec-h"><h2>Sınav</h2><span class="tag">${m} / ${NQ} tamam${retry?' · '+retry+' soru tekrar bekliyor':''}</span></div>
+  <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${NQ}" aria-valuenow="${m}"><i style="width:${m/NQ*100}%"></i></div>
+  <div id="qh"></div>
+  <details><summary class="muted" style="cursor:pointer">Bölüm durumu</summary>
+  <div class="legend" style="margin:10px 0"><span><i style="background:var(--ok)"></i>doğru</span><span><i style="background:var(--line)"></i>sırada</span><span><i style="background:var(--bad)"></i>yanlış yapıldı, 2 kez doğru gerek</span></div>
+  <div class="bstat">${[['Etüt · A',q=>q.id[0]==='A'],['Etüt · B',q=>q.id[0]==='B'],['Etüt · C',q=>q.id[0]==='C'],['Etüt · D',q=>q.id[0]==='D'],...BOL.map((b,j)=>['Ek · '+b.k,q=>q.src==='X'&&q.b===j])].map(([t,f])=>{const L=Q.filter(f);return `<div class="mcell"><span>${esc(t)} <em>${L.filter(x=>S.need[x.id]===0).length}/${L.length}</em></span><div class="segs" style="grid-template-columns:repeat(${L.length},1fr)">${L.map(x=>`<i class="${S.need[x.id]===0?'d':S.need[x.id]===2?'r':''}"></i>`).join('')}</div></div>`}).join('')}</div></details>`;
+  askQuestion(document.getElementById('qh'),q,ok=>{
+    S.need[k]=ok?Math.max(0,S.need[k]-1):2;recent.push(k);if(recent.length>8)recent.shift();
+    if(Q.every(x=>S.need[x.id]===0))S.testDone=true;save();updateTop();renderTest();
+  },S.need[k]===2?'Tekrar sorusu · 2 kez doğru gerek':'');
+}
+function renderPractice(){
+  const all=[...Q,...CARDS.map((_,i)=>cardQ(i))],q=pick(all);
+  main.innerHTML=`<div class="sec-h"><h2>Tekrar turu</h2><span class="tag">Her doğru cevap +1 LEGO parçası</span></div><p class="lead muted">Final'i geçtin. Burada rastgele sorularla tekrar yapıp garaj için parça biriktirebilirsin.</p><div id="qh"></div>`;
+  askQuestion(document.getElementById('qh'),q,()=>renderPractice());
+}
+
+/* ---------- 3. Final ---------- */
+let FS={run:false,list:[],pos:0,wrong:[],done:false};
+function finalList(){
+  const ex=[0,1,2].flatMap(b=>shuffle(EXTRA.filter(q=>q.b===b)).slice(0,3)).map(q=>q.id);
+  return shuffle([...ETUT.map(q=>q.id),...ex]);
+}
+function renderFinal(){
+  if(!(S.testDone||S.finalPassed))return lockPanel('Final',req().slice(0,2),[allLearned()?'Sınava git':'Öğren bölümüne git',allLearned()?'test':'learn']);
+  const N=FS.list.length||FINAL_N;
+  if(FS.run){
+    const k=FS.list[FS.pos];
+    main.innerHTML=`<div class="sec-h"><h2>Final</h2><span class="tag">Soru ${FS.pos+1} / ${N} · yanlış: ${FS.wrong.length}</span></div><div class="prog"><i style="width:${FS.pos/N*100}%"></i></div><div id="qh"></div>`;
+    askQuestion(document.getElementById('qh'),QID[k],ok=>{if(!ok)FS.wrong.push(k);FS.pos++;if(FS.pos>=N){FS.run=false;FS.done=true;finishFinal()}renderFinal()});
+    return;
+  }
+  if(FS.done){
+    const score=N-FS.wrong.length;
+    if(!FS.wrong.length){
+      main.innerHTML=`<div class="lock"><p class="big-msg celebrate">${N} / ${N}. Konuları %100 öğrendin.</p><p class="lead">Garaj ve Arena açıldı. Kazandığın ${S.bricks} LEGO parçasıyla ilk tankını kur.</p><button class="btn primary" id="go" type="button">Garaja git</button></div>`;
+      document.getElementById('go').onclick=()=>setView('garage');
+    }else{
+      main.innerHTML=`<div class="lock"><p class="big-msg">${score} / ${N}</p><p class="lead">%100 olmadan garaj açılmaz. Yanlış yaptığın ${FS.wrong.length} soru Sınav'a geri döndü: her birini 2 kez doğru cevaplaman gerekiyor. Sonra Final'i yeniden çöz.</p>
+      <div class="wlist">${FS.wrong.map(k=>{const q=QID[k];return `<div class="mini"><span class="tag">${esc(q.sec)}</span><p><b>${q.p}</b></p><p>Doğru cevap: <b>${esc(q.kind==='mc'?q.o[q.a]:q.ans)}</b></p></div>`}).join('')}</div><button class="btn primary" id="go" type="button">Sınava dön</button></div>`;
+      document.getElementById('go').onclick=()=>{FS.done=false;setView('test')};
+    }
+    return;
+  }
+  main.innerHTML=`<div class="lock"><h2>Final</h2>
+  <p class="lead">${S.finalPassed?'Final\'i geçtin. İstersen tekrar çözebilirsin; sonuç kilitleri değiştirmez, doğrular yine parça kazandırır.':`${FINAL_N} soru: Etüt Çalışması 1'in <b>${ETUT.length} sorusunun tamamı</b> ve her kazanımdan 3 ek soru. Garaj ve Arena yalnızca <b>${FINAL_N} / ${FINAL_N}</b> ile açılır.`}</p>
+  <ul class="checklist"><li>Sorular karışık sırayla gelir.</li><li>Yazılı sorularda büyük/küçük harf ve Türkçe karakter farkı sorun değil.</li></ul>
+  <button class="btn primary" id="go" type="button">Final'i başlat</button></div>`;
+  document.getElementById('go').onclick=()=>{FS={run:true,list:finalList(),pos:0,wrong:[],done:false};renderFinal()};
+}
+function finishFinal(){
+  const N=FS.list.length;
+  if(S.finalPassed)return;
+  if(!FS.wrong.length){S.finalPassed=true;S.finalBest=N}
+  else{FS.wrong.forEach(k=>S.need[k]=2);S.testDone=false;S.finalBest=Math.max(S.finalBest,N-FS.wrong.length)}
+  save();updateTop();
+}
+
+/* ---------- tanks ---------- */
+const TANKS=[
+{id:'sherman',name:'M4 Sherman',country:'ABD',year:'1942',era:'ww2',gun:'75 mm',mm:75,kmh:40,t:30,c:'#6c7a3a',L:10,slope:1,tx:3,tw:4,g:4,wheels:5,cupola:1,antenna:1,info:'2. Dünya Savaşı\'nda en çok üretilen Amerikan tankı.'},
+{id:'t34',name:'T-34/76',country:'SSCB',year:'1940',era:'ww2',gun:'76,2 mm',mm:76,kmh:53,t:26.5,c:'#55703f',L:10,slope:1,tx:4,tw:4,g:4,wheels:5,info:'Eğimli zırhıyla tank tasarımını değiştiren Sovyet tankı.'},
+{id:'pz4',name:'Panzer IV Ausf. H',country:'Almanya',year:'1943',era:'ww2',gun:'75 mm L/48',mm:75,kmh:38,t:25,c:'#6e7471',L:10,tx:3,tw:4,g:5,wheels:6,cupola:1,skirt:1,info:'Savaş boyunca üretilen Alman tankı. H modelinde yanlarda zırh etekleri var.'},
+{id:'tiger',name:'Tiger I',country:'Almanya',year:'1942',era:'ww2',gun:'88 mm',mm:88,kmh:45,t:57,c:'#b29a5e',L:11,box:1,tx:3,tw:5,g:6,muzzle:1,wheels:6,cupola:1,info:'Kalın zırhı ve 88 mm topuyla ünlü ağır Alman tankı.'},
+{id:'m48',name:'M48 Patton',country:'ABD',year:'1953',era:'cold',gun:'90 mm',mm:90,kmh:48,t:45,c:'#5e6838',L:11,slope:1,tx:3,tw:5,g:6,wheels:6,cupola:1,dome:1,info:'Soğuk Savaş\'ın Amerikan tankı. Türk Kara Kuvvetleri de uzun yıllar kullandı.'},
+{id:'t55',name:'T-55',country:'SSCB',year:'1958',era:'cold',gun:'100 mm',mm:100,kmh:50,t:36,c:'#5a7048',L:11,slope:1,tx:4,tw:4,g:6,wheels:5,dome:1,info:'Tarihte en çok üretilen tank ailelerinden biri.'},
+{id:'leo1',name:'Leopard 1',country:'Batı Almanya',year:'1965',era:'cold',gun:'105 mm',mm:105,kmh:65,t:40,c:'#4d5c3d',L:12,slope:1,tx:4,tw:5,g:7,wheels:7,skirt:1,cupola:1,info:'Batı Almanya\'nın savaş sonrası ilk ana muharebe tankı. Hızı öne çıkar.'},
+{id:'m1',name:'M1 Abrams',country:'ABD',year:'1980',era:'modern',gun:'105 mm',mm:105,kmh:72,t:54,c:'#c3ad7c',L:12,slope:1,tx:3,tw:6,g:7,wheels:7,skirt:1,wedge:1,cupola:1,info:'Gaz türbini motorlu Amerikan ana muharebe tankı.'},
+{id:'leo2',name:'Leopard 2A4',country:'Batı Almanya',year:'1985',era:'modern',gun:'120 mm',mm:120,kmh:68,t:55,c:'#3f4e3a',L:12,slope:1,tx:3,tw:6,g:7,wheels:7,skirt:1,cupola:1,info:'Türkiye\'nin de kullandığı Alman ana muharebe tankı.'},
+{id:'altay',name:'Altay',country:'Türkiye',year:'2020\'ler',era:'modern',gun:'120 mm',mm:120,kmh:65,t:65,c:'#5d6b45',L:13,slope:1,tx:4,tw:6,g:8,wheels:7,skirt:1,wedge:1,cupola:1,antenna:1,info:'Türkiye\'nin yerli ana muharebe tankı.'}];
+const ERA={ww2:'2. Dünya Savaşı',cold:'Soğuk Savaş',modern:'Modern'};
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,p=Math.abs(f);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function chunk(B,x0,x1,y,h,c,type,part,st){let x=x0;while(x1-x>1e-6){const r=x1-x;const w=r===4?2:r>=3?3:r;B.push({type,x,y,w,h,c,part,st});x+=w}}
+function buildLayout(t){
+  const B=[],L=t.L,tr='#2f3235',wh='#55595d',c=t.c,dk=shade(c,-.25);
+  chunk(B,0,L,0,1,tr,'brick','Palet',true);
+  for(let k=0;k<t.wheels;k++){const cx=.5+k*(L-1)/(t.wheels-1);B.push({type:'round',x:cx-.5,y:1,w:1,h:1,c:wh,part:'Tekerlek'})}
+  if(t.skirt)chunk(B,1,L-1,1.35,.65,shade(c,-.1),'plate','Etek zırhı');
+  chunk(B,0,L,2,1,c,'brick','Gövde',true);
+  if(t.box)chunk(B,0,L,3,1,c,'brick','Üst gövde',true);
+  else if(t.slope){chunk(B,0,L-2,3,1,c,'brick','Üst gövde',true);B.push({type:'slope',x:L-2,y:3,w:2,h:1,c,part:'Eğimli ön zırh'})}
+  else chunk(B,0,L-1,3,1,c,'brick','Üst gövde',true);
+  chunk(B,t.tx,t.tx+t.tw,4,1,shade(c,.06),'brick','Kule',true);
+  if(t.wedge){chunk(B,t.tx,t.tx+t.tw-2,5,1,shade(c,.06),'brick','Kule üstü',true);B.push({type:'slope',x:t.tx+t.tw-2,y:5,w:2,h:1,c:shade(c,.06),part:'Ok başı kule zırhı'})}
+  else if(t.dome)chunk(B,t.tx+1,t.tx+t.tw-1,5,1,shade(c,.06),'brick','Kule kubbesi',true);
+  else if(t.box)chunk(B,t.tx,t.tx+t.tw,5,1,shade(c,.06),'brick','Kule üstü',true);
+  else chunk(B,t.tx,t.tx+t.tw-1,5,1,shade(c,.06),'brick','Kule üstü',true);
+  const gx=t.tx+t.tw;B.push({type:'brick',x:gx,y:4.1,w:.8,h:.8,c:dk,part:'Top kalkanı',st:false});
+  let x=gx+.8;const end=gx+.8+t.g;while(end-x>1e-6){const w=Math.min(3,end-x);B.push({type:'bar',x,y:4.33,w,h:.34,c:'#3a3d3f',part:'Namlu'});x+=w}
+  if(t.muzzle)B.push({type:'bar',x:end,y:4.2,w:.6,h:.6,c:'#2b2d2f',part:'Namlu freni'});
+  if(t.cupola)B.push({type:'brick',x:t.tx+(t.dome?1.2:.5),y:6,w:1,h:.6,c:dk,part:'Komutan kubbesi',st:true});
+  if(t.antenna)B.push({type:'bar',x:t.tx+.15,y:6,w:.1,h:2.1,c:'#2b2d2f',part:'Anten'});
+  return B;
+}
+const LAY={};TANKS.forEach(t=>LAY[t.id]=buildLayout(t));
+const placed=t=>Math.min(S.builds[t.id]||0,LAY[t.id].length);
+const isBuilt=t=>placed(t)>=LAY[t.id].length;
+const stats=t=>({hp:Math.round(70+t.t*1.1),dmg:Math.round(t.mm*.22),spd:Math.round(50+t.kmh*1.3),rel:+(.8+t.mm/200).toFixed(2)});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function prep(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return {c,w:r.width,h:r.height}}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function drawBrick(c,b,X,Y,w,h,s,mode){
+  if(mode==='ghost'){c.save();c.setLineDash([3,3]);c.strokeStyle=css('--muted');c.globalAlpha=.55;c.lineWidth=1;
+    if(b.type==='round'){c.beginPath();c.arc(X+w/2,Y+h/2,h/2*.92,0,7);c.stroke()}
+    else if(b.type==='slope'){c.beginPath();c.moveTo(X,Y+h);c.lineTo(X+w,Y+h);c.lineTo(X,Y);c.closePath();c.stroke()}
+    else c.strokeRect(X+.5,Y+.5,w-1,h-1);c.restore();return}
+  const edge=shade(b.c,-.35);c.lineWidth=1;c.strokeStyle=edge;
+  if(b.type==='round'){c.fillStyle=b.c;c.beginPath();c.arc(X+w/2,Y+h/2,h/2*.92,0,7);c.fill();c.stroke();c.fillStyle=shade(b.c,.25);c.beginPath();c.arc(X+w/2,Y+h/2,h*.2,0,7);c.fill();return}
+  if(b.type==='slope'){c.fillStyle=b.c;c.beginPath();c.moveTo(X,Y+h);c.lineTo(X+w,Y+h);c.lineTo(X,Y);c.closePath();c.fill();c.stroke();c.strokeStyle=shade(b.c,.25);c.beginPath();c.moveTo(X+2,Y+3);c.lineTo(X+w-4,Y+h-2);c.stroke();return}
+  if(b.type==='bar'){c.fillStyle=b.c;rr(c,X,Y,w,h,Math.min(h,w)/2.5);c.fill();c.stroke();return}
+  if(b.st){c.fillStyle=shade(b.c,.12);for(let k=0;k<Math.max(1,Math.floor(b.w+1e-6));k++){const sx=X+(k+.22)*s,sw=.56*s,sh=.2*s;c.fillRect(sx,Y-sh,sw,sh);c.strokeRect(sx+.5,Y-sh+.5,sw-1,sh)}}
+  c.fillStyle=b.c;c.fillRect(X,Y,w,h);c.fillStyle=shade(b.c,.18);c.fillRect(X,Y,w,Math.max(1.5,h*.12));c.fillStyle=shade(b.c,-.18);c.fillRect(X,Y+h-Math.max(1.5,h*.14),w,Math.max(1.5,h*.14));c.strokeRect(X+.5,Y+.5,w-1,h-1);
+}
+function drawTank(cv,t,n,opt={}){
+  const {c,w,h}=prep(cv),B=LAY[t.id];c.clearRect(0,0,w,h);
+  const Wu=Math.max(...B.map(b=>b.x+b.w)),Hu=8.3,s=Math.min((w-12)/Wu,(h-8)/Hu),ox=(w-Wu*s)/2,gy=h-4-(h-8-Hu*s)/2;
+  const P=b=>[ox+b.x*s,gy-(b.y+b.h)*s,b.w*s,b.h*s];
+  if(opt.ghost)B.forEach((b,k)=>{if(k>=n){const [X,Y,bw,bh]=P(b);drawBrick(c,b,X,Y,bw,bh,s,'ghost')}});
+  B.forEach((b,k)=>{if(k<n){let [X,Y,bw,bh]=P(b);if(opt.drop&&opt.drop.k===k)Y-=(1-opt.drop.p)**2*3.5*s;drawBrick(c,b,X,Y,bw,bh,s,'solid')}});
+  if(opt.next&&n<B.length){const [X,Y,bw,bh]=P(B[n]);c.save();c.strokeStyle=css('--red');c.lineWidth=2.5;c.setLineDash([]);c.globalAlpha=.9;c.strokeRect(X-2,Y-2,bw+4,bh+4);c.restore()}
+}
+
+/* ---------- 4. Garage ---------- */
+let GS={sel:'sherman',busy:false,msg:''};
+function renderGarage(){
+  if(!S.finalPassed)return lockPanel('Garaj',req(),[!allLearned()?'Öğren bölümüne git':!(S.testDone)?'Sınava git':'Final\'e git',!allLearned()?'learn':!S.testDone?'test':'final']);
+  const t=TANKS.find(x=>x.id===GS.sel),B=LAY[t.id],n=placed(t),st=stats(t),built=n>=B.length;
+  let lastEra='';
+  const list=TANKS.map(x=>{const e=x.era!==lastEra?`<div class="era">${ERA[x.era]}</div>`:'';lastEra=x.era;const p=placed(x),L=LAY[x.id].length;return e+`<button type="button" class="tcard ${x.id===GS.sel?'on':''} ${p>=L?'built':''}" data-t="${x.id}"><canvas data-th="${x.id}"></canvas><b>${esc(x.name)}</b><small>${p>=L?'Tamamlandı':p+' / '+L+' parça'}</small></button>`}).join('');
+  main.innerHTML=`<div class="sec-h"><h2>Garaj</h2><span class="tag">Her parça 1 LEGO parçası · elinde ${S.bricks}</span></div>
+  <div class="garage"><div class="tlist">${list}</div>
+  <div class="bench"><div class="stage"><div class="stepline"><span>${built?'Tank tamamlandı':'Adım '+(n+1)+' / '+B.length+' · '+B[n].part}</span><span>${n} / ${B.length}</span></div><canvas id="big" aria-label="${esc(t.name)} yapım alanı"></canvas>
+  <div class="row">${built?`<button class="btn primary" id="toArena" type="button">Arenaya götür</button>`:`<button class="btn primary" id="one" type="button" ${S.bricks<1?'disabled':''}>Parçayı tak</button><button class="btn" id="all" type="button" ${S.bricks<1?'disabled':''}>Elimdekilerin hepsini tak</button>`}</div>
+  <p class="note" id="gmsg">${GS.msg||(built?'':S.bricks<1?'Parçan kalmadı. Sınav sekmesindeki tekrar turunda her doğru cevap 1 parça kazandırır.':'Kesikli çizgiler tankın planı. Kırmızı çerçeve sıradaki parçanın yeri.')}</p></div>
+  <div><h3 style="font-size:22px">${esc(t.name)}</h3><p class="muted" style="margin:4px 0 10px">${esc(t.info)}</p>
+  <dl class="facts"><dt>Ülke</dt><dd>${t.country}</dd><dt>Hizmete giriş</dt><dd>${t.year}</dd><dt>Ana top</dt><dd>${t.gun}</dd><dt>Azami hız</dt><dd>~${t.kmh} km/sa</dd><dt>Ağırlık</dt><dd>~${String(t.t).replace('.',',')} ton</dd><dt>Dönem</dt><dd>${ERA[t.era]}</dd></dl>
+  <p class="note" style="margin:6px 0 12px">Değerler yaklaşık; modele ve kaynağa göre değişir.</p>
+  <div class="lbl">Arena gücü</div><div class="bars">${[['Dayanıklılık',st.hp,145],['Ateş gücü',st.dmg,27],['Hız',st.spd,150],['Atış hızı',+(1/st.rel).toFixed(2),1]].map(([k,v,m])=>`<div class="bar"><span>${k}</span><i><b style="width:${Math.min(100,v/m*100)}%"></b></i><span>${k==='Atış hızı'?st.rel+'s':v}</span></div>`).join('')}</div></div></div></div>`;
+  main.querySelectorAll('.tcard').forEach(b=>b.onclick=()=>{if(GS.busy)return;GS.sel=b.dataset.t;GS.msg='';renderGarage()});
+  main.querySelectorAll('canvas[data-th]').forEach(cv=>{const x=TANKS.find(y=>y.id===cv.dataset.th);drawTank(cv,x,placed(x),{ghost:true})});
+  const big=document.getElementById('big');drawTank(big,t,n,{ghost:true,next:true});
+  if(built)document.getElementById('toArena').onclick=()=>{AS.my=t.id;setView('arena')};
+  else{document.getElementById('one').onclick=()=>placeBricks(1);document.getElementById('all').onclick=()=>placeBricks(Infinity)}
+}
+function placeBricks(max){
+  if(GS.busy)return;const t=TANKS.find(x=>x.id===GS.sel),L=LAY[t.id].length;let todo=Math.min(max,S.bricks,L-placed(t));if(todo<=0)return;
+  GS.busy=true;const big=document.getElementById('big');
+  const stepOne=()=>{S.bricks--;S.builds[t.id]=placed(t)+1;save();updateTop();const k=placed(t)-1;todo--;
+    const st=document.querySelector('.stepline');if(st){const n=placed(t);st.innerHTML=`<span>${n>=L?'Tank tamamlandı':'Adım '+(n+1)+' / '+L+' · '+LAY[t.id][n].part}</span><span>${n} / ${L}</span>`}
+    const done=()=>{if(todo>0)setTimeout(stepOne,max===1?0:60);else{GS.busy=false;GS.msg=placed(t)>=L?t.name+' hazır! Arenaya götürebilirsin.':'';renderGarage()}};
+    if(reduce){drawTank(big,t,k+1,{ghost:true,next:true});return done()}
+    const t0=performance.now(),dur=max===1?260:140;
+    const fr=now=>{const p=Math.min(1,(now-t0)/dur);drawTank(big,t,k+1,{ghost:true,drop:{k,p}});if(p<1)requestAnimationFrame(fr);else done()};requestAnimationFrame(fr)};
+  stepOne();
+}
+
+/* ---------- 5. Arena ---------- */
+const AW=760,AH=440;
+const OBS=[{x:350,y:50,w:60,h:40,c:'#c9281d'},{x:350,y:350,w:60,h:40,c:'#c9281d'},{x:200,y:170,w:40,h:100,c:'#f2c200'},{x:520,y:170,w:40,h:100,c:'#f2c200'},{x:360,y:200,w:40,h:40,c:'#1f5fa8'},{x:110,y:60,w:40,h:40,c:'#e6e6e1'},{x:610,y:340,w:40,h:40,c:'#e6e6e1'}];
+let AS={my:null,opp:null},GAME=null,raf=0;const KEYS={};
+function renderArena(){
+  if(!S.finalPassed)return lockPanel('Arena',req(),[!allLearned()?'Öğren bölümüne git':!S.testDone?'Sınava git':'Final\'e git',!allLearned()?'learn':!S.testDone?'test':'final']);
+  const mine=TANKS.filter(isBuilt);
+  if(!mine.length){main.innerHTML=`<div class="lock"><h2>Arena</h2><p class="lead">Savaşmak için önce garajda bir tankı son parçasına kadar kur.</p><button class="btn primary" id="go" type="button">Garaja git</button></div>`;document.getElementById('go').onclick=()=>setView('garage');return}
+  if(!mine.some(t=>t.id===AS.my))AS.my=mine[0].id;
+  if(!AS.opp)AS.opp=TANKS[1].id;
+  main.innerHTML=`<div class="sec-h"><h2>Arena</h2><span class="tag">${S.wins} galibiyet · ${S.losses} yenilgi</span></div>
+  <div><div class="lbl" style="margin-top:0">Senin tankın</div><div class="pickrow" id="pm">${mine.map(t=>`<button type="button" class="pick ${t.id===AS.my?'on':''}" data-id="${t.id}">${esc(t.name)}</button>`).join('')}</div></div>
+  <div><div class="lbl">Rakip</div><div class="pickrow" id="po">${TANKS.map(t=>`<button type="button" class="pick ${t.id===AS.opp?'on':''}" data-id="${t.id}">${esc(t.name)}</button>`).join('')}</div></div>
+  <div class="arena-box"><canvas id="ac" width="${AW}" height="${AH}" aria-label="Savaş alanı"></canvas><div class="overlay" id="ov"><div><p class="big-msg">${esc(TANKS.find(t=>t.id===AS.my).name)} vs ${esc(TANKS.find(t=>t.id===AS.opp).name)}</p><p style="margin:8px 0 14px">Rakibi vur, LEGO duvarlarının arkasına saklan.</p><button class="btn primary" id="start" type="button">Savaşı başlat</button></div></div></div>
+  <p class="keys">Klavye: <kbd>W A S D</kbd> ya da ok tuşları ile sür, <kbd>Boşluk</kbd> ile ateş et.</p>
+  <div class="pad" aria-label="Dokunmatik kontroller"><button class="u" data-k="up" aria-label="İleri">▲</button><button class="l" data-k="left" aria-label="Sola dön">◀</button><button class="d" data-k="down" aria-label="Geri">▼</button><button class="r" data-k="right" aria-label="Sağa dön">▶</button><button class="fire" data-k="fire">ATEŞ</button></div>`;
+  main.querySelectorAll('#pm .pick').forEach(b=>b.onclick=()=>{AS.my=b.dataset.id;stopBattle();renderArena()});
+  main.querySelectorAll('#po .pick').forEach(b=>b.onclick=()=>{AS.opp=b.dataset.id;stopBattle();renderArena()});
+  main.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();KEYS[k]=true;b.setPointerCapture?.(e.pointerId)};const off=()=>KEYS[k]=false;b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
+  document.getElementById('start').onclick=startBattle;
+  drawArena();
+}
+let ground=null;
+function makeGround(){ground=document.createElement('canvas');ground.width=AW;ground.height=AH;const g=ground.getContext('2d');g.fillStyle='#3d8436';g.fillRect(0,0,AW,AH);for(let x=10;x<AW;x+=20)for(let y=10;y<AH;y+=20){g.fillStyle='#4a9842';g.beginPath();g.arc(x,y,5.5,0,7);g.fill();g.fillStyle='#347a2f';g.beginPath();g.arc(x+1,y+1.5,5.5,0,Math.PI);g.fill()}
+  OBS.forEach(o=>{g.fillStyle=shade(o.c,-.3);g.fillRect(o.x+3,o.y+4,o.w,o.h);g.fillStyle=o.c;g.fillRect(o.x,o.y,o.w,o.h);g.strokeStyle=shade(o.c,-.3);g.lineWidth=2;g.strokeRect(o.x+1,o.y+1,o.w-2,o.h-2);for(let x=o.x+10;x<o.x+o.w;x+=20)for(let y=o.y+10;y<o.y+o.h;y+=20){g.fillStyle=shade(o.c,.2);g.beginPath();g.arc(x,y,6,0,7);g.fill();g.strokeStyle=shade(o.c,-.25);g.lineWidth=1;g.stroke()}})}
+function mkTank(t,x,y,a,me){const s=stats(t);return {t,x,y,a,me,hp:s.hp,max:s.hp,dmg:s.dmg,spd:s.spd,rel:s.rel,cd:.9,r:14+t.L*.7,tread:0,flash:0,stuck:0,turn:1}}
+function startBattle(){
+  stopBattle();const my=TANKS.find(t=>t.id===AS.my),op=TANKS.find(t=>t.id===AS.opp);
+  GAME={P:mkTank(my,70,220,0,true),E:mkTank(op,690,220,Math.PI,false),bullets:[],sparks:[],over:null,endT:0,last:performance.now()};
+  document.getElementById('ov').hidden=true;Object.keys(KEYS).forEach(k=>KEYS[k]=false);
+  raf=requestAnimationFrame(loop);
+}
+function stopBattle(){cancelAnimationFrame(raf);raf=0;GAME=null}
+const inRect=(x,y,o)=>x>o.x&&x<o.x+o.w&&y>o.y&&y<o.y+o.h;
+function hitsRect(cx,cy,r,o){const nx=Math.max(o.x,Math.min(cx,o.x+o.w)),ny=Math.max(o.y,Math.min(cy,o.y+o.h));return (cx-nx)**2+(cy-ny)**2<r*r}
+function tryMove(T,O,d){const nx=T.x+Math.cos(T.a)*d,ny=T.y+Math.sin(T.a)*d;if(nx<T.r||ny<T.r||nx>AW-T.r||ny>AH-T.r)return false;if(OBS.some(o=>hitsRect(nx,ny,T.r,o)))return false;if(Math.hypot(nx-O.x,ny-O.y)<T.r+O.r)return false;T.x=nx;T.y=ny;T.tread+=d;return true}
+function clear(A,B){const d=Math.hypot(B.x-A.x,B.y-A.y),n=Math.ceil(d/8);for(let k=1;k<n;k++){const x=A.x+(B.x-A.x)*k/n,y=A.y+(B.y-A.y)*k/n;if(OBS.some(o=>inRect(x,y,o)))return false}return true}
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function fire(T,spread=0){T.cd=T.rel;const a=T.a+spread,len=28+T.t.L*1.6,gx=T.x+Math.cos(T.a)*(len/2+T.t.g*2.2),gy=T.y+Math.sin(T.a)*(len/2+T.t.g*2.2);GAME.bullets.push({x:gx,y:gy,vx:Math.cos(a)*430,vy:Math.sin(a)*430,o:T,life:2});GAME.sparks.push({x:gx,y:gy,r:3,life:.18,c:'#ffe27a'})}
+function loop(now){
+  if(!GAME)return;const G=GAME,dt=Math.min(.033,(now-G.last)/1000);G.last=now;const P=G.P,E=G.E;
+  if(!G.over){
+    P.a+=((KEYS.right?1:0)-(KEYS.left?1:0))*2.6*dt;const mv=(KEYS.up?1:0)-(KEYS.down?.6:0);if(mv)tryMove(P,E,mv*P.spd*dt);
+    if(KEYS.fire&&P.cd<=0)fire(P);
+    const dx=P.x-E.x,dy=P.y-E.y,dist=Math.hypot(dx,dy),diff=wrap(Math.atan2(dy,dx)-E.a),los=clear(E,P);
+    if(E.stuck>0){E.a+=E.turn*2.2*dt;tryMove(E,P,E.spd*.8*dt);E.stuck-=dt}
+    else{E.a+=Math.max(-2.1*dt,Math.min(2.1*dt,diff));let m=0;if(!los||dist>230)m=1;else if(dist<120)m=-.6;if(los&&Math.abs(diff)>.9)m=0;if(m&&!tryMove(E,P,m*E.spd*.85*dt)){E.stuck=.7;E.turn=Math.random()<.5?-1:1}}
+    if(los&&Math.abs(diff)<.12&&E.cd<=0){fire(E,(Math.random()-.5)*.16);E.cd+=.35}
+    P.cd-=dt;E.cd-=dt;
+  }
+  [P,E].forEach(T=>T.flash=Math.max(0,T.flash-dt));
+  G.bullets=G.bullets.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0||b.x<0||b.y<0||b.x>AW||b.y>AH||OBS.some(o=>inRect(b.x,b.y,o))){G.sparks.push({x:b.x,y:b.y,r:4,life:.25,c:'#ffd36a'});return false}
+    const tg=b.o===P?E:P;if(Math.hypot(b.x-tg.x,b.y-tg.y)<tg.r&&!G.over){tg.hp=Math.max(0,tg.hp-b.o.dmg);tg.flash=.15;G.sparks.push({x:b.x,y:b.y,r:6,life:.35,c:'#ff8a3d'});if(tg.hp<=0){G.over=tg===E?'win':'lose';G.endT=now;for(let k=0;k<8;k++)G.sparks.push({x:tg.x+(Math.random()-.5)*30,y:tg.y+(Math.random()-.5)*30,r:8,life:.6+Math.random()*.4,c:k%2?'#ff6a2b':'#ffd36a'});if(G.over==='win')S.wins++;else S.losses++;save();updateTop()}return false}return true});
+  G.sparks=G.sparks.filter(s=>(s.life-=dt)>0);
+  drawArena();
+  if(G.over&&now-G.endT>1100){showResult(G.over);return}
+  raf=requestAnimationFrame(loop);
+}
+function showResult(r){const ov=document.getElementById('ov');if(!ov)return;const my=TANKS.find(t=>t.id===AS.my),op=TANKS.find(t=>t.id===AS.opp);ov.hidden=false;
+  ov.innerHTML=`<div><p class="big-msg celebrate">${r==='win'?'Kazandın!':'Bu sefer kaybettin.'}</p><p style="margin:8px 0 14px">${r==='win'?esc(my.name)+', '+esc(op.name)+' tankını yendi.':esc(op.name)+' daha güçlüydü. Başka bir tank kurmayı ya da farklı bir rakip seçmeyi dene.'}</p><div class="row" style="justify-content:center"><button class="btn primary" id="again" type="button">Tekrar savaş</button><button class="btn" id="gar" type="button">Garaja dön</button></div></div>`;
+  document.getElementById('again').onclick=startBattle;document.getElementById('gar').onclick=()=>setView('garage');GAME=null}
+function drawTop(c,T){
+  const t=T.t,len=28+t.L*1.6,wid=len*.64;c.save();c.translate(T.x,T.y);c.rotate(T.a);
+  c.fillStyle='rgba(0,0,0,.25)';c.fillRect(-len/2+3,-wid/2+4,len,wid);
+  c.fillStyle='#2b2d2f';c.fillRect(-len/2,-wid/2,len,wid*.26);c.fillRect(-len/2,wid/2-wid*.26,len,wid*.26);
+  c.strokeStyle='#5a5e62';c.lineWidth=1.2;const off=((T.tread%6)+6)%6;for(let x=-len/2+off;x<len/2;x+=6){c.beginPath();c.moveTo(x,-wid/2);c.lineTo(x,-wid/2+wid*.26);c.moveTo(x,wid/2-wid*.26);c.lineTo(x,wid/2);c.stroke()}
+  c.fillStyle=t.c;c.fillRect(-len/2+1,-wid/2+wid*.18,len-2,wid*.64);c.strokeStyle=shade(t.c,-.35);c.lineWidth=1.5;c.strokeRect(-len/2+1,-wid/2+wid*.18,len-2,wid*.64);
+  c.fillStyle=shade(t.c,.15);for(let x=-len/2+6;x<len/2-3;x+=8){c.beginPath();c.arc(x,-wid*.2,2.3,0,7);c.arc(x,wid*.2,2.3,0,7);c.fill()}
+  const tc=((t.tx+t.tw/2)/t.L-.5)*len,tw=t.tw/t.L*len*.9,th=wid*.52;
+  c.fillStyle='#262829';c.fillRect(tc+tw/2-3,-2.4,t.g/t.L*len*.95+4,4.8);
+  c.fillStyle=shade(t.c,.08);rr(c,tc-tw/2,-th/2,tw,th,t.dome?th/2:4);c.fill();c.strokeStyle=shade(t.c,-.35);c.stroke();
+  c.fillStyle=shade(t.c,.25);c.beginPath();c.arc(tc-tw*.18,-th*.2,2.6,0,7);c.arc(tc+tw*.18,th*.2,2.6,0,7);c.fill();
+  if(T.flash>0){c.fillStyle='rgba(255,255,255,'+(T.flash/.15*.6)+')';c.fillRect(-len/2,-wid/2,len,wid)}
+  c.restore();
+  const bw=50,x=T.x-bw/2,y=T.y-T.r-16;c.fillStyle='rgba(0,0,0,.55)';c.fillRect(x-1,y-1,bw+2,8);c.fillStyle=T.hp/T.max>.35?'#7ee07a':'#ff6a4d';c.fillRect(x,y,bw*T.hp/T.max,6);
+  c.font='600 11px Lexend, system-ui, sans-serif';c.textAlign='center';c.fillStyle=T.me?'#ffe14d':'#ffffff';c.fillText(T.me?'SEN':t.name,T.x,y-4);
+}
+function drawArena(){
+  const cv=document.getElementById('ac');if(!cv)return;const c=cv.getContext('2d');if(!ground)makeGround();c.drawImage(ground,0,0);
+  if(GAME){drawTop(c,GAME.E);drawTop(c,GAME.P);GAME.bullets.forEach(b=>{c.fillStyle='#fff6c9';c.beginPath();c.arc(b.x,b.y,3,0,7);c.fill();c.strokeStyle='rgba(255,230,140,.6)';c.lineWidth=2;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-b.vx*.03,b.y-b.vy*.03);c.stroke()});
+    GAME.sparks.forEach(s=>{c.globalAlpha=Math.min(1,s.life*3);c.fillStyle=s.c;c.beginPath();c.arc(s.x,s.y,s.r*(1.6-s.life),0,7);c.fill();c.globalAlpha=1})}
+  else{const my=TANKS.find(t=>t.id===AS.my),op=TANKS.find(t=>t.id===AS.opp);if(my&&op){drawTop(c,mkTank(my,70,220,0,true));drawTop(c,mkTank(op,690,220,Math.PI,false))}}
+}
+
+/* ---------- tuşlar, sıfırlama, açılış ---------- */
+const KMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'fire'};
+document.addEventListener('keydown',e=>{if(view==='arena'&&GAME){const k=KMAP[e.code];if(k){KEYS[k]=true;e.preventDefault()}return}if(e.target&&e.target.tagName==='INPUT'&&e.key!=='Enter')return;if(activeQ&&!e.repeat)activeQ.key(e)});
+document.addEventListener('keyup',e=>{const k=KMAP[e.code];if(k)KEYS[k]=false});
+window.addEventListener('blur',()=>Object.keys(KEYS).forEach(k=>KEYS[k]=false));
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(view==='garage'&&!GS.busy)renderGarage()},150)});
+document.getElementById('resetBtn').onclick=function rs(){const box=document.getElementById('resetBox');box.innerHTML='Tüm ilerleme ve parçalar silinsin mi? <button class="linkbtn" id="ry" type="button">Evet, sıfırla</button> · <button class="linkbtn" id="rn" type="button">Vazgeç</button>';
+  document.getElementById('ry').onclick=()=>{S=defaults();initNeed();save();LS={g:0,mode:'cards',idx:0,seen:new Set([0]),queue:[]};FS={run:false,list:[],pos:0,wrong:[],done:false};box.innerHTML='<button class="linkbtn" id="resetBtn" type="button">İlerlemeyi sıfırla</button>';document.getElementById('resetBtn').onclick=rs;setView('learn')};
+  document.getElementById('rn').onclick=()=>{box.innerHTML='<button class="linkbtn" id="resetBtn" type="button">İlerlemeyi sıfırla</button>';document.getElementById('resetBtn').onclick=rs}};
+save();
+view=!allLearned()?'learn':!S.testDone&&!S.finalPassed?'test':!S.finalPassed?'final':'garage';
+updateTop();render();
+
+</script>
+
+</body></html>

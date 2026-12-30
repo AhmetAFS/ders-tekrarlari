@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<script src="../../ortak/kopru.js"></script>
+<title>Strafordan Dünya Modeli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: neşeli bir çizgi roman rehberi; 11 yaşındaki bir çocukla konuşur
+IDEA: bir çizgi roman sayfası; her kare bir yapım adımı
+PICTURE: her karede gerçek projeksiyonla çizilmiş küre ve maskot Strafo
+COLOUR and TYPE: sarı kâğıt zemin, okyanus mavisi, kırmızı vurgu; Baloo 2
+LAYOUT: başlık + ilerleme, gezinme, yana kayan kareler */
+:root{color-scheme:light dark;--bg:light-dark(#ffd43b,#0d1b33);--ink:light-dark(#1a1a1a,#f3f1ea);--card:light-dark(#fff,#16284a);--edge:light-dark(#1a1a1a,#04101f);--soft:light-dark(#4a4a4a,#b9c2d4);--warn:light-dark(#fff0f0,#3a1d27);--math:light-dark(#e7f1ff,#14345e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(light-dark(#00000014,#ffffff0d) 1.2px,transparent 1.6px) 0 0/14px 14px;color:var(--ink);font:500 16px/1.55 'Baloo 2',system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0;font-weight:800}
+button,input,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+
+<style>
+.top{max-width:1240px;margin:auto;padding:22px max(4vw,14px) 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:4px 0 0;color:var(--soft)}
+.prog{flex:1 1 220px;max-width:340px}
+.bar{height:16px;border:3px solid var(--edge);border-radius:99px;background:var(--card);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#2f9e44;transition:width .3s}
+.prog span{font-weight:700;font-size:15px}
+.nav{max-width:1240px;margin:auto;padding:8px max(4vw,14px);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.nb{min-height:44px;padding:0 18px;border:3px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink);font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
+.nb:disabled{opacity:.4;cursor:default}
+.nb:focus-visible,.dot:focus-visible{outline:3px solid #e03131;outline-offset:2px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dot{width:30px;height:30px;border:2.5px solid var(--edge);border-radius:50%;background:var(--card);color:var(--ink);font:800 13px 'Baloo 2';cursor:pointer;padding:0}
+.dot.on{background:#1f6fd1;color:#fff}.dot.ok{background:#2f9e44;color:#fff}
+@media(max-width:600px){.dot{width:26px;height:26px;font-size:12px}.nb{padding:0 12px}}
+</style>
+<header class="top">
+  <div><h1>Strafordan Dünya</h1><p><span data-tu-ad="in"></span> küre yapım rehberi: 12 adım, bol matematik</p></div>
+  <div class="prog"><span id="pt">0 / 12 adım tamam</span><div class="bar"><i id="pb"></i></div></div>
+</header>
+<nav class="nav" aria-label="Adımlar">
+  <button class="nb" id="prev">← Geri</button>
+  <div class="dots" id="dots"></div>
+  <button class="nb" id="next">İleri →</button>
+</nav>
+
+<style>
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;max-width:1240px;margin:auto}
+.track::-webkit-scrollbar{display:none}
+.pn{flex:0 0 100%;scroll-snap-align:start;padding:8px max(4vw,14px) 40px}
+.cell{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start;background:var(--card);border:3px solid var(--edge);border-radius:20px;box-shadow:8px 8px 0 var(--edge);padding:clamp(14px,2.5vw,28px)}
+@media(max-width:760px){.cell{grid-template-columns:minmax(0,1fr)}}
+.art{background:#fffdf6;border:3px solid #1a1a1a;border-radius:14px;overflow:hidden}
+.art svg{display:block;width:100%;height:auto}
+.no{margin:0 0 2px;font-weight:800;color:#e03131;font-size:15px}
+.txt h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:14px}
+.say{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.say svg{flex:none;width:56px;height:56px}
+.say p{margin:0;background:#fff;color:#1a1a1a;border:3px solid #1a1a1a;border-radius:18px;padding:10px 14px;position:relative;font-weight:700}
+.say p::before{content:"";position:absolute;left:-13px;top:16px;border:10px solid transparent;border-right:12px solid #1a1a1a;border-left:0}
+.say p::after{content:"";position:absolute;left:-8px;top:18px;border:8px solid transparent;border-right:9px solid #fff;border-left:0}
+.do{margin:0 0 12px;padding-left:1.3em}.do li{margin:4px 0}
+.box{border:2.5px solid var(--edge);border-radius:12px;padding:10px 14px;margin:10px 0}
+.warn{background:var(--warn)}.math{background:var(--math)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:12px;font-weight:800;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:#2f9e44}
+.calc{border:3px dashed var(--edge);border-radius:14px;padding:12px 14px;margin:12px 0}
+.calc .in{display:flex;flex-wrap:wrap;gap:10px}
+.calc label{display:grid;font-weight:700;font-size:14px;flex:1 1 110px}
+.calc input,.calc select{font-size:16px;min-height:44px;border:2.5px solid var(--edge);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}
+.calc dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;margin:12px 0 0}
+.calc dt{color:var(--soft)}.calc dd{margin:0;font-weight:800;text-align:right;white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
+th,td{border-bottom:2px solid light-dark(#e5e5e5,#2a3f66);padding:6px 4px;text-align:left}
+td:nth-child(n+2),th:nth-child(n+2){white-space:nowrap}
+details{border:2.5px solid var(--edge);border-radius:12px;margin:8px 0;padding:0 14px;background:var(--card)}
+summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+details p{margin:0 0 12px}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+<main class="track" id="tr" tabindex="-1"></main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="sh" cx="35%" cy="28%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+<style>.ol{fill:none;stroke:#1a1a1a;stroke-width:3}.g{fill:none;stroke:#9aa3ad;stroke-width:1.3}.gw{fill:none;stroke:#fff;stroke-width:1.5;opacity:.85}.eq{fill:none;stroke:#1f6fd1;stroke-width:3.2}.pm{fill:none;stroke:#e03131;stroke-width:3.2}.ds{fill:none;stroke:#f08c00;stroke-width:2.4;stroke-dasharray:7 5}.lb{font:700 15px 'Baloo 2',sans-serif;fill:#1a1a1a}.halo{paint-order:stroke;stroke:#fffdf6;stroke-width:4;stroke-linejoin:round}.big{font:800 28px 'Baloo 2',sans-serif;fill:#1a1a1a}.k{stroke:#1a1a1a;stroke-width:3;stroke-linejoin:round}</style>
+</defs></svg>
+
+<script>
+{
+const D=Math.PI/180;
+const P=(o,la,lo)=>{const a=la*D,b=(lo-o.c)*D,t=o.t*D,x=Math.cos(a)*Math.sin(b),y=Math.sin(a),z=Math.cos(a)*Math.cos(b);return[o.cx+o.R*x,o.cy-o.R*(y*Math.cos(t)-z*Math.sin(t)),z*Math.cos(t)+y*Math.sin(t)>=-1e-9]};
+const rng=(a,b,s)=>{const r=[];for(let v=a;v<=b+1e-9;v+=s)r.push(v);return r};
+const pth=(o,pts)=>{let d='',on=false;for(const[a,b]of pts){const[x,y,v]=P(o,a,b);if(v){d+=(on?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);on=true}else on=false}return d};
+const mer=(o,lo,c)=>`<path class="${c}" d="${pth(o,rng(-90,90,3).map(a=>[a,lo]))}"/>`;
+const par=(o,la,c)=>`<path class="${c}" d="${pth(o,rng(o.c-180,o.c+180,4).map(l=>[la,l]))}"/>`;
+const grid=(o,s,c)=>{let r='';for(let l=-180;l<180;l+=s)r+=mer(o,l,c);for(let a=-90+s;a<90;a+=s)r+=par(o,a,c);return r};
+const ball=(o,f='#fff')=>`<circle cx="${o.cx}" cy="${o.cy}" r="${o.R}" fill="${f}"/>`;
+const shade=o=>`<circle cx="${o.cx}" cy="${o.cy}" r="${o.R}" fill="url(#sh)"/><circle class="ol" cx="${o.cx}" cy="${o.cy}" r="${o.R}"/>`;
+const poly=(o,pts,f)=>{const p=pts.map(([a,b])=>P(o,a,b));return p.every(q=>q[2])?`<path d="M${p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}Z" fill="${f}" stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"/>`:''};
+const T=(x,y,s,c='lb halo',a='start')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`;
+const star=(x,y,r)=>`<polygon class="k" fill="#ffd43b" points="${rng(0,9,1).map(i=>{const q=i%2?r*.45:r,an=-90+i*36;return(x+q*Math.cos(an*D)).toFixed(1)+','+(y+q*Math.sin(an*D)).toFixed(1)}).join(' ')}"/>`;
+const AF=[[37,10],[33,11],[31,20],[31,32],[22,37],[12,43],[11,51],[2,45],[-4,40],[-11,40],[-16,40],[-25,35],[-34,26],[-35,20],[-30,17],[-22,14],[-17,12],[-12,14],[-6,12],[-1,9],[4,9],[4,6],[6,1],[5,-4],[5,-8],[8,-13],[11,-16],[15,-17],[21,-17],[28,-13],[32,-9],[36,-6],[37,10]];
+const SA=[[12,-72],[11,-64],[8,-60],[5,-52],[0,-50],[-5,-36],[-8,-35],[-13,-39],[-23,-42],[-29,-49],[-35,-55],[-39,-62],[-42,-64],[-47,-66],[-52,-69],[-55,-68],[-54,-72],[-47,-75],[-38,-73],[-30,-71],[-18,-70],[-14,-76],[-6,-81],[-1,-80],[2,-79],[7,-77],[9,-79],[11,-75],[12,-72]];
+const earth=(o,g=true)=>ball(o,'#3b8ee0')+poly(o,AF,'#51b04f')+poly(o,SA,'#51b04f')+(g?grid(o,30,'gw')+mer(o,0,'pm'):'');
+const face=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-22" cy="-10" r="9" fill="#fff" class="k"/><circle cx="22" cy="-10" r="9" fill="#fff" class="k"/><circle cx="-20" cy="-8" r="4" fill="#1a1a1a"/><circle cx="24" cy="-8" r="4" fill="#1a1a1a"/><path d="M-24 14 Q0 38 24 14" fill="#fff" class="k"/></g>`;
+const mascot=`<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="#fff" stroke="#1a1a1a" stroke-width="3"/><ellipse cx="30" cy="30" rx="11" ry="26" fill="none" stroke="#9aa3ad" stroke-width="1.5"/><path d="M4 30H56" stroke="#1f6fd1" stroke-width="2.5"/><circle cx="22" cy="24" r="3.5" fill="#1a1a1a"/><circle cx="38" cy="24" r="3.5" fill="#1a1a1a"/><path d="M21 36Q30 45 39 36" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"/></svg>`;
+const brush=(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1a1a1a" stroke-width="13" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c0843d" stroke-width="8" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="12" fill="${c}" class="k"/>`;
+
+const art=[
+()=>{const o={cx:118,cy:165,R:82,t:20,c:0};return ball(o)+grid(o,30,'g')+face(118,165)+shade(o)+T(118,272,'Strafo','lb halo','middle')+
+ [['#fff',232],['#1f6fd1',272],['#2f9e44',312],['#8d5a2b',352]].map(([c,x])=>`<rect x="${x}" y="40" width="30" height="66" rx="6" fill="${c}" class="k"/><rect x="${x+8}" y="28" width="14" height="14" fill="#555" class="k"/>`).join('')+T(232,126,'akrilik boya (su bazlı)')+
+ brush(470,40,410,110,'#fff')+`<polygon points="232,170 392,170 410,180 392,190 232,190" fill="#ffd43b" class="k"/>`+T(232,212,'kurşun kalem, ince kalem')+
+ `<path d="M268 258m-26 0a26 26 0 1 0 52 0a20 20 0 1 0 -40 0a14 14 0 1 0 28 0" fill="none" stroke="#f08c00" stroke-width="4"/>`+T(250,300,'ip')+
+ `<ellipse cx="370" cy="256" rx="34" ry="18" fill="none" stroke="#e03131" stroke-width="6"/>`+T(330,300,'lastik bant')+`<line x1="20" y1="306" x2="200" y2="306" stroke="#c0843d" stroke-width="5" stroke-linecap="round"/>`+T(20,296,'şiş')},
+()=>{const o={cx:250,cy:165,R:100,t:18,c:0},N=P(o,90,0),S=P(o,-90,0);return`<line x1="250" y1="18" x2="250" y2="${N[1]}" stroke="#c0843d" stroke-width="6" stroke-linecap="round"/><line x1="250" y1="${S[1]}" x2="250" y2="306" stroke="#c0843d" stroke-width="6"/>`+ball(o)+`<path d="${pth(o,rng(-180,180,4).map(l=>[0,l]))}" fill="none" stroke="#868e96" stroke-width="2.5" stroke-dasharray="3 4"/>`+shade(o)+`<circle cx="250" cy="${N[1]}" r="6" fill="#e03131" class="k"/>`+T(264,38,'Kuzey Kutbu')+T(264,300,'Güney Kutbu')+T(14,150,'birleşme çizgisi')+T(14,170,'= Ekvator')+`<path d="M90 176 L148 ${P(o,0,-80)[1]+6}" stroke="#1a1a1a" stroke-width="2" fill="none"/>`},
+()=>{const o={cx:240,cy:115,R:80,t:18,c:0};return`<line x1="240" y1="180" x2="240" y2="262" stroke="#c0843d" stroke-width="6"/><polygon points="178,214 302,214 290,304 190,304" fill="#74c0fc" class="k"/>`+ball(o)+shade(o)+brush(410,40,328,102,'#fff')+
+ `<circle cx="72" cy="70" r="36" fill="#fff" class="k"/><path d="M72 70V46M72 70L88 80" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>`+T(72,128,'1 saat kurusun','lb halo','middle')+
+ `<rect x="378" y="200" width="44" height="80" rx="8" fill="#adb5bd" class="k"/><rect x="390" y="186" width="20" height="16" fill="#495057" class="k"/><circle cx="400" cy="240" r="48" fill="none" stroke="#e03131" stroke-width="7"/><line x1="366" y1="274" x2="434" y2="206" stroke="#e03131" stroke-width="7"/>`+T(400,312,'sprey boya yok!','lb halo','middle')+T(110,224,'beyaz astar')},
+()=>{const o={cx:240,cy:165,R:110,t:22,c:0},m=l=>`<path d="${pth(o,rng(0,90,3).map(a=>[a,l]))}" fill="none" stroke="#ffd43b" stroke-width="10" stroke-linecap="round"/><path d="${pth(o,rng(0,90,3).map(a=>[a,l]))}" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-dasharray="2 6"/>`,A=P(o,45,-45),B=P(o,45,45);
+ return ball(o)+par(o,0,'pm')+m(-45)+m(45)+shade(o)+`<circle cx="${P(o,90,0)[0]}" cy="${P(o,90,0)[1]}" r="6" fill="#e03131" class="k"/>`+T(A[0]-16,A[1],'a','big halo','end')+T(B[0]+16,B[1],'a','big halo')+T(16,36,'kutba uzaklık')+T(16,56,'her yerde eşit mi?')+T(352,200,'lastik bant')+T(240,310,'Güney Kutbu için de aynı ölçü','lb halo','middle')},
+()=>{const o={cx:190,cy:132,R:100,t:22,c:0},L=P(o,0,-90);return ball(o)+`<line x1="${o.cx-o.R}" y1="${o.cy}" x2="${o.cx+o.R}" y2="${o.cy}" stroke="#868e96" stroke-width="2" stroke-dasharray="6 5"/>`+T(190,124,'d','lb halo','middle')+`<path d="${pth(o,rng(-180,180,4).map(l=>[0,l]))}" fill="none" stroke="#f08c00" stroke-width="4"/>`+shade(o)+
+ `<path d="M${L[0]} ${L[1]} C40 ${L[1]+40} 30 230 48 262" fill="none" stroke="#f08c00" stroke-width="4"/><rect x="40" y="262" width="410" height="36" fill="#ffe066" class="k"/>`+rng(60,430,20).map(x=>`<line x1="${x}" y1="262" x2="${x}" y2="${x%100==60?280:272}" stroke="#1a1a1a" stroke-width="2"/>`).join('')+`<line x1="48" y1="258" x2="380" y2="258" stroke="#f08c00" stroke-width="4"/>`+T(214,252,'çevre','lb halo','middle')+T(330,70,'Ç = π × d','big halo')+T(330,98,'π ≈ 3,14')},
+()=>{const o={cx:165,cy:148,R:112,t:20,c:20};let s=ball(o);for(let l=-150;l<=180;l+=30)if(l)s+=mer(o,l,'g');s+=par(o,0,'eq')+mer(o,0,'pm')+shade(o);const z=P(o,0,0),e=P(o,0,30),f=P(o,0,60);
+ s+=T(z[0]-6,z[1]+20,'0°','lb halo','end')+T(e[0]+4,e[1]+20,'30°D')+T(f[0]+4,f[1]+20,'60°D')+T(300,56,'12 meridyen')+T(300,78,'30°\'de bir')+`<line x1="300" y1="112" x2="330" y2="112" class="pm"/>`+T(338,118,'0° Başlangıç')+T(338,138,'(Greenwich)');
+ s+=`<rect x="36" y="276" width="408" height="30" fill="#fff" class="k"/>`+rng(1,11,1).map(i=>`<line x1="${36+i*34}" y1="276" x2="${36+i*34}" y2="306" stroke="#1a1a1a" stroke-width="1.6" stroke-dasharray="4 3"/>`).join('')+T(300,262,'şerit: 2 × 2 × 3 = 12');return s},
+()=>{const o={cx:180,cy:160,R:122,t:18,c:0};let s=ball(o)+grid(o,30,'g')+[23.44,-23.44,66.56,-66.56].map(a=>par(o,a,'ds')).join('')+[30,-30,60,-60].map(a=>par(o,a,'ol')).join('')+par(o,0,'eq')+shade(o);
+ [[60,'60°K'],[30,'30°K'],[0,'0° Ekvator'],[-30,'30°G'],[-60,'60°G']].forEach(([a,n])=>{const p=P(o,a,90);s+=`<line x1="${p[0]}" y1="${p[1]}" x2="318" y2="${p[1]}" stroke="#1a1a1a" stroke-width="1.5"/>`+T(324,p[1]+5,n)});
+ return s+`<line x1="326" y1="300" x2="356" y2="300" class="ds"/>`+T(362,296,'dönenceler ve')+T(362,314,'kutup daireleri')},
+()=>{const o={cx:178,cy:160,R:126,t:15,c:15};let s=ball(o)+grid(o,30,'g')+par(o,0,'eq')+mer(o,0,'pm')+`<path d="${pth(o,AF)}" fill="none" stroke="#495057" stroke-width="2" stroke-dasharray="5 3"/><path d="${pth(o,SA)}" fill="none" stroke="#495057" stroke-width="2" stroke-dasharray="5 3"/>`+shade(o);
+ [[39,35,'Türkiye',1],[-35,20,'Afrika güney ucu',1],[15,-17,'Dakar',-1],[8,77,'Hindistan güney ucu',1],[-7,-35,'Brezilya doğu ucu',0]].forEach(([a,b,n,d])=>{const p=P(o,a,b);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#e03131" class="k"/>`+(d?T(p[0]+d*11,p[1]+5,n,'lb halo',d>0?'start':'end'):T(p[0]+20,p[1]+26,n,'lb halo','middle'))});
+ return s+`<polygon points="400,214 452,214 462,222 452,230 400,230" fill="#ffd43b" class="k"/>`+T(400,256,'hafif çiz!')},
+()=>{const o={cx:200,cy:160,R:126,t:15,c:-15};return earth(o,false)+shade(o)+brush(462,40,352,128,'#51b04f')+`<ellipse cx="410" cy="262" rx="56" ry="32" fill="#f1e3c8" class="k"/><circle cx="388" cy="252" r="10" fill="#3b8ee0" class="k"/><circle cx="416" cy="246" r="10" fill="#51b04f" class="k"/><circle cx="436" cy="266" r="10" fill="#8d5a2b" class="k"/><circle cx="404" cy="276" r="9" fill="#fff" class="k"/>`+T(330,30,'önce okyanuslar,')+T(330,50,'sonra kıtalar')},
+()=>{const o={cx:200,cy:160,R:126,t:15,c:-15};let s=earth(o)+par(o,0,'eq')+mer(o,0,'pm')+shade(o);[[31,-48,'30°K'],[-29,-48,'30°G'],[61,-30,'60°K'],[2,3,'0°'],[2,33,'30°D'],[2,-28,'30°B']].forEach(([a,b,n])=>{const p=P(o,a,b);s+=T(p[0],p[1],n)});
+ return s+`<g transform="rotate(-35 410 120)"><rect x="396" y="50" width="28" height="130" rx="6" fill="#1a1a1a"/><polygon points="398,180 422,180 410,204" fill="#495057" class="k"/></g>`+T(340,270,'ince kalemle')+T(340,290,'yeniden çiz')},
+()=>{const o={cx:240,cy:150,R:95,t:0,c:0},s=Math.sin(23.5*D),c=Math.cos(23.5*D);return`<line x1="240" y1="22" x2="240" y2="150" stroke="#868e96" stroke-width="2" stroke-dasharray="6 5"/><g transform="rotate(23.5 240 150)"><line x1="240" y1="25" x2="240" y2="275" stroke="#c0843d" stroke-width="6" stroke-linecap="round"/>`+earth(o)+par(o,0,'eq')+shade(o)+`</g>`+
+ `<path d="M240 30A120 120 0 0 1 ${(240+120*s).toFixed(1)} ${(150-120*c).toFixed(1)}" fill="none" stroke="#e03131" stroke-width="3"/>`+T(296,30,'23,5°','big halo')+`<rect x="110" y="272" width="160" height="26" rx="6" fill="#c0843d" class="k"/>`+T(20,60,'dikey')+T(20,80,'çizgi')+T(330,250,'eğik eksen =')+T(330,270,'mevsimlerin nedeni')},
+()=>{const o={cx:240,cy:170,R:110,t:20,c:-15};return star(70,70,34)+star(410,70,30)+star(420,230,22)+star(64,236,24)+earth(o)+shade(o)+face(240,165,1.25)+T(240,40,'Bravo '+TU.ad+'!','big halo','middle')}
+];
+
+const steps=[
+{t:'Malzemeleri topla',say:'Merhaba, ben Strafo! Birkaç adım sonra minik bir Dünya olacağım. Önce malzemeleri masaya dizelim.',do:['15–20 cm çaplı strafor top (küçük topa kıtalar sığmaz)','Bir şiş çubuğu: eksen olacak','Su bazlı akrilik boya: beyaz, mavi, yeşil, kahverengi','Kalın ve ince fırça, kurşun kalem, silgi','İnce uçlu permanent kalem','İp, cetvel, kâğıt şerit, lastik bant, iletki','Su bazlı vernik ve masaya serilecek gazete'],warn:'Sprey boya, tiner ya da solvent bazlı vernik alma. Strafor bunlarla erir.'},
+{t:'Ekseni tak',say:'Şiş benim eksenim olacak. Bonus: boyarken beni tutman için harika bir sap!',do:['Topun üstündeki ince birleşme çizgisini bul. Bu çizgi topu tam ortadan dolanır: Ekvator\'un ta kendisi.','Bu çizgiye en uzak iki nokta Kuzey ve Güney kutuplarıdır.','Şişi bir kutuptan çevirerek yavaşça it, tam karşıdaki kutuptan çıkar.','Birleşme çizgisi yoksa şişi göz kararı tak. 4. adımda kontrol edeceğiz.'],warn:'Şişin ucu sivri. Bu adımı bir büyükle birlikte yap.'},
+{t:'Beyaz astar sür',say:'Beyaz bir ceket giyeyim, kalem çizgileri üstümde daha iyi görünsün.',do:['Topu şişten tutarak ince bir kat beyaz akrilik sür.','Şişin alt ucunu bir bardağa dik; top hiçbir yere değmeden kurusun.','Kuruyunca (yaklaşık 1 saat) gerekirse ikinci kat sür.'],warn:'Kalın kat sürme. Kalın boya akar ve geç kurur.'},
+{t:'Ekvator\'u çiz',say:'Belimdeki çizgi Ekvator. İki kutbuma da tam eşit uzaklıkta olmalı!',do:['Lastik bandı birleşme çizgisinin üstüne oturt.','Kâğıt şeritle bandın birkaç noktasından Kuzey ve Güney kutbuna uzaklığı ölç.','Uzaklıklar eşit değilse bandı kaydır. Eşitlenince bandın kenarından kurşun kalemle çiz.'],math:'Ekvator, iki kutba eşit uzaklıktaki noktalardan oluşan çemberdir. Enlemi 0°\'dir.'},
+{t:'Ölç ve hesapla',say:'Şimdi biraz matematik! Belimin uzunluğu bütün ölçülerin anahtarı.',do:['İpi Ekvator çizgisi boyunca bir tur sar, birleştiği yeri işaretle.','İpi cetvelin üstüne koyup ölç: bu, topunun çevresi.','Çevreyi ya da topun çapını aşağıya yaz, gerisini hesap makinesi bulsun.'],math:'Çevre = π × çap (π ≈ 3,14). 20 cm çaplı topta çevre ≈ 62,8 cm.',x:'calc'},
+{t:'Meridyenleri çiz',say:'Meridyenler kutuptan kutba uzanan yarım çemberler. 30°\'de bir çizersek 12 tane olur.',do:['Ekvator uzunluğunda bir kâğıt şerit kes.','Şeridi ikiye katla, yine ikiye, sonra üçe: 2 × 2 × 3 = 12 eşit parça.','Şeridi Ekvator\'a sar, her katlama yerini işaretle.','Lastik bandı iki kutuptan ve bir işaretten geçecek şekilde ger, kenarından çiz. 12 işaretin hepsi için tekrarla.','Birini 0° Başlangıç Meridyeni (Greenwich) seç ve kırmızıyla belirt.'],math:'360° ÷ 30° = 12 meridyen: 0°, doğuda 30°D…150°D, batıda 30°B…150°B ve ikisinin buluştuğu 180°.'},
+{t:'Paralelleri çiz',say:'Paraleller Ekvator\'a paralel halkalar. Kutuplara yaklaştıkça küçülürler.',do:['Kutuptan Ekvator\'a uzunlukta bir şerit kes: çevrenin dörtte biri.','Şeridi üçe katla. Katlama yerleri 30° ve 60° olur.','Şeridi birkaç meridyen boyunca tut, 30° ve 60° noktalarını hem kuzeyde hem güneyde işaretle.','Aynı enlemdeki noktaları lastik bant yardımıyla birleştir.','İstersen dönenceleri (23,5°) ve kutup dairelerini (66,5°) kesik çizgiyle ekle.'],math:'90° ÷ 3 = 30°. Meridyen boyunca yay uzunluğu enlem açısıyla orantılıdır, bu yüzden eşit parçalar eşit derecelerdir.'},
+{t:'Kıtaları kalemle çiz',say:'Izgaram hazır! Atlasa bak ve kıtaları kare kare kopyala.',do:['Atlasta bir kıtanın hangi enlem-boylam karelerinde olduğuna bak.','Aynı kareleri topta bul, kıtanın kenarını hafifçe çiz.','Çizimini aşağıdaki kontrol noktalarıyla sına.','Antarktika\'yı ve Grönland\'ı unutma.'],math:'Ekvator Orta Afrika\'dan (Kongo, Kenya), Güney Amerika\'nın kuzeyinden (Ekvador, Brezilya) ve Endonezya\'dan geçer. 0° meridyeni Londra, Fransa, İspanya ve Batı Afrika\'dan (Gana) geçer.',x:'tab'},
+{t:'Boya',say:'Renk zamanı! Önce okyanuslar, sonra kıtalar.',do:['Okyanusları maviye boya. Kıyılarda ince fırça kullan.','Kuruyunca ovaları yeşile, dağlık yerleri kahverengiye boya.','Antarktika ve Grönland beyaz kalsın.','Her renkten sonra boyanın kurumasını bekle.']},
+{t:'Çizgileri yeniden çiz',say:'Boya kalem izlerimi örttü. Ölçüleri hatırlıyor musun? Çizgileri geri getirelim!',do:['Ekvator\'u, meridyenleri ve paralelleri 4., 6. ve 7. adımlardaki şeritlerle yeniden bul.','İnce uçlu kalemle çiz. Kalemi önce topun altında küçük bir yerde dene.','Dereceleri yaz: 0°, 30°K, 60°K, 30°G, 60°G, 30°D, 30°B…','Başlangıç Meridyeni\'ni kırmızıyla çiz.']},
+{t:'Vernik ve stand',say:'Son dokunuş: parlak bir kat vernik ve eğik bir eksen. Tıpkı gerçek Dünya gibi!',do:['Su bazlı vernik sür ve kurumasını bekle.','Tahta bir tabana delik aç, şişi tak.','İletkiyle şişi dikeyden 23,5° eğ ve yapıştırıcı ya da hamurla sabitle.'],math:'Dünya\'nın ekseni, yörünge düzlemine dik doğrultudan yaklaşık 23,5° eğiktir. Mevsimlerin oluşmasının ana nedeni bu eğikliktir.'},
+{t:'Kendini sına',say:'Bravo! Artık bir Dünya modelin var. Bakalım neler öğrendin? Önce cevabını söyle, sonra aç.',do:[],x:'quiz'}
+];
+
+const quiz=[['30°\'de bir çizince kaç meridyen oldu?','12 tane, çünkü 360° ÷ 30° = 12.'],['Meridyenler neden kutuplarda birleşir?','Hepsi iki kutuptan geçen yarım çemberlerdir. Kutuplarda aralarındaki uzaklık sıfıra iner.'],['60° paraleli Ekvator\'dan ne kadar kısa?','Tam yarısı kadar. Kutuplara gittikçe top daralır; 60° paralelinin uzunluğu Ekvator\'un yarısıdır.'],['Türkiye hangi yarım kürelerde?','Kuzey Yarım Küre\'de (Ekvator\'un kuzeyi) ve Doğu Yarım Küre\'de (Başlangıç Meridyeni\'nin doğusu).'],['Ekseni neden 23,5° eğdik?','Gerçek Dünya\'nın ekseni de bu kadar eğik. Mevsimler bu eğiklik yüzünden oluşur.'],['İki paralel arasındaki 1° gerçekte kaç km?','Yaklaşık 111 km. Bu değer her enlemde hemen hemen aynıdır.']];
+const pts=[['Türkiye','36–42° K','26–45° D'],['Afrika güney ucu','35° G','20° D'],['Dakar (Afrika batı çıkıntısı)','15° K','17° B'],['Güney Amerika güney ucu','56° G','67° B'],['Brezilya doğu ucu','7° G','35° B'],['Avustralya','10–39° G','113–154° D'],['Hindistan güney ucu','8° K','77° D']];
+
+const extra={
+calc:`<div class="calc"><div class="in"><label>Çap (cm)<input id="cd" type="number" inputmode="decimal" min="5" max="80" step="0.1" value="20"></label><label>veya çevre (cm)<input id="cc" type="number" inputmode="decimal" min="15" max="250" step="0.1"></label><label>Aralık<select id="ca"><option value="30">30°</option><option value="15">15°</option></select></label></div><dl id="co"></dl></div>`,
+tab:`<table class="stack"><thead><tr><th>Kontrol noktası</th><th>Enlem</th><th>Boylam</th></tr></thead><tbody>${pts.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table><p style="margin:0;font-size:14px;color:var(--soft)">Değerler yaklaşıktır, atlasla karşılaştır.</p>`,
+quiz:quiz.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')
+};
+
+const tr=document.getElementById('tr'),dots=document.getElementById('dots'),N=steps.length;
+let done=new Set(),cur=0;
+try{done=new Set(JSON.parse(localStorage.getItem('strafo-done')||'[]'));cur=+localStorage.getItem('strafo-cur')||0}catch(e){}
+
+tr.innerHTML=steps.map((s,i)=>`<section class="pn" aria-label="Adım ${i+1}"><div class="cell">
+<div class="art"><svg viewBox="0 0 480 320" role="img" aria-label="${s.t} çizimi">${art[i]()}</svg></div>
+<div class="txt"><p class="no">Adım ${i+1} / ${N}</p><h2>${s.t}</h2>
+<div class="say">${mascot}<p>${s.say}</p></div>
+${s.do.length?`<ol class="do">${s.do.map(d=>`<li>${d}</li>`).join('')}</ol>`:''}
+${s.warn?`<p class="box warn"><b>Dikkat:</b> ${s.warn}</p>`:''}
+${s.math?`<p class="box math"><b>Matematik köşesi:</b> ${s.math}</p>`:''}
+${s.x?extra[s.x]:''}
+<label class="chk"><input type="checkbox" data-i="${i}" ${done.has(i)?'checked':''}> Bu adımı yaptım</label>
+</div></div></section>`).join('');
+dots.innerHTML=steps.map((s,i)=>`<button class="dot" data-i="${i}" aria-label="Adım ${i+1}: ${s.t}">${i+1}</button>`).join('');
+
+const fmt=v=>v.toLocaleString('tr-TR',{maximumFractionDigits:1});
+const cd=document.getElementById('cd'),cc=document.getElementById('cc'),ca=document.getElementById('ca'),co=document.getElementById('co');
+function calc(src){let d=parseFloat(cd.value),C=parseFloat(cc.value);if(src==='c'&&C>0){d=C/Math.PI;cd.value=d.toFixed(1)}else if(d>0){C=Math.PI*d;if(src!=='c')cc.value=C.toFixed(1)}
+ if(!(d>0)){co.innerHTML='<dt>Bir çap ya da çevre yaz.</dt><dd></dd>';return}const a=+ca.value;
+ const rows=[['Çevre (Ekvator uzunluğu)',C],['Meridyen sayısı',360/a,''],['Ekvator\'da iki meridyen arası',C*a/360],['Kutuptan kutba (meridyen boyu)',C/2],['Kutuptan Ekvator\'a şerit',C/4],['İki paralel arası (meridyen üzerinde)',C*a/360],['Dönencenin Ekvator\'a uzaklığı (23,5°)',C*23.5/360],['30° paralelinin uzunluğu',C*Math.cos(30*D)],['60° paralelinin uzunluğu',C*.5]];
+ co.innerHTML=rows.map(([k,v,u=' cm'])=>`<dt>${k}</dt><dd>${fmt(v)}${u}</dd>`).join('')}
+cd.addEventListener('input',()=>calc('d'));cc.addEventListener('input',()=>calc('c'));ca.addEventListener('change',()=>calc('d'));calc('d');
+
+function sync(){const n=done.size;document.getElementById('pt').textContent=`${n} / ${N} adım tamam`;document.getElementById('pb').style.width=(n/N*100)+'%';
+ dots.querySelectorAll('.dot').forEach((b,i)=>{b.classList.toggle('on',i===cur);b.classList.toggle('ok',done.has(i)&&i!==cur);b.setAttribute('aria-current',i===cur?'step':'false')});
+ document.getElementById('prev').disabled=cur===0;document.getElementById('next').disabled=cur===N-1;try{localStorage.setItem('strafo-cur',cur)}catch(e){}}
+function go(i,sm=true){cur=Math.max(0,Math.min(N-1,i));tr.scrollTo({left:cur*tr.clientWidth,behavior:sm?'smooth':'auto'});sync()}
+let tm;tr.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const i=Math.round(tr.scrollLeft/tr.clientWidth);if(i!==cur){cur=i;sync()}},80)});
+document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
+dots.addEventListener('click',e=>{const b=e.target.closest('.dot');if(b)go(+b.dataset.i)});
+tr.addEventListener('change',e=>{const c=e.target;if(c.dataset&&c.dataset.i!==undefined&&c.type==='checkbox'){c.checked?done.add(+c.dataset.i):done.delete(+c.dataset.i);try{localStorage.setItem('strafo-done',JSON.stringify([...done]))}catch(x){}sync()}});
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const ro=new ResizeObserver(()=>{tr.scrollTo({left:cur*tr.clientWidth})});ro.observe(tr);
+go(cur,false);
+}
+</script>
+</body></html>

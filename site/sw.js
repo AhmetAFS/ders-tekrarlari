@@ -1,0 +1,16 @@
+/* Açılmış sayfaları çevrimdışı da çalıştırır. Kod önce ağdan gelir; böylece yeni uygulama ve düzeltmeler hemen görünür. */
+const AD = 'tekrar-ussu-v1', CEKIRDEK = ['./', 'app.css', 'app.js', 'katalog.js', 'ortak/kopru.js', 'manifest.webmanifest', 'ikon/ikon-192.png'];
+self.addEventListener('install', e => e.waitUntil(caches.open(AD).then(c => c.addAll(CEKIRDEK)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('tekrar-ussu-') && x !== AD).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || r.headers.has('range') || /\.mp3$/.test(u.pathname)) return;
+  const bizim = u.origin === location.origin, cdn = /^(fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net)$/.test(u.hostname);
+  if (!bizim && !cdn) return;
+  const anahtar = bizim ? u.origin + u.pathname : r.url; // ?p=profil önbelleği çoğaltmasın
+  e.respondWith((async () => {
+    const c = await caches.open(AD), ag = () => fetch(r).then(y => { if (y.ok || y.type === 'opaque') c.put(anahtar, y.clone()).catch(() => { }); return y; });
+    if (cdn || /\.(webp|png|woff2)$/.test(u.pathname)) { const v = await c.match(anahtar); if (v) { if (bizim) e.waitUntil(ag().catch(() => { })); return v; } return ag(); }
+    try { return await ag(); } catch (h) { const v = await c.match(anahtar); if (v) return v; throw h; }
+  })());
+});

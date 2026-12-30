@@ -1,0 +1,112 @@
+/* Tekrar Üssü ana ekranı: profiller, katalog, ilerleme, yedek. */
+const $ = s => document.querySelector(s), kac = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const al = (k, y = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? y; } catch { return y; } };
+const koy = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { tost('Kaydedilemedi: tarayıcıda yer kalmamış ya da gizli sekme açık.'); return false; } };
+const AV = [['🦊', '#ffb066'], ['🐯', '#ffd23f'], ['🦉', '#c9b3ff'], ['🐙', '#ff9eb5'], ['🦖', '#8fe0a2'], ['🐼', '#cfdbe8'], ['🦈', '#8cc8ff'], ['🚀', '#ffc2a1'], ['🤖', '#a5e4e0'], ['🐢', '#c4e58a'], ['🦄', '#f7bdf0'], ['⚽', '#e4e8ee']];
+const av = i => { const a = AV[i] || AV[0]; return `<span class="av" style="--a:${a[1]}" aria-hidden="true">${a[0]}</span>`; };
+const sv = d => `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SIMGE = {
+  tank: sv('<path d="M8 38h42l6 7-6 9H14l-8-8Z" fill="currentColor" fill-opacity=".25"/><circle cx="18" cy="46" r="3"/><circle cx="31" cy="46" r="3"/><circle cx="44" cy="46" r="3"/><path d="M16 38V25h22v13M38 30h21M21 25v-5h5v5M28 25v-5h5v5"/>'),
+  gezegen: sv('<circle cx="32" cy="32" r="15" fill="currentColor" fill-opacity=".25"/><path d="M20 41C10 48 4 51 3 48c-2-4 12-17 29-27s30-13 32-9c1 3-4 8-13 15"/><path d="M49 9v6M46 12h6M10 14v4M8 16h4"/>'),
+  tugla: sv('<path d="M7 26h50v28H7Z" fill="currentColor" fill-opacity=".25"/><path d="M13 26v-9h12v9M39 26v-9h12v9M7 40h50"/>'),
+  jet: sv('<path d="M32 4c3 5 4 11 4 18l22 17v6l-22-7-1 11 7 6v4l-10-3-10 3v-4l7-6-1-11-22 7v-6l22-17c0-7 1-13 4-18Z" fill="currentColor" fill-opacity=".25"/>'),
+  konusma: sv('<path d="M6 10h40v26H24L13 46V36H6Z" fill="currentColor" fill-opacity=".25"/><path d="M52 22h6v26h-6v9l-10-9H29M15 19h22M15 27h13"/>'),
+  sushi: sv('<path d="M8 36h48v7c0 6-4 9-9 9H17c-5 0-9-3-9-9Z"/><path d="M5 36c0-13 10-21 27-21s27 8 27 21Z" fill="currentColor" fill-opacity=".25"/><path d="M26 16v36h12V16M14 25l5-5M47 20l5 6"/>'),
+  kubbe: sv('<path d="M10 50a20 20 0 0 1 40 0Z" fill="currentColor" fill-opacity=".25"/><path d="M4 50h56M30 30v20M17 35c4 4 6 9 6 15M43 35c-4 4-6 9-6 15"/><circle cx="51" cy="14" r="6"/>'),
+  dunya: sv('<circle cx="32" cy="32" r="24" fill="currentColor" fill-opacity=".25"/><path d="M8 32h48M32 8c9 7 13 15 13 24s-4 17-13 24c-9-7-13-15-13-24S23 15 32 8ZM12 20h40M12 44h40"/>'),
+};
+const simge = u => SIMGE[u.simge] || kac(u.ad[0]);
+
+let L = al('tu:profiller', []), A = al2(), SUZ = 'Hepsi';
+function al2() { const id = localStorage.getItem('tu:aktif'); return L.find(p => p.id === id) || null; }
+const oku = p => k => al(`tu:p:${p.id}:${k}`);
+const oran = u => { try { return Math.max(0, Math.min(1, u.ilerleme?.(oku(A)) || 0)); } catch { return 0; } };
+const adTemiz = v => v.normalize('NFC').replace(/[^\p{L}\p{M}0-9 .'’-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18).trim();
+const yeniMi = u => u.yeni && Date.now() - Date.parse(u.yeni) < 21 * 864e5;
+const gunAd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+let tz; function tost(t) { $('#tost').textContent = t; clearTimeout(tz); tz = setTimeout(() => $('#tost').textContent = '', 4500); }
+
+function ust() {
+  $('#ust').innerHTML = `<div class="ic"><div class="marka"><img src="ikon/ikon-192.png" alt="">Tekrar Üssü</div>${A ? `<button class="kim" data-a="profil" aria-label="${kac(A.ad)}, profil menüsü">${av(A.av)}<span>${kac(A.ad)}</span></button>` : ''}</div>`;
+}
+const kart = u => { const o = Math.round(oran(u) * 100); return `<a class="krt" href="apps/${u.id}/?p=${A.id}"><span class="pst" style="--r:${u.renk}">${u.resim ? `<img src="${u.resim}" alt="" loading="lazy">` : simge(u)}</span><span class="kic"><h3>${kac(u.ad)}${yeniMi(u) ? '<span class="yeni">Yeni</span>' : ''}</h3><small>${u.ders}, ${u.sinif}. sınıf</small><small>${kac(u.konu)}</small><span class="ilr">${o ? `<b role="img" aria-label="Yüzde ${o} tamamlandı"><i style="width:${o}%"></i></b>${o === 100 ? 'Bitti' : '%' + o}` : 'Başlanmadı'}</span></span></a>`; };
+
+function us() {
+  const m = al('tu:m:' + A.id, {}), son = Object.entries(m.son || {}).sort((a, b) => b[1] - a[1]).map(([k]) => KATALOG.find(u => u.id === k)).find(Boolean);
+  const u = son || KATALOG.find(x => x.sinif === A.sinif && x.tur === 'tekrar') || KATALOG[0], o = Math.round(oran(u) * 100);
+  const bg = new Date(), pzt = new Date(bg.getFullYear(), bg.getMonth(), bg.getDate() - (bg.getDay() + 6) % 7), g = new Set(m.gun || []);
+  const hf = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map((t, i) => [t, g.has(gunAd(new Date(pzt.getFullYear(), pzt.getMonth(), pzt.getDate() + i)))]), hs = hf.filter(x => x[1]).length;
+  const T = KATALOG.filter(x => x.tur === 'tekrar'), D = ['Hepsi', ...new Set(T.map(x => x.ders))];
+  if (!D.includes(SUZ)) SUZ = 'Hepsi';
+  $('#ana').innerHTML = `<a class="devam${u.resim ? ' rs' : ''}" style="--r:${u.renk}" href="apps/${u.id}/?p=${A.id}">${u.resim ? `<img src="${u.resim}" alt="">` : simge(u)}<h1>${kac(u.ad)}</h1><p>${son ? (o ? `Yüzde ${o} tamamlandı.` : 'Son açtığın uygulama.') : kac(u.konu)}</p><span class="git">${o === 100 ? 'Yeniden aç' : son ? 'Devam et' : 'Başla'}</span></a>
+  <div class="hafta" role="img" aria-label="Bu hafta ${hs} gün çalıştın">${hf.map(([t, v]) => `<i class="${v ? 'v' : ''}">${t}</i>`).join('')}<span>${hs ? `Bu hafta ${hs} gün çalıştın` : 'Bu hafta ilk günün seni bekliyor'}</span></div>
+  <div class="bas"><h2>Ders tekrarları</h2><div class="suz" role="group" aria-label="Derse göre süz">${D.map(d => `<button data-a="suz" data-v="${d}" aria-pressed="${d === SUZ}">${d}</button>`).join('')}</div></div>
+  <div class="izg">${T.filter(x => SUZ === 'Hepsi' || x.ders === SUZ).map(kart).join('')}</div>
+  <div class="bas"><h2>Proje rehberleri</h2></div><div class="izg">${KATALOG.filter(x => x.tur === 'proje').map(kart).join('')}</div>`;
+}
+function kapi() {
+  $('#ana').innerHTML = `<div class="kapi"><h1>Kim çalışıyor?</h1><p>Herkesin ilerlemesi kendi profilinde ayrı tutulur.</p><div class="kisi">${L.map(p => `<button data-a="sec" data-v="${p.id}">${av(p.av)}${kac(p.ad)}</button>`).join('')}<button class="ekle" data-a="yeni"><span class="av" aria-hidden="true">+</span>Yeni profil</button></div><button class="btn" data-a="yukleAc">Yedekten geri yükle</button>${GIZ}</div>`;
+}
+const GIZ = '<p class="not">Kayıtlar yalnızca bu cihazdaki tarayıcıda durur, hiçbir yere gönderilmez. Bu cihazı kullanan herkes bütün profilleri açabilir.</p>';
+function form(p) {
+  const i = p?.av ?? L.length % AV.length;
+  $('#ana').innerHTML = `<div class="kapi"><h1>${p ? 'Profilini düzenle' : 'Üsse hoş geldin'}</h1><p>${p ? 'Adını değiştirince uygulamalar da yeni adınla seslenir.' : 'Adını yaz, karakterini seç. Bütün uygulamalar sana bu adla seslenecek.'}</p><form class="p" id="pf" data-id="${p?.id || ''}" autocomplete="off"><label>Adın ya da takma adın<input type="text" name="ad" maxlength="18" value="${kac(p?.ad || '')}" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label><p class="uy" id="uy" role="alert" hidden></p>
+  <fieldset><legend>Karakterin</legend><div class="avs">${AV.map((a, n) => `<label><input type="radio" name="av" value="${n}" aria-label="Karakter ${a[0]}" ${n === i ? 'checked' : ''}>${av(n)}</label>`).join('')}</div></fieldset>
+  <label>Sınıfın<select name="sinif">${[4, 5, 6, 7, 8].map(n => `<option value="${n}" ${n === (p?.sinif || 6) ? 'selected' : ''}>${n}. sınıf</option>`).join('')}</select></label>
+  <div class="sr"><button class="btn s">${p ? 'Kaydet' : 'Başla'}</button>${L.length ? '<button type="button" class="btn" data-a="vazgec">Vazgeç</button>' : '<button type="button" class="btn" data-a="yukleAc">Yedekten geri yükle</button>'}</div></form>${p ? '' : GIZ}</div>`;
+}
+function ciz() { ust(); A ? us() : L.length ? kapi() : form(); }
+function sec(id) { A = L.find(p => p.id === id) || null; A ? localStorage.setItem('tu:aktif', id) : localStorage.removeItem('tu:aktif'); ciz(); scrollTo(0, 0); }
+
+/* ---- yedek ---- */
+const veri = p => { const on = `tu:p:${p.id}:`, v = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(on)) v[k.slice(on.length)] = localStorage.getItem(k); } return { tekrarUssu: 1, tarih: new Date().toISOString(), profil: p, meta: al('tu:m:' + p.id, {}), veri: v }; };
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+const akis = async (u, S, t) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new S(t))).arrayBuffer());
+async function kodYap(p) { const u = new TextEncoder().encode(JSON.stringify(veri(p))); return window.CompressionStream ? 'TU2.' + b64(await akis(u, CompressionStream, 'gzip')) : 'TU1.' + b64(u); }
+async function kodCoz(t) { t = t.trim(); if (t.startsWith('{')) return JSON.parse(t); const m = /^TU([12])\.([\s\S]+)$/.exec(t); if (!m) throw 0; let u = Uint8Array.from(atob(m[2].replace(/\s/g, '')), c => c.charCodeAt(0)); if (m[1] === '2') u = await akis(u, DecompressionStream, 'gzip'); return JSON.parse(new TextDecoder().decode(u)); }
+async function yukle(t) {
+  let d; try { d = await kodCoz(t); } catch { d = null; }
+  const p = d?.profil, ad = adTemiz(String(p?.ad || ''));
+  if (d?.tekrarUssu !== 1 || !/^[a-z0-9]{6,20}$/.test(p?.id || '') || !ad || typeof d.veri !== 'object') return tost('Bu bir Tekrar Üssü yedeği değil ya da eksik kopyalanmış.');
+  const var_ = L.find(x => x.id === p.id);
+  if (var_ && !confirm(`${var_.ad} bu cihazda zaten var. Buradaki ilerlemesi ${new Date(d.tarih).toLocaleDateString('tr-TR')} tarihli yedekle değiştirilsin mi?`)) return;
+  const y = { id: p.id, ad, av: AV[p.av] ? +p.av : 0, sinif: +p.sinif || 6 }, eski = var_ ? veri(var_) : null;
+  const bas = d => { veriSil(p.id); for (const [k, v] of Object.entries(d.veri)) localStorage.setItem(`tu:p:${p.id}:${k}`, String(v)); localStorage.setItem('tu:m:' + p.id, JSON.stringify(d.meta || {})); };
+  try { bas(d); } catch { if (eski) bas(eski); else veriSil(p.id); return tost('Yedek bu cihaza sığmadı. Hiçbir şey değişmedi.'); }
+  L = var_ ? L.map(x => x.id === p.id ? y : x) : [...L, y]; koy('tu:profiller', L); $('#pen').close(); sec(p.id); tost(`${ad} geri yüklendi.`);
+}
+function veriSil(id) { Object.keys(localStorage).filter(k => k.startsWith(`tu:p:${id}:`) || k === 'tu:m:' + id).forEach(k => localStorage.removeItem(k)); }
+
+/* ---- pencereler ---- */
+let KUR = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); KUR = e; });
+const kurulu = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const pen = h => { const d = $('#pen'); d.innerHTML = h; if (!d.open) d.showModal(); };
+const IS = {
+  sec: v => sec(v), yeni: () => { form(); scrollTo(0, 0); }, vazgec: ciz, suz: v => { SUZ = v; const y = scrollY; const s = $('.suz').scrollLeft; us(); $('.suz').scrollLeft = s; scrollTo(0, y); $(`.suz [data-v="${v}"]`).focus({ preventScroll: true }); },
+  profil: () => pen(`<h2>${kac(A.ad)}</h2><div class="lst"><button class="btn" data-a="degis">Başka profile geç</button><button class="btn" data-a="duzenle">Adı, karakteri, sınıfı düzenle</button><button class="btn" data-a="yedek">İlerlemeyi başka cihaza taşı</button>${kurulu ? '' : '<button class="btn" data-a="kur">Telefona uygulama gibi ekle</button>'}<button class="btn t" data-a="silSor">Profili sil</button></div><button class="btn" data-a="kapat">Kapat</button>`),
+  kapat: () => $('#pen').close(), degis: () => { $('#pen').close(); sec(null); }, duzenle: () => { $('#pen').close(); form(A); scrollTo(0, 0); },
+  yedek: () => pen(`<h2>Başka cihaza taşı</h2><p>Yedeği al, öbür cihazda Tekrar Üssü’nü açıp “Yedekten geri yükle”yi seç. İki cihaz kendiliğinden eşitlenmez.</p><div class="lst"><button class="btn s" data-a="dosya">Yedek dosyasını kaydet</button><button class="btn" data-a="kod">Yedek kodunu kopyala</button></div><button class="btn" data-a="kapat">Kapat</button>`),
+  dosya: async () => {
+    const f = new File([JSON.stringify(veri(A))], `tekrar-ussu-${gunAd(new Date())}.json`, { type: 'application/json' });
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) { try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  },
+  kod: async () => { const k = await kodYap(A); try { await navigator.clipboard.writeText(k); tost('Yedek kodu kopyalandı.'); $('#pen').close(); } catch { pen(`<h2>Yedek kodun</h2><p>Hepsini seçip kopyala.</p><textarea rows="6" readonly>${k}</textarea><div class="lst"><button class="btn" data-a="kapat">Kapat</button></div>`); $('#pen textarea').select(); } },
+  yukleAc: () => pen(`<h2>Yedekten geri yükle</h2><p>Yedek dosyasını seç ya da kodu yapıştır.</p><div class="lst"><label class="btn s">Dosya seç<input type="file" id="dsy" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label><textarea id="kd" rows="4" placeholder="TU2.…" aria-label="Yedek kodu"></textarea><button class="btn" data-a="kodYukle">Kodu yükle</button></div><button class="btn" data-a="kapat">Kapat</button>`),
+  kodYukle: () => yukle($('#kd').value),
+  kur: async () => { if (KUR) { $('#pen').close(); KUR.prompt(); KUR = null; return; } pen(`<h2>Telefona ekle</h2><p><b>iPhone, iPad:</b> Safari’de Paylaş düğmesine bas, “Ana Ekrana Ekle”yi seç.</p><p><b>Android:</b> Chrome’da ⋮ menüsünden “Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.</p><p>iPhone’da ana ekrandaki uygulama ayrı kayıt tutar. Önce ekle, sonra çalışmaya oradan başla; ilerlemen varsa yedekle taşı.</p><button class="btn" data-a="kapat">Kapat</button>`); },
+  silSor: () => pen(`<h2>${kac(A.ad)} silinsin mi?</h2><p>Bu profilin bütün ilerlemesi bu cihazdan silinir ve geri alınamaz. Önce yedek almak isteyebilirsin.</p><div class="sr"><button class="btn t" data-a="sil">Profili sil</button><button class="btn" data-a="yedek">Yedek al</button><button class="btn" data-a="kapat">Vazgeç</button></div>`),
+  sil: () => { veriSil(A.id); L = L.filter(p => p.id !== A.id); koy('tu:profiller', L); $('#pen').close(); sec(null); tost('Profil silindi.'); },
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) IS[b.dataset.a]?.(b.dataset.v); });
+document.addEventListener('change', e => { if (e.target.id === 'dsy' && e.target.files[0]) e.target.files[0].text().then(yukle); });
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'pf') return; e.preventDefault(); const f = new FormData(e.target), ad = adTemiz(f.get('ad')), id = e.target.dataset.id, uy = t => { $('#uy').textContent = t; $('#uy').hidden = false; e.target.elements.ad.focus(); };
+  if ((ad.match(/\p{L}/gu) || []).length < 2) return uy('Adını en az iki harfle yaz.');
+  if (L.some(p => p.id !== id && p.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'))) return uy('Bu adla bir profil var. Başka bir ad ya da takma ad yaz.');
+  const p = { id: id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ad, av: +f.get('av'), sinif: +f.get('sinif') };
+  const y = id ? L.map(x => x.id === id ? p : x) : [...L, p]; if (!koy('tu:profiller', y)) return; L = y; navigator.storage?.persist?.(); sec(p.id);
+});
+addEventListener('pageshow', e => { if (e.persisted) { L = al('tu:profiller', []); A = al2(); ciz(); } });
+ciz();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<script src="../../ortak/kopru.js"></script>
+<title>Pilot Akademisi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: uçuş okulu el kitabı; net, cesaretlendirici, kısa
+   IDEA: hangarın teknik resim masası; her konu bir uçuş görevi, her doğru cevap bir uçak parçası
+   PICTURE: kâğıt ızgara üstünde uçuş rotası çizen üstten görünüş jet
+   COLOUR and TYPE: zeytin #3b4634 baskın, kâğıt #e9ebe4, sinyal turuncusu #e0532c; Barlow Condensed + Barlow
+   LAYOUT: zeytin üst bant ve sekmeler; görev kartları ızgarası; görev ekranında soru + yan panel; dar ekranda üst üste */
+:root{color-scheme:light dark;--ol:#3b4634;--ol2:#4a5741;--ol3:#2c3527;--pap:#e9ebe4;--bg:light-dark(#f3f4ef,#171b15);--card:light-dark(#ffffff,#21271e);--sunk:light-dark(#eceee7,#1c2119);--ink:light-dark(#1b1f18,#e8eae3);--mut:light-dark(#5c6555,#a3ab9b);--ln:light-dark(#d6d9cf,#343b2f);--acc:#e0532c;--accd:light-dark(#b8401f,#ff7a52);--ok:light-dark(#2f7a3a,#7cc987);--okb:light-dark(#e4f2e3,#1f3322);--no:light-dark(#b3261e,#ff8a80);--nob:light-dark(#fbe6e3,#3a1f1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;margin:0;line-height:1.08;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px)}
+.btn{min-height:44px;padding:8px 16px;border-radius:9px;border:1px solid var(--ln);background:var(--card);cursor:pointer;font-weight:600;font-size:16px}
+.btn:hover{border-color:var(--mut)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.ol{background:var(--ol);border-color:var(--ol);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.tip{font-size:14px;color:var(--mut);margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#sCd[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--ol);color:#f1f3ec}
+.toprow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.brand h1{font-size:32px;letter-spacing:.01em}
+.brand p{margin:0;color:#c9d0bf;font-size:14px}
+.sp{flex:1}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.st{border:1px solid #6d7a62;border-radius:8px;padding:4px 10px;font-size:14px;color:#dfe4d6;white-space:nowrap;display:flex;gap:6px;align-items:baseline}
+.st b{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:19px;color:#fff;font-variant-numeric:tabular-nums}
+.st.cd{border-color:var(--acc);background:#e0532c22}
+.rank{display:grid;gap:3px;min-width:190px}
+.rank small{color:#c9d0bf;font-size:13px}
+.bar{height:7px;border-radius:9px;background:#ffffff26;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .4s}
+.nav{background:var(--ol3)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto}
+.nav a{color:#d9dfd0;text-decoration:none;padding:11px 16px;font-family:"Barlow Condensed",Barlow,sans-serif;font-size:19px;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap;flex:none}
+.nav a[aria-current=page]{color:#fff;border-color:var(--acc)}
+.nav a .lk{font-size:13px;color:#a5b09a;font-family:Barlow;font-weight:500;margin-left:4px}
+@media(max-width:600px){.brand h1{font-size:26px}.rank{min-width:0;width:100%}}
+</style>
+<header class="top">
+<div class="wrap toprow">
+<div class="brand"><h1>Pilot Akademisi</h1><p>6. sınıf English · Performance Assessment II hazırlığı</p></div>
+<span class="sp"></span>
+<div class="rank"><small id="rkName">Öğrenci Pilot</small><div class="bar"><i id="rkBar" style="width:0"></i></div><small id="rkNext"></small></div>
+<div class="stats"><span class="st">XP <b id="sXp">0</b></span><span class="st">Parça <b id="sParts">0</b></span><span class="st">Yakıt <b id="sFuel">0</b></span><span class="st cd" id="sCd"></span></div>
+</div>
+<nav class="nav" aria-label="Bölümler"><div class="wrap">
+<a href="#gorevler" data-v="gorevler">Görevler</a><a href="#brifing" data-v="brifing">Brifing odası</a><a href="#hangar" data-v="hangar">Hangar<span class="lk" id="lk1"></span></a><a href="#sorti" data-v="sorti">Sorti<span class="lk" id="lk2"></span></a>
+</div></nav>
+</header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.hero{background:var(--pap);color:#1b1f18;border-bottom:1px solid #d1d5c8}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:center;padding-top:22px;padding-bottom:22px}
+.hero h2{font-size:clamp(32px,4.4vw,48px)}
+.hero p{margin:10px 0 0;max-width:58ch;color:#3f473a}
+.hero .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hfig{position:relative;min-height:250px}
+.hfig svg{position:absolute;inset:0;width:100%;height:100%}
+.fly{animation:fly 5s ease-in-out infinite}
+@keyframes fly{50%{transform:translate(6px,-8px)}}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.rules div{background:#fff;border:1px solid #d1d5c8;border-radius:10px;padding:8px 10px;font-size:14px}
+.rules b{display:block;font-family:"Barlow Condensed",Barlow,sans-serif;font-size:18px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.hfig{min-height:200px;order:-1}.rules{grid-template-columns:1fr}}
+.sec{padding:22px 0}
+.sec h3{font-size:26px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mc{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.mc .hd{display:flex;gap:10px;align-items:center}
+.mc .no{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:var(--ol);color:#fff;font-family:"Barlow Condensed",Barlow,sans-serif;font-size:20px;flex:none}
+.mc h4{font-size:21px}
+.mc p{margin:0;font-size:14px;color:var(--mut)}
+.mc .ft{display:flex;align-items:center;gap:8px;margin-top:auto}
+.stars{color:var(--acc);font-size:18px;letter-spacing:2px}.stars .e{color:var(--ln)}
+.mc.done{border-color:var(--ol2)}
+.mc.fin{background:var(--ol);color:#fff;border-color:var(--ol)}.mc.fin p{color:#c9d0bf}.mc.fin .no{background:var(--acc)}
+.mc.lock{opacity:.75}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.md{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px}
+.md svg{flex:none}.md b{display:block;font-size:15px}.md small{color:var(--mut);font-size:13px;line-height:1.3;display:block}
+.md.off{opacity:.45}
+</style>
+<main>
+<section class="view" id="v-gorevler">
+<div class="hero"><div class="wrap">
+<div>
+<h2>Sınava kadar her konuyu bir uçuş görevi gibi tamamla</h2>
+<p>Konular okulun listesinden: to be, üç zaman, zaman ifadeleri, düzenli ve düzensiz fiiller, 15 ünite kelimesi, Teach Me cümlesi, R&amp;A okuma ve dinleme. Her doğru cevap uçak parçası kazandırır.</p>
+<div class="rules">
+<div><b>Yanlışlar geri döner</b>Yanlış soru görevin sonunda yeniden gelir; görev, hepsi doğru olunca biter.</div>
+<div><b>Kombo çarpanı</b>3 doğru üst üste 1,5×, 6 doğru 2× XP. Yanlış, komboyu sıfırlar.</div>
+<div><b>Final %100</b>Hangar ve Sorti, Final Uçuş Kontrolü hatasız geçilince açılır.</div>
+</div>
+</div>
+<div class="hfig" aria-hidden="true"><svg viewBox="0 0 600 320" preserveAspectRatio="xMidYMid meet">
+<defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#c9cdbf" stroke-width=".6"/></pattern><pattern id="gr2" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#b5baa9" stroke-width="1"/></pattern></defs>
+<rect width="600" height="320" fill="url(#gr)"/><rect width="600" height="320" fill="url(#gr2)"/>
+<path d="M30 290C140 280 170 180 260 170S420 210 470 120 560 40 590 30" fill="none" stroke="#e0532c" stroke-width="2.5" stroke-dasharray="9 7"/>
+<g id="hstops"></g>
+<g class="fly"><g transform="translate(395 40) rotate(38 90 90) scale(1.8)"><ellipse cx="54" cy="60" rx="40" ry="44" fill="#1b1f18" opacity=".12"/><path id="heroJet" fill="#3b4634" stroke="#1b1f18" stroke-width="1"/><ellipse cx="50" cy="24" rx="3.2" ry="8" fill="#1b1f18"/><path d="M47 93 50 104 53 93Z" fill="#e0532c"/></g></g>
+</svg></div>
+</div></div>
+<div class="wrap sec"><h3>Görevler</h3><div class="grid" id="mGrid"></div></div>
+<div class="wrap sec" style="padding-top:0"><h3>Madalyalar</h3><div class="medals" id="mdl"></div></div>
+</section>
+
+<style>
+.brf{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;padding:20px 0}
+.bnav{display:flex;flex-direction:column;gap:4px;position:sticky;top:10px;align-self:start}
+.bnav button{text-align:left;border:1px solid transparent;background:transparent;border-radius:8px;padding:9px 12px;cursor:pointer;min-height:44px;font-weight:500}
+.bnav button[aria-pressed=true]{background:var(--card);border-color:var(--ln);box-shadow:inset 3px 0 0 var(--acc);font-weight:600}
+.bbody{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:clamp(14px,2.4vw,26px)}
+.bbody h3{font-size:28px;margin:0 0 10px}.bbody h4{font-size:21px;margin:18px 0 6px}
+.bbody p,.bbody li{max-width:70ch}
+.bbody table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}
+.bbody th,.bbody td{border-bottom:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top}
+.bbody th{font-size:13px;color:var(--mut);font-weight:600}
+.ex{background:var(--sunk);border-left:3px solid var(--ol2);border-radius:6px;padding:8px 12px;margin:8px 0}
+.ok{color:var(--ok);font-weight:600}.no{color:var(--no);font-weight:600}
+.sig{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.sig span{background:var(--sunk);border:1px solid var(--ln);border-radius:999px;padding:2px 10px;font-size:14px}
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.vc{border:1px solid var(--ln);border-radius:12px;padding:12px;display:grid;gap:4px;background:var(--bg)}
+.vc .w{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.vc .w b{font-size:24px;font-family:"Barlow Condensed",Barlow,sans-serif}
+.vc .ps{font-size:13px;color:var(--mut)}.vc .trn{font-size:14px;color:var(--accd);font-weight:600}
+.vc .s{font-style:italic;font-size:15px}
+.sb{min-height:36px;padding:3px 10px;border-radius:7px;border:1px solid var(--ln);background:var(--card);cursor:pointer;font-size:14px;justify-self:start}
+.vsrch{width:100%;max-width:320px;min-height:44px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:16px;margin:6px 0 10px}
+.tscroll{overflow-x:auto}
+@media(max-width:760px){.brf{grid-template-columns:1fr}.bnav{position:static;flex-direction:row;overflow-x:auto}.bnav button{flex:none}}
+</style>
+<section class="view" id="v-brifing"><div class="wrap brf"><div class="bnav" id="bnav" role="group" aria-label="Brifing konuları"></div><article class="bbody" id="bbody"></article></div></section>
+
+<style>
+.hgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.jc{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;display:grid;gap:6px}
+.jc .pic{background:var(--pap);border-radius:9px;aspect-ratio:4/3;display:grid;place-items:center;background-image:linear-gradient(#cfd3c5 1px,transparent 1px),linear-gradient(90deg,#cfd3c5 1px,transparent 1px);background-size:16px 16px}
+.jc .pic svg{width:62%;height:auto}
+.jc h4{font-size:21px}.jc .c{font-size:14px;color:var(--mut)}
+.jc dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:14px}.jc dt{color:var(--mut)}.jc dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.meter{display:flex;gap:3px;justify-content:flex-end;align-items:center;height:100%}.meter i{width:12px;height:7px;border-radius:2px;background:var(--ln)}.meter i.f{background:var(--ol2)}
+.jc.own{border-color:var(--ol2)}.jc.act{box-shadow:0 0 0 2px var(--acc)}
+.jc .pic.dim svg{opacity:.28}
+.lockbox{background:var(--card);border:1px dashed var(--mut);border-radius:12px;padding:14px;margin-bottom:14px}
+</style>
+<section class="view" id="v-hangar"><div class="wrap sec"><h3>Hangar</h3><div id="hBody"></div></div></section>
+
+<style>
+.sor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.gfig{position:relative;height:min(68vh,560px);min-height:380px;border-radius:12px;overflow:hidden;border:1px solid var(--ln);touch-action:none;background:var(--pap)}
+.gfig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ghud{position:absolute;left:10px;right:10px;top:8px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.ghud span{background:#ffffffde;color:#1b1f18;border-radius:7px;padding:3px 10px;font-weight:600;font-variant-numeric:tabular-nums}
+.gov{position:absolute;inset:0;display:grid;place-items:center;background:#e9ebe4e6;color:#1b1f18;text-align:center;padding:20px}
+.gov h4{font-size:32px}.gov p{margin:8px 0 14px;color:#3f473a}
+.side{display:grid;gap:12px;align-content:start}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px}
+.box h4{font-size:21px;margin-bottom:6px}
+.jsel{display:grid;gap:6px}
+.jsel button{display:flex;gap:8px;align-items:center;text-align:left;min-height:44px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);cursor:pointer;padding:4px 8px}
+.jsel button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.jsel svg{width:30px;height:30px;flex:none}
+@media(max-width:860px){.sor{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-sorti"><div class="wrap sec"><h3>Sorti</h3><div id="sBody"></div></div></section>
+
+<style>
+.run{padding:16px 0 30px}
+.rtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.rtop h3{font-size:26px;flex:1;min-width:200px}
+.combo{background:var(--ol);color:#fff;border-radius:8px;padding:4px 10px;font-weight:600;white-space:nowrap}
+.combo.hot{background:var(--acc)}
+.pbar{height:10px;border-radius:9px;background:var(--ln);overflow:hidden;margin-bottom:14px}.pbar i{display:block;height:100%;background:var(--ol2);transition:width .3s}
+.rgrid{display:grid;gap:16px}
+.rgrid.two{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.panel{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;align-self:start}
+.panel h4{font-size:24px;margin-bottom:8px}
+.panel .txt p{margin:0 0 10px}
+.qc{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:clamp(14px,2.4vw,24px)}
+.qk{font-size:13px;color:var(--mut);font-weight:600;margin-bottom:6px}
+.qp{font-size:clamp(20px,2.6vw,25px);line-height:1.35;font-weight:500}
+.gap{display:inline-block;min-width:70px;border-bottom:2px solid var(--acc);margin:0 3px;transform:translateY(-4px)}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;min-height:50px;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);cursor:pointer;font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--ol2)}
+.opt .k{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:var(--sunk);border:1px solid var(--ln);font-size:13px;flex:none}
+.opt.good{border-color:var(--ok);background:var(--okb)}.opt.bad{border-color:var(--no);background:var(--nob)}
+.wf{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.wf input{flex:1;min-width:180px;min-height:48px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);padding:8px 12px;font-size:18px}
+.wf input.good{border-color:var(--ok);background:var(--okb)}.wf input.bad{border-color:var(--no);background:var(--nob)}
+textarea{width:100%;min-height:96px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);padding:10px 12px;font-size:17px;margin-top:12px;resize:vertical}
+.fb{margin-top:14px;border-radius:10px;padding:12px 14px}
+.fb.good{background:var(--okb);border:1px solid var(--ok)}.fb.bad{background:var(--nob);border:1px solid var(--no)}.fb.inf{background:var(--sunk);border:1px solid var(--ln)}
+.fb p{margin:4px 0 0}
+.chk{display:grid;gap:4px;margin:8px 0;padding:0;list-style:none}.chk li::before{content:"□ ";color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.sum div{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px}.sum b{display:block;font-family:"Barlow Condensed",Barlow,sans-serif;font-size:34px;line-height:1}
+.big{font-size:44px;color:var(--acc);letter-spacing:4px}
+.wl{display:grid;gap:6px}.wl div{background:var(--card);border:1px solid var(--ln);border-radius:9px;padding:8px 12px;font-size:15px}
+.wl small{color:var(--mut)}
+@media(max-width:860px){.rgrid.two{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-run"><div class="wrap run" id="run"></div></section>
+</main>
+
+<script>
+{
+/*DATA*/
+const VOC=[
+{w:"traditional",pos:"adjective",tr:"geleneksel",d:"following ways of doing things that people have used for a very long time",ex:"My grandmother cooks traditional Turkish baklava for every Bayram, just like her mother did.",b1:"The folk dancers wore ___ costumes that people in their village have worn for hundreds of years.",b2:"On Bayram we eat baklava; it is a ___ dessert that Turkish families have made for hundreds of years."},
+{w:"national",pos:"adjective",tr:"ulusal, millî",d:"belonging to or about a whole country",ex:"On 29 October, we sing our national anthem together because it is Republic Day for all of Türkiye.",b1:"The ___ flag of Türkiye is red with a white crescent and star.",b2:"23 April is a ___ holiday in Türkiye, so all schools in the country are closed."},
+{w:"celebration",pos:"noun",tr:"kutlama",d:"a special event where people have fun because something good happened or a special day has come",ex:"After we won the football final, our class had a big celebration with cake, music and balloons.",b1:"There was a huge ___ with fireworks and music on New Year's Eve.",b2:"The ___ for our team's victory went on until midnight."},
+{w:"folktale",pos:"noun",tr:"halk masalı",d:"an old traditional story that ordinary people told each other for many years before it was written down",ex:"Keloğlan is a funny folktale that Turkish grandparents have told children for hundreds of years.",b1:"Our teacher read us a Turkish ___ about Keloğlan, a clever boy from a small village.",b2:"Little Red Riding Hood is a famous European ___."},
+{w:"common",pos:"adjective",tr:"yaygın, sık görülen",d:"happening often, or found in many places or with many people",ex:"Tea is very common in Türkiye; almost every family drinks it many times a day.",b1:"Rice is a ___ food in many Asian countries; people eat it almost every day.",b2:"Mehmet is a very ___ name in Türkiye; there are three boys called Mehmet in my class."},
+{w:"myth",pos:"noun",tr:"mit, efsane",d:"a very old story about gods, heroes or magical creatures, often explaining how something in nature began",ex:"In a Greek myth, Zeus, the king of the gods, throws lightning from the sky when he is angry.",b1:"An ancient Greek ___ says that Poseidon, the god of the sea, makes storms.",b2:"In the ancient ___, Prometheus stole fire from the gods and gave it to people."},
+{w:"gather",pos:"verb",tr:"toplanmak, bir araya gelmek",d:"to come together in one place as a group",ex:"On Bayram mornings, my whole family gathers at my grandparents' house to eat breakfast together.",b1:"Every Sunday the neighbours ___ in the park for a picnic.",b2:"Many birds ___ in large groups before they fly south for the winter."},
+{w:"local",pos:"adjective",tr:"yerel",d:"belonging to the area near you, such as your town or neighbourhood",ex:"We buy fresh tomatoes from the local market that is only two streets from our home.",b1:"We buy bread from the ___ bakery at the end of our street.",b2:"Our ___ library is just five minutes from my house."},
+{w:"feast",pos:"noun",tr:"ziyafet, şölen",d:"a big special meal with lots of food, usually for many people at a celebration",ex:"At my cousin's wedding there was a huge feast with kebabs, rice, salads and ten different desserts.",b1:"For the festival, the whole village cooked a big ___ with lamb, rice and many desserts.",b2:"On the last night of the festival there was a ___ with twenty different dishes."},
+{w:"conflict",pos:"noun",tr:"çatışma, anlaşmazlık",d:"a serious disagreement or fight between people, groups or countries",ex:"My brother and I had a conflict about the TV remote, so our mother made a fair rule for both of us.",b1:"The two countries ended their long ___ and signed a peace agreement.",b2:"The ___ between the two teams started when one player pushed another player."},
+{w:"sacred",pos:"adjective",tr:"kutsal",d:"very special and holy because it is connected to God, gods or religion, so people treat it with great respect",ex:"Mosques, churches and synagogues are sacred places, so visitors speak quietly inside them.",b1:"Ancient Egyptians believed that cats were ___ animals, so hurting a cat was a crime.",b2:"Mount Olympus was a ___ mountain for the ancient Greeks because they believed their gods lived there."},
+{w:"pottery",pos:"noun",tr:"çömlekçilik, çanak çömlek",d:"pots, plates and bowls made from clay and baked hard; also the craft of making them",ex:"In Avanos, I made pottery from wet red clay on a spinning wheel, and then we baked my bowl in a hot oven.",b1:"Archaeologists found old ___, such as clay pots and bowls, under the ground.",b2:"My aunt took a ___ class and learned how to make clay vases."},
+{w:"annual",pos:"adjective",tr:"yıllık, her yıl yapılan",d:"happening once every year",ex:"Our school has an annual science fair every May, so each year we prepare a new project.",b1:"The film festival in Antalya is an ___ event; it happens every autumn.",b2:"Our school's ___ sports day takes place every June."},
+{w:"custom",pos:"noun",tr:"gelenek, örf",d:"a traditional way of behaving or doing something that a group of people has followed for a long time",ex:"Kissing the hands of older relatives during Bayram is a Turkish custom that shows respect.",b1:"In Japan, it is a ___ to take off your shoes before you go into a house.",b2:"It is a Turkish ___ to offer guests tea or coffee when they visit."},
+{w:"sculpture",pos:"noun",tr:"heykel",d:"a piece of art made by shaping stone, wood, metal or clay into a 3D form",ex:"The artist spent two years carving a tall marble sculpture of a horse for the city park.",b1:"The museum has a famous stone ___ of a man who is sitting and thinking.",b2:"In the park there is a bronze ___ of Atatürk on a horse."}
+];
+const IRR=[
+["be","was / were","been","olmak"],["begin","began","begun","başlamak"],["break","broke","broken","kırmak"],["bring","brought","brought","getirmek"],["build","built","built","inşa etmek"],["buy","bought","bought","satın almak"],["catch","caught","caught","yakalamak"],["choose","chose","chosen","seçmek"],["come","came","come","gelmek"],["cut","cut","cut","kesmek"],["do","did","done","yapmak"],["draw","drew","drawn","çizmek"],["drink","drank","drunk","içmek"],["drive","drove","driven","sürmek"],["eat","ate","eaten","yemek"],["fall","fell","fallen","düşmek"],["feel","felt","felt","hissetmek"],["fight","fought","fought","dövüşmek, savaşmak"],["find","found","found","bulmak"],["fly","flew","flown","uçmak"],["forget","forgot","forgotten","unutmak"],["get","got","got / gotten","almak, edinmek"],["give","gave","given","vermek"],["go","went","gone","gitmek"],["have","had","had","sahip olmak"],["hear","heard","heard","duymak"],["keep","kept","kept","tutmak, saklamak"],["know","knew","known","bilmek"],
+["leave","left","left","ayrılmak, bırakmak"],["lose","lost","lost","kaybetmek"],["make","made","made","yapmak"],["meet","met","met","tanışmak, buluşmak"],["pay","paid","paid","ödemek"],["put","put","put","koymak"],["read","read","read","okumak"],["ride","rode","ridden","binmek, sürmek"],["ring","rang","rung","çalmak (zil)"],["run","ran","run","koşmak"],["say","said","said","söylemek"],["see","saw","seen","görmek"],["sell","sold","sold","satmak"],["send","sent","sent","göndermek"],["sing","sang","sung","şarkı söylemek"],["sit","sat","sat","oturmak"],["sleep","slept","slept","uyumak"],["speak","spoke","spoken","konuşmak"],["stand","stood","stood","ayakta durmak"],["swim","swam","swum","yüzmek"],["take","took","taken","almak, götürmek"],["teach","taught","taught","öğretmek"],["tell","told","told","anlatmak, söylemek"],["think","thought","thought","düşünmek"],["understand","understood","understood","anlamak"],["wake","woke","woken","uyanmak"],["wear","wore","worn","giymek"],["win","won","won","kazanmak"],["write","wrote","written","yazmak"]
+];
+const RG={e:"Sonu -e ile biten fiile yalnızca -d eklenir.",cy:"Sessiz harf + y ile bitiyorsa y düşer, -ied eklenir.",vy:"Sesli harf + y ile bitiyorsa yalnızca -ed eklenir.",dbl:"Tek heceli, kısa sesli + tek sessiz harfle bitiyorsa son harf ikilenir.",n:"Normal kural: -ed eklenir.",op:"open iki hecelidir ve vurgu ilk hecededir (OPen), bu yüzden n ikilenmez.",tr:"İngiliz İngilizcesinde travelled, Amerikan İngilizcesinde traveled yazılır; ikisi de doğru."};
+const REGV=[["play","played","vy"],["study","studied","cy"],["stop","stopped","dbl"],["like","liked","e"],["plan","planned","dbl"],["cry","cried","cy"],["visit","visited","n"],["travel",["travelled","traveled"],"tr"],["carry","carried","cy"],["dance","danced","e"],["enjoy","enjoyed","vy"],["try","tried","cy"],["drop","dropped","dbl"],["arrive","arrived","e"],["want","wanted","n"],["hope","hoped","e"],["clap","clapped","dbl"],["live","lived","e"],["open","opened","op"],["shop","shopped","dbl"]];
+const TEXTS=[
+{t:"Elif's Trip to Avanos",p:["Last summer, Elif and her family visited Avanos, a small town in Cappadocia. The town is famous for its pottery. People there make pots and bowls from red clay that comes from the Kızılırmak River.","On the first day, they went to a local workshop. An old potter, Mr. Hasan, showed Elif how to use the spinning wheel. Her first bowl was not perfect, but she was very proud of it.","In the evening, the whole neighbourhood gathered in the town square for the annual pottery festival. There was music, folk dancing and a big feast with traditional food. Elif's favourite dish was testi kebabı, meat that is cooked inside a clay pot. The cook broke the pot with a small hammer before he served it.","Before bed, Mr. Hasan told the children an old folktale about a clever girl who saved her village from a giant. Elif loved the story. Now she keeps her little bowl on her desk, and every time she looks at it, she remembers Avanos."]},
+{t:"The Air Show",p:["My name is Can and I am twelve years old. Every September, my city has an air show at the old airport. Last year, my dad and I went there for the first time.","The weather was sunny and the sky was clear. There were thousands of people at the airport. First, we looked at the planes on the ground. A pilot let me sit in the cockpit of an F-16. It was smaller than I expected!","At two o'clock, a team of eight red-and-white jets started the show. The jets flew very close to each other and drew a big heart in the sky with white smoke. Everybody clapped and cheered.","Now I am writing this story in my notebook, and I am drawing the jets next to it. My dream is to become a pilot one day."]}
+];
+const TRACKS=[
+{t:"Kayıt 1 · Müze anonsu",l:[[0,"Welcome to the Sky Museum. The museum opens at nine o'clock in the morning and closes at six in the evening."],[0,"A ticket for students costs fifteen lira."],[0,"Our guide, Mrs. Clark, that's C, L, A, R, K, gives a tour every day at eleven o'clock."],[0,"Don't miss the old fighter jets in Hall three. The café is on the second floor."],[0,"Please don't touch the planes. Enjoy your visit!"]]},
+{t:"Kayıt 2 · Ali ve Emma",l:[[0,"Hi Emma! How was your weekend?"],[1,"It was great, thanks. On Saturday, I went to the folk festival in the park with my grandmother."],[0,"Really? What did you do there?"],[1,"We watched traditional dances and we ate a lot of food. My favourite was the apple cake."],[0,"Sounds delicious. Did you buy anything?"],[1,"Yes, I bought a small clay pot for my mother. It was only twenty lira."],[0,"Nice! I stayed at home on Saturday because I was ill. But now I'm fine."],[1,"Good! The festival is on again next year. Let's go together!"]]}
+];
+const mc=(p,o,ex,x)=>Object.assign({t:"mc",p,o,ex},x||{});
+const w=(p,a,ex,x)=>Object.assign({t:"w",p,a:[].concat(a),ex},x||{});
+const EXV2="Yazım: ";
+const BE=[
+mc("Yesterday my brother ___ ill, so he stayed at home.",["was","were","is","are"],"Yesterday geçmişi gösterir. He/she/it ile geçmişte was kullanılır."),
+mc("Where ___ you last night? I called you twice.",["were","was","are","did"],"Last night geçmiş. You ile geçmişte were kullanılır."),
+mc("Look! We ___ at the top of the tower now.",["are","were","is","was"],"Now şu anı gösterir. We ile am/is/are'dan are kullanılır."),
+mc("I ___ at home yesterday evening.",["was","were","am","did"],"I ile geçmişte was kullanılır."),
+mc("My grandparents ___ in Izmir last week.",["were","was","are","is"],"My grandparents çoğul (they), last week geçmiş: were."),
+mc("It ___ very cold today. Wear your coat!",["is","was","are","were"],"Today ve emir cümlesi şu anı anlatır. It ile is."),
+mc("___ the test difficult yesterday? — No, it wasn't.",["Was","Were","Is","Did"],"Geçmiş soru, özne it (the test): Was the test...?"),
+mc("I ___ eleven years old now.",["am","was","is","are"],"Now şu an. I ile am."),
+mc("Atatürk ___ born in 1881.",["was","were","is","did"],"Born her zaman geçmiş kullanılır: he was born."),
+mc("There ___ a lot of people at the concert last night.",["were","was","are","is"],"People çoğul ve last night geçmiş: there were."),
+mc("There ___ a big cake on the table at the party yesterday.",["was","were","is","are"],"A big cake tekil ve geçmiş: there was."),
+mc("Was Ayşe at school yesterday? — No, she ___.",["wasn't","weren't","isn't","didn't"],"Was ile sorulan soruya kısa cevap: No, she wasn't."),
+mc("Were your friends at the match? — Yes, they ___.",["were","was","are","did"],"Were ile sorulan soruya kısa cevap: Yes, they were."),
+w("The children ___ (not / be) tired last night.",["weren't","were not"],"Children çoğul, geçmiş olumsuz: weren't (were not)."),
+w("My mother ___ (be) a teacher. She teaches maths.",["is"],"Bugün de doğru olan bir bilgi, şimdiki zaman: she is."),
+w("We ___ (be) on holiday in Bodrum last August.",["were"],"We ile geçmişte were."),
+w("I ___ (not / be) hungry this morning, so I didn't eat breakfast.",["wasn't","was not"],"This morning geçti; I ile olumsuz: wasn't (was not)."),
+w("Where ___ (be) you born? — I was born in Ankara.",["were"],"You ile geçmiş: Where were you born?"),
+w("You ___ (be) late for class yesterday, Ali!",["were"],"You tek kişi için de kullanılsa geçmişte were alır."),
+w("My cat ___ (be) asleep on the sofa right now.",["is"],"Right now şu an; my cat = it: is.")
+];
+const TEN=[
+mc("Look! A jet ___ over our school right now.",["is flying","flies","flew"],"Look! ve right now şu anda olan bir eylem: Present Continuous."),
+mc("My father usually ___ to work by bus.",["goes","is going","went"],"Usually alışkanlık gösterir: Simple Present. He ile go → goes."),
+mc("We ___ our grandparents last weekend.",["visited","visit","are visiting"],"Last weekend geçmiş: Simple Past."),
+mc("Shh! The baby ___ at the moment.",["is sleeping","sleeps","slept"],"At the moment: Present Continuous."),
+mc("She ___ TV every evening after dinner.",["watches","is watching","watched"],"Every evening alışkanlık: Simple Present. Watch → watches."),
+mc("They ___ a great film two days ago.",["watched","watch","are watching"],"Two days ago geçmiş: Simple Past."),
+mc("I can't play now. I ___ my homework.",["am doing","do","did"],"Now, şu anda yapılan iş: Present Continuous."),
+mc("___ he play football on Saturdays?",["Does","Is","Did"],"On Saturdays her cumartesi demek, alışkanlık. He ile soru: Does he play...?"),
+mc("My sister ___ like spinach. She never eats it.",["doesn't","don't","isn't"],"She ile Simple Present olumsuz: doesn't + V1."),
+mc("Did you ___ the match yesterday?",["watch","watched","watching"],"Did'den sonra fiil yalın hâlde kalır: Did you watch...?"),
+mc("Water ___ at 100 degrees Celsius.",["boils","is boiling","boiled"],"Bilimsel, her zaman doğru bilgi: Simple Present."),
+mc("Listen! Someone ___ the piano.",["is playing","plays","played"],"Listen! şu anı gösterir: Present Continuous."),
+mc("In 2020, my family ___ to Ankara.",["moved","moves","is moving"],"In 2020 geçmiş bir yıl: Simple Past."),
+mc("What ___ you doing now? — I'm reading.",["are","do","did"],"Doing ile birlikte am/is/are gelir: What are you doing?"),
+mc("What ___ you do last summer? — I went to camp.",["did","do","are"],"Last summer geçmiş: What did you do?"),
+mc("He ___ his keys yesterday, so he couldn't open the door.",["lost","loses","is losing"],"Yesterday: Simple Past. Lose → lost (düzensiz)."),
+mc("My friends ___ basketball in the garden at the moment.",["are playing","play","played"],"At the moment: Present Continuous."),
+mc("Today is Sunday. We never ___ to school on Sundays.",["go","went","are going"],"Never ve on Sundays alışkanlık: Simple Present."),
+w("Kemal ___ (not / go) to the cinema last night.",["didn't go","did not go"],"Geçmiş olumsuz: didn't + V1. Didn't went yanlıştır."),
+w("Every morning, my mum ___ (drink) tea with breakfast.",["drinks"],"Every morning: Simple Present. She ile -s: drinks."),
+w("Right now, the pilots ___ (check) the plane.",["are checking"],"Right now: am/is/are + V-ing. Pilots çoğul: are checking."),
+w("My brother ___ (study) English every day.",["studies"],"Sessiz harf + y: y düşer, -ies: studies."),
+w("Be quiet! The students ___ (write) an exam now.",["are writing"],"Write sonundaki e düşer: writing."),
+w("Last year, we ___ (fly) to London.",["flew"],"Last year: Simple Past. Fly → flew (düzensiz)."),
+w("___ (you / see) the air show yesterday?",["did you see"],"Geçmiş soru: Did + özne + V1? Did you see...?"),
+w("She ___ (not / like) horror films.",["doesn't like","does not like"],"She ile Simple Present olumsuz: doesn't + V1. Doesn't likes yanlıştır."),
+w("He ___ (watch) cartoons on Saturday mornings.",["watches"],"-ch ile biten fiile -es: watches."),
+w("A bird ___ (fly) south every winter.",["flies"],"Sessiz harf + y: flies."),
+w("Look! The boy ___ (swim) in the lake.",["is swimming"],"Swim: kısa sesli + tek sessiz, m ikilenir: swimming."),
+w("I ___ (make) a cake for my mum right now.",["am making"],"Make sonundaki e düşer: making."),
+w("The children ___ (run) in the park now.",["are running"],"Run: n ikilenir: running."),
+w("She ___ (sit) next to me at the moment.",["is sitting"],"Sit: t ikilenir: sitting.")
+];
+const TIME=[
+mc("I saw Mert two days ___.",["ago","last","yesterday","in"],"Süre + ago: two days ago (iki gün önce)."),
+mc("We went to Bursa ___ summer.",["last","ago","yesterday","at"],"Last summer: geçen yaz."),
+mc("She called me ___ morning.",["yesterday","last","ago","at"],"Yesterday morning: dün sabah. Last morning denmez."),
+mc("I was born ___ 2015.",["in","on","at","ago"],"Yıllar, aylar ve mevsimlerle in kullanılır."),
+mc("The film started ___ 8 o'clock.",["at","in","on","ago"],"Saatlerle at kullanılır."),
+mc("We had a party ___ Saturday.",["on","in","at","ago"],"Günler ve tarihlerle on kullanılır."),
+mc("Which one is correct?",["last night","yesterday night","night ago","in last night"],"Dün gece için last night denir; yesterday night yanlıştır."),
+mc("They moved to this city three years ___.",["ago","last","yesterday","on"],"Three years ago: üç yıl önce."),
+mc("___ week, my uncle visited us.",["Last","Ago","Yesterday","On"],"Last week: geçen hafta."),
+mc("I lived in Izmir ___ three years.",["for","ago","last","at"],"For + süre: üç yıl boyunca."),
+mc("Which time expression goes with Present Continuous?",["at the moment","last week","every day","two hours ago"],"At the moment şu anı gösterir."),
+mc("Which time expression goes with Simple Past?",["yesterday afternoon","usually","now","every Sunday"],"Yesterday afternoon geçmişi gösterir."),
+mc("Which time expression goes with Simple Present?",["every summer","right now","last month","at the moment"],"Every summer bir alışkanlığı gösterir."),
+w("I watched this film a week ___.",["ago"],"A week ago: bir hafta önce."),
+w("We visited the museum ___ Friday.",["last","on"],"İkisi de doğru: last Friday (geçen cuma) ya da on Friday (cuma günü)."),
+w("My birthday is ___ May.",["in"],"Aylarla in kullanılır.")
+];
+const REG=[
+...REGV.map(r=>w(`Simple Past (V2): ${r[0]}`,r[1],RG[r[2]],{k:"Düzenli fiil · V2 yaz"})),
+mc("Which verb is IRREGULAR?",["eat","cook","wash","clean"],"Eat → ate. Diğerleri -ed alır."),
+mc("Which verb is REGULAR?",["watch","see","make","take"],"Watch → watched. Diğerleri: saw, made, took."),
+mc("Which past form is correct? (go)",["went","goed","wented","gone"],"Go → went. Gone, V3 hâlidir."),
+mc("Which past form is correct? (study)",["studied","studyed","studid","studdied"],RG.cy),
+mc("Which past form is correct? (stop)",["stopped","stoped","stopt","stoppd"],RG.dbl),
+mc("Which past form is correct? (buy)",["bought","buyed","boughted","brought"],"Buy → bought. Brought, bring fiilinin geçmişidir.")
+];
+const irrQ=(lo,hi)=>IRR.slice(lo,hi).map(v=>w(`Simple Past (V2): ${v[0]}`,v[0]==="be"?["was / were","was/were","was, were","was","were","was or were"]:[v[1]],`${v[0]} → ${v[1]} → ${v[2]} (${v[3]})${v[0]==="read"?". Yazılışı aynı, okunuşu \"red\".":""}`,{k:"Düzensiz fiil · V2 yaz",tr:v[3]}));
+const V3Q=()=>IRR.map(v=>w(`Past participle (V3): ${v[0]}`,v[0]==="get"?["got","gotten"]:[v[2]],`${v[0]} → ${v[1]} → ${v[2]} (${v[3]})`,{k:"Bonus · V3 yaz",tr:v[3]}));
+const others=i=>{const r=[];const s=[...Array(VOC.length).keys()].filter(j=>j!==i);for(let n=0;n<3;n++){r.push(VOC[s.splice(Math.floor(Math.random()*s.length),1)[0]].w)}return r};
+const V1=()=>[...VOC.map((v,i)=>mc(`Which word means: "${v.d}"?`,[v.w,...others(i)],`${v.w} (${v.pos}): ${v.tr}. Örnek: ${v.ex}`,{k:"Anlamdan kelimeyi bul"})),...VOC.map(v=>w(`Write the English word: ${v.tr} (${v.pos})`,[v.w],`${v.w}: ${v.ex}`,{k:"Türkçeden İngilizceye yaz"}))];
+const V2=()=>[...VOC.map(v=>w(v.b1,[v.w],`${v.w} = ${v.tr}. ${v.d}.`,{k:"Sınav formatı · kelime kutusu yok"})),...VOC.map(v=>w(v.b2,[v.w],`${v.w} = ${v.tr}. ${v.d}.`,{k:"Sınav formatı · kelime kutusu yok"}))];
+const TMQ=[
+mc("Which one is a better Teach Me sentence for 'local'?",["I buy fresh fruit at the local market that is only two streets away from my house.","I like the local market."],"İyi cümle 'local' kelimesinin anlamını (evimize yakın) gösteren ayrıntı verir."),
+mc("Which one is a better Teach Me sentence for 'annual'?",["Our town has an annual kite festival every April, so we can see it once a year.","The festival is annual."],"'Every April' ve 'once a year' ayrıntıları annual'ın anlamını öğretir."),
+mc("Which one is a better Teach Me sentence for 'pottery'?",["I made pottery from wet clay on a spinning wheel and baked my bowl in a hot oven.","Pottery is nice."],"Clay, spinning wheel, bowl: okuyan kişi pottery'nin ne olduğunu anlar."),
+mc("Which one is a better Teach Me sentence for 'myth'?",["In a Greek myth, the god Zeus throws lightning from the sky when he is angry.","I read a myth."],"Tanrılar ve doğa olayları: myth'in anlamını gösterir."),
+mc("Which one is a better Teach Me sentence for 'conflict'?",["My sister and I had a conflict about the TV remote, so we shouted at each other.","There was a conflict."],"Kim, ne hakkında ve sonucu ne oldu: conflict'in anlamı açık."),
+mc("Which one is a better Teach Me sentence for 'gather'?",["Every Bayram, my whole family gathers at my grandmother's house to eat together.","We gather."],"Kim, nerede ve neden toplandığı yazıyor."),
+...["sacred","feast","custom","sculpture","celebration"].map(x=>{const v=VOC.find(o=>o.w===x);return{t:"tm",word:x,p:`Write a Teach Me sentence for: ${x}`,model:v.ex,ex:`${x} = ${v.tr}`}})
+];
+const SELFCHK=["Cevaba büyük harfle başladım ve nokta koydum.","Sorudaki kelimeleri cevabımda tekrar kullandım (Restate).","Metindeki doğru bilgiyi yazdım (Answer).","Fiilin zamanı sorudaki zamanla uyumlu (did → V2, does → V1+s, is ... -ing)."];
+const RAX="R&A: sorudaki kelimeleri tekrar kullanarak tam cümle kur (Restate) ve metindeki doğru bilgiyi ver (Answer). Zaman da sorudaki zamanla aynı olmalı.";
+const RD=[
+mc("Where did Elif and her family go last summer?",["Last summer, Elif and her family went to Avanos.","Avanos.","Elif and her family go to Avanos every summer.","Last summer, Elif and her family went to Istanbul."],RAX,{side:0,k:"Reading · en iyi R&A cevabını seç"}),
+mc("What is Avanos famous for?",["Avanos is famous for its pottery.","Pottery.","Avanos was famous for its folk dances.","Avanos is famous for its kebabs."],RAX,{side:0,k:"Reading · en iyi R&A cevabını seç"}),
+mc("How did Elif feel about her first bowl?",["Elif felt very proud of her first bowl.","Proud.","Elif feels very proud of her first bowl.","Elif felt very sad about her first bowl."],"Soru did ile geçmişte soruluyor; cevap da geçmişte olmalı: felt.",{side:0,k:"Reading · en iyi R&A cevabını seç"}),
+mc("What did the cook do before he served the testi kebabı?",["Before he served the testi kebabı, the cook broke the pot with a small hammer.","He broke it.","Before he served the testi kebabı, the cook washed the pot.","The cook breaks the pot."],RAX,{side:0,k:"Reading · en iyi R&A cevabını seç"}),
+mc("Why does Elif keep the bowl on her desk?",["Elif keeps the bowl on her desk because it reminds her of Avanos.","Because she likes it.","Elif kept the bowl in the kitchen.","Elif keeps the bowl on her desk because Mr. Hasan gave it to her."],"Why sorusuna because ile cevap verilir. Metin: her baktığında Avanos'u hatırlıyor.",{side:0,k:"Reading · en iyi R&A cevabını seç"}),
+{t:"self",side:0,p:"Who told the children a folktale?",model:"Mr. Hasan, the old potter, told the children a folktale.",k:"Reading · tam cümleyle yaz"},
+{t:"self",side:0,p:"Where did the neighbourhood gather in the evening?",model:"In the evening, the neighbourhood gathered in the town square.",k:"Reading · tam cümleyle yaz"},
+mc("When does Can's city have an air show?",["Can's city has an air show every September.","Every September.","Can's city had an air show last week.","Can's city has an air show every summer."],"Soru does ile Simple Present: cevap has ile kurulur.",{side:1,k:"Reading · en iyi R&A cevabını seç"}),
+mc("What was the weather like on the day of the air show?",["On the day of the air show, the weather was sunny and the sky was clear.","Sunny.","On the day of the air show, the weather is rainy.","On the day of the air show, it was cloudy and cold."],RAX,{side:1,k:"Reading · en iyi R&A cevabını seç"}),
+mc("Where did Can sit?",["Can sat in the cockpit of an F-16.","In the cockpit.","Can sits on the wing of an F-16.","Can sat next to his dad on the grass."],"Sit → sat. Restate + doğru bilgi.",{side:1,k:"Reading · en iyi R&A cevabını seç"}),
+mc("What did the jets draw in the sky?",["The jets drew a big heart in the sky with white smoke.","A heart.","The jets drawed a big heart in the sky.","The jets drew a star in the sky with red smoke."],"Draw düzensizdir: drew. Drawed yanlıştır.",{side:1,k:"Reading · en iyi R&A cevabını seç"}),
+mc("What is Can doing now?",["Can is writing the story in his notebook and drawing the jets.","Writing.","Can wrote the story yesterday.","Can is flying a jet."],"Soru is ... doing: cevap Present Continuous.",{side:1,k:"Reading · en iyi R&A cevabını seç"}),
+{t:"self",side:1,p:"How many people were at the airport?",model:"There were thousands of people at the airport.",k:"Reading · tam cümleyle yaz"},
+{t:"self",side:1,p:"What is Can's dream?",model:"Can's dream is to become a pilot one day.",k:"Reading · tam cümleyle yaz"}
+];
+const LS=[
+w("The museum opens at ___ o'clock in the morning.",["nine","9"],"Opens at nine o'clock.",{side:0,k:"Listening · boşluğu doldur"}),
+w("The museum closes at ___ in the evening.",["six","6","six o'clock","6 o'clock"],"Closes at six in the evening.",{side:0,k:"Listening · boşluğu doldur"}),
+w("A ticket for students costs ___ lira.",["fifteen","15"],"Fifteen lira.",{side:0,k:"Listening · boşluğu doldur"}),
+w("The guide's name is Mrs. ___.",["clark"],"Kayıtta harf harf söyleniyor: C, L, A, R, K.",{side:0,k:"Listening · boşluğu doldur"}),
+w("The tour starts every day at ___ o'clock.",["eleven","11"],"Every day at eleven o'clock.",{side:0,k:"Listening · boşluğu doldur"}),
+w("The old fighter jets are in Hall ___.",["three","3"],"Hall three.",{side:0,k:"Listening · boşluğu doldur"}),
+w("The café is on the ___ floor.",["second","2nd","2"],"Second floor.",{side:0,k:"Listening · boşluğu doldur"}),
+mc("Where did Emma go on Saturday?",["to the folk festival in the park","to the Sky Museum","to her grandmother's house","to the cinema"],"I went to the folk festival in the park.",{side:1,k:"Listening · soruyu cevapla"}),
+mc("Who did Emma go with?",["her grandmother","her mother","Ali","her class"],"With my grandmother.",{side:1,k:"Listening · soruyu cevapla"}),
+mc("What was Emma's favourite food?",["the apple cake","the kebab","the soup","the pizza"],"My favourite was the apple cake.",{side:1,k:"Listening · soruyu cevapla"}),
+mc("What did Emma buy for her mother?",["a small clay pot","a scarf","a cake","a book"],"I bought a small clay pot for my mother.",{side:1,k:"Listening · soruyu cevapla"}),
+mc("How much was it?",["20 lira","12 lira","22 lira","30 lira"],"It was only twenty lira.",{side:1,k:"Listening · soruyu cevapla"}),
+mc("Why did Ali stay at home on Saturday?",["He was ill.","He had homework.","It was raining.","He was at a match."],"I stayed at home because I was ill.",{side:1,k:"Listening · soruyu cevapla"})
+];
+const MS=[
+{id:"be",t:"To be",s:"am / is / are · was / were",b:"be",q:()=>BE},
+{id:"ten",t:"Üç zaman",s:"Simple Present · Present Continuous · Simple Past",b:"ten",q:()=>TEN},
+{id:"time",t:"Zaman ifadeleri",s:"ago · last · yesterday · in / on / at",b:"time",q:()=>TIME},
+{id:"reg",t:"Düzenli fiiller",s:"-ed yazım kuralları",b:"past",q:()=>REG},
+{id:"irr1",t:"Düzensiz fiiller I",s:"be → know · 28 fiil (V2)",b:"verbs",q:()=>irrQ(0,28)},
+{id:"irr2",t:"Düzensiz fiiller II",s:"leave → write · 29 fiil (V2)",b:"verbs",q:()=>irrQ(28,IRR.length)},
+{id:"v1",t:"Kelimeler: tanıma",s:"15 ünite kelimesi · anlam ve Türkçe",b:"vocab",q:V1},
+{id:"v2",t:"Kelimeler: boşluk",s:"Sınav formatı · kelime kutusu yok",b:"vocab",q:V2},
+{id:"tm",t:"Teach Me Sentence",s:"İyi cümleyi seç, sonra kendin yaz",b:"tm",q:()=>TMQ},
+{id:"read",t:"Reading · R&A",s:"2 metin · tam cümleyle cevap",b:"ra",side:"read",q:()=>RD},
+{id:"lis",t:"Listening",s:"2 kayıt · boşluk ve soru",b:"lis",side:"lis",q:()=>LS},
+{id:"v3",t:"Bonus: V3",s:"57 düzensiz fiilin 3. hâli · finale dahil değil",b:"verbs",bonus:1,q:V3Q}
+];
+const JETS=[
+{id:"f16",n:"F-16 Block 70 Viper",c:"ABD",sh:"sw",L:15.06,S:9.96,cost:20,spd:3,fire:2},
+{id:"gripen",n:"JAS 39E Gripen",c:"İsveç",sh:"dl",L:15.2,S:8.6,cost:30,spd:4,fire:2},
+{id:"rafale",n:"Dassault Rafale",c:"Fransa",sh:"dl",L:15.27,S:10.8,cost:45,spd:4,fire:3},
+{id:"typhoon",n:"Eurofighter Typhoon",c:"Avrupa",sh:"dl",L:15.96,S:10.95,cost:60,spd:4,fire:3},
+{id:"f18",n:"F/A-18E Super Hornet",c:"ABD",sh:"sw",L:18.31,S:13.62,cost:75,spd:3,fire:4},
+{id:"f15ex",n:"F-15EX Eagle II",c:"ABD",sh:"hv",L:19.43,S:13.05,cost:90,spd:4,fire:4},
+{id:"su35",n:"Su-35S Flanker-E",c:"Rusya",sh:"hv",L:21.9,S:15.3,cost:110,spd:4,fire:4},
+{id:"j20",n:"J-20 Mighty Dragon",c:"Çin",sh:"st",L:21.2,S:13,cost:130,spd:5,fire:4,est:1},
+{id:"su57",n:"Su-57 Felon",c:"Rusya",sh:"st",L:20.1,S:14.1,cost:150,spd:5,fire:4},
+{id:"f35",n:"F-35A Lightning II",c:"ABD",sh:"st",L:15.67,S:10.7,cost:170,spd:4,fire:5},
+{id:"f22",n:"F-22A Raptor",c:"ABD",sh:"st",L:18.92,S:13.56,cost:200,spd:5,fire:5},
+{id:"b2",n:"B-2A Spirit",c:"ABD",sh:"fw",L:21,S:52.4,cost:250,spd:2,fire:5}
+];
+/*ENDDATA*/
+const SH={sw:"M50 4L54 18L55 40L88 62L88 68L55 60L54 80L68 90L68 95L50 92L32 95L32 90L46 80L45 60L12 68L12 62L45 40L46 18Z",dl:"M50 4L54 20L56 30L64 34L64 38L56 38L57 50L90 82L90 88L56 84L55 94L45 94L44 84L10 88L10 82L43 50L44 38L36 38L36 34L44 30L46 20Z",hv:"M50 3L54 16L56 32L60 38L90 64L90 70L60 64L60 82L74 92L74 97L56 93L50 96L44 93L26 97L26 92L40 82L40 64L10 70L10 64L40 38L44 32L46 16Z",st:"M50 4L56 22L60 36L92 60L90 68L62 64L64 78L80 90L78 96L56 90L50 94L44 90L22 96L20 90L36 78L38 64L10 68L8 60L40 36L44 22Z",fw:"M50 30L96 64L90 70L80 66L70 72L60 66L50 72L40 66L30 72L20 66L10 70L4 64Z"};
+const jetSVG=(sh,fill="#3b4634")=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${SH[sh]}" fill="${fill}" stroke="#1b1f18" stroke-width="1"/>${sh==="fw"?"":'<ellipse cx="50" cy="22" rx="3" ry="7" fill="#1b1f18"/>'}</svg>`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/\s*\/\s*/g," / ").replace(/[.!?]+$/,"").replace(/\s+/g," ").trim();
+const nf=(v,d)=>v.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const B={};MS.forEach(m=>{B[m.id]=m.q().map((q,i)=>Object.assign({},q,{id:m.id+":"+i}))});
+
+/* Kayıt */
+const KEY="pilot-akademisi-en-v1";
+let P={xp:0,parts:0,fuel:0,done:{},miss:{},final:0,jets:[],act:null,medals:[],best:0,bestCombo:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)P=Object.assign(P,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const RANKS=[[0,"Öğrenci Pilot"],[200,"Asteğmen"],[500,"Teğmen"],[900,"Üsteğmen"],[1400,"Yüzbaşı"],[2000,"Binbaşı"],[2800,"Yarbay"],[3800,"Albay"],[5000,"As Pilot"]];
+function hud(){let i=0;while(i<RANKS.length-1&&P.xp>=RANKS[i+1][0])i++;const cur=RANKS[i],nx=RANKS[i+1];
+$("#rkName").textContent="Rütbe: "+cur[1];$("#rkBar").style.width=(nx?Math.round(100*(P.xp-cur[0])/(nx[0]-cur[0])):100)+"%";$("#rkNext").textContent=nx?`${nx[1]} için ${nx[0]-P.xp} XP`:"En yüksek rütbe";
+$("#sXp").textContent=P.xp;$("#sParts").textContent=P.parts;$("#sFuel").textContent=P.fuel;
+const t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate()),ex=new Date(2026,11,9),d=Math.round((ex-t0)/864e5);
+$("#sCd").hidden=d<0;$("#sCd").innerHTML=d>0?`Sınava <b>${d}</b> gün`:d===0?"<b>Sınav günü</b>":"Sınav tamamlandı";
+$("#lk1").textContent=P.final?"":"kilitli";$("#lk2").textContent=P.final?"":"kilitli"}
+
+/* Madalyalar */
+const MED=[["first","İlk uçuş","İlk görevi tamamla"],["perfect","Kusursuz uçuş","Bir görevi ilk denemede hatasız bitir"],["combo10","Ateş hattı","10 doğru üst üste"],["verbs","Fiil ustası","İki düzensiz fiil görevini bitir"],["words","Kelime avcısı","İki kelime görevinde 3 yıldız"],["final","Pilot kanatları","Final Uçuş Kontrolü'nü %100 geç"],["ace","As pilot","Sortide 300 puan"],["fleet","Filo komutanı","Hangarda 6 jet"]];
+function award(id){if(P.medals.includes(id))return false;P.medals.push(id);return true}
+function checkMedals(){const d=P.done,n=[];const add=id=>{if(award(id))n.push(id)};
+if(Object.keys(d).length)add("first");if(P.bestCombo>=10)add("combo10");if(d.irr1&&d.irr2)add("verbs");if(d.v1&&d.v1.stars===3&&d.v2&&d.v2.stars===3)add("words");if(P.final)add("final");if(P.best>=300)add("ace");if(P.jets.length>=6)add("fleet");return n}
+const medSVG=on=>`<svg width="40" height="40" viewBox="0 0 40 40"><path d="M12 2h6l3 10h-6zM28 2h-6l-3 10h6z" fill="${on?"#3b4634":"#9aa092"}"/><circle cx="20" cy="25" r="12" fill="${on?"#e0532c":"#c9cdbf"}" stroke="#1b1f18" stroke-width="1"/><path d="M20 18l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fff"/></svg>`;
+
+/* Görevler */
+const core=MS.filter(m=>!m.bonus);
+function renderHome(){const st=n=>`<span class="stars" aria-label="${n} yıldız">${"★".repeat(n)}<span class="e">${"★".repeat(3-n)}</span></span>`;
+const all=core.every(m=>P.done[m.id]);
+$("#mGrid").innerHTML=MS.map((m,i)=>{const d=P.done[m.id];return`<div class="mc${d?" done":""}"><div class="hd"><span class="no">${m.bonus?"B":i+1}</span><h4>${esc(m.t)}</h4></div><p>${esc(m.s)} · ${B[m.id].length} soru</p><div class="ft">${st(d?d.stars:0)}<span class="sp"></span><button class="btn" data-brief="${m.b}">Brifing</button><button class="btn ${d?"":"pri"}" data-start="${m.id}">${d?"Tekrar uç":"Başla"}</button></div></div>`}).join("")+
+`<div class="mc"><div class="hd"><span class="no">T</span><h4>Tekrar uçuşu</h4></div><p>10 soru; önce en çok yanlış yaptıkların gelir. Tamamlayınca +1 yakıt.</p><div class="ft"><span class="tip">${Object.values(P.miss).filter(x=>x>0).length} zayıf soru</span><span class="sp"></span><button class="btn pri" data-start="rev">Kalkış</button></div></div>`+
+`<div class="mc fin${all?"":" lock"}"><div class="hd"><span class="no">F</span><h4>Final Uçuş Kontrolü</h4></div><p>40 karışık soru, ikinci şans yok. %100 ile Hangar ve Sorti açılır. ${all?"Hazırsın.":"Önce 1–11 arasındaki görevleri bitir."}</p><div class="ft">${P.final?'<span class="stars">Geçildi</span>':""}<span class="sp"></span><button class="btn pri" data-start="final" ${all?"":"disabled"}>${P.final?"Tekrar dene":"Finale gir"}</button></div></div>`;
+$("#mdl").innerHTML=MED.map(m=>{const on=P.medals.includes(m[0]);return`<div class="md${on?"":" off"}">${medSVG(on)}<div><b>${m[1]}</b><small>${m[2]}</small></div></div>`}).join("")}
+$("#heroJet").setAttribute("d",SH.sw);
+$("#hstops").innerHTML=[[30,290],[260,170],[470,120]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#fff" stroke="#e0532c" stroke-width="2.5"/>`).join("");
+document.addEventListener("click",e=>{const s=e.target.closest("[data-start]");if(s&&!s.disabled){start(s.dataset.start);return}const b=e.target.closest("[data-brief]");if(b){BRsel=b.dataset.brief;location.hash="brifing";renderBrief()}});
+
+/* Konuşma */
+let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}};
+if("speechSynthesis" in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+function pickV(i){if(!VOICES.length)return null;const gb=VOICES.filter(v=>/GB|US/i.test(v.lang));const pool=gb.length>1?gb:VOICES;return pool[i%pool.length]}
+function speak(lines,rate){if(!("speechSynthesis" in window))return false;speechSynthesis.cancel();const two=VOICES.length>1;
+lines.forEach(([who,t])=>{const u=new SpeechSynthesisUtterance(t);const v=pickV(who);if(v)u.voice=v;u.lang=v?v.lang:"en-GB";u.rate=rate;if(!two&&who)u.pitch=1.35;speechSynthesis.speak(u)});return true}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){speak([[0,b.dataset.say]],.85)}const t=e.target.closest("[data-track]");if(t){const ok=speak(TRACKS[+t.dataset.track].l,+t.dataset.rate);if(!ok)alertTxt("Tarayıcın sesli okumayı desteklemiyor; metni göster düğmesini kullan.")}const st=e.target.closest("[data-stop]");if(st&&"speechSynthesis" in window)speechSynthesis.cancel()});
+function alertTxt(t){const m=document.querySelector(".lismsg");if(m)m.textContent=t}
+
+/* Brifing */
+const tbl=(h,rows)=>`<div class="tscroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const BR={
+be:{t:"To be",h:`<h3>To be: am / is / are · was / were</h3>
+<h4>Şimdi: am / is / are</h4>${tbl(["Özne","Olumlu","Olumsuz","Soru"],[["I","I am (I'm)","I'm not","Am I...?"],["He / She / It","is","isn't","Is he...?"],["You / We / They","are","aren't","Are you...?"]])}
+<h4>Geçmiş: was / were</h4>${tbl(["Özne","Olumlu","Olumsuz","Soru","Kısa cevap"],[["I / He / She / It","was","wasn't","Was she...?","Yes, she was. / No, she wasn't."],["You / We / They","were","weren't","Were they...?","Yes, they were. / No, they weren't."]])}
+<div class="ex">There <b>was</b> a cake. (tekil) · There <b>were</b> many people. (çoğul)<br>I <b>was born</b> in 2015. Born her zaman geçmişle kullanılır.<br>You, tek kişi için de olsa geçmişte <b>were</b> alır: You were late, Ali!</div>
+<h4>İpucu kelimeler</h4><div class="sig"><span>now</span><span>today</span><span>right now</span></div><p>am / is / are</p><div class="sig"><span>yesterday</span><span>last night</span><span>two days ago</span><span>in 2020</span></div><p>was / were</p>`},
+ten:{t:"Üç zaman",h:`<h3>Simple Present · Present Continuous · Simple Past</h3>
+<h4>Simple Present: alışkanlık, rutin, genel doğru</h4>${tbl(["","Kural","Örnek"],[["Olumlu","I/you/we/they + V1 · he/she/it + V1-s","She <b>plays</b> chess on Mondays."],["Olumsuz","don't / doesn't + V1","He <b>doesn't like</b> fish."],["Soru","Do / Does + özne + V1?","<b>Does</b> she <b>play</b> chess?"]])}
+<p>He/she/it yazımı: watch → watch<b>es</b>, go → go<b>es</b>, study → stud<b>ies</b>, fly → fl<b>ies</b>, play → play<b>s</b>, have → <b>has</b>.</p>
+<div class="sig"><span>every day</span><span>usually</span><span>always</span><span>often</span><span>sometimes</span><span>never</span><span>on Mondays</span></div>
+<h4>Present Continuous: şu anda olan</h4>${tbl(["","Kural","Örnek"],[["Olumlu","am / is / are + V-ing","They <b>are playing</b> now."],["Olumsuz","am not / isn't / aren't + V-ing","I'<b>m not sleeping</b>."],["Soru","Am / Is / Are + özne + V-ing?","<b>Is</b> he <b>reading</b>?"]])}
+<p>-ing yazımı: make → mak<b>ing</b> (e düşer) · swim → swi<b>mm</b>ing, run → ru<b>nn</b>ing, sit → si<b>tt</b>ing (harf ikilenir) · lie → l<b>y</b>ing · play → playing.</p>
+<div class="sig"><span>now</span><span>right now</span><span>at the moment</span><span>Look!</span><span>Listen!</span><span>Be quiet!</span></div>
+<h4>Simple Past: geçmişte olmuş, bitmiş</h4>${tbl(["","Kural","Örnek"],[["Olumlu","V2 (her özne için aynı)","We <b>visited</b> Bursa. She <b>went</b> home."],["Olumsuz","didn't + V1","He <b>didn't go</b> to school."],["Soru","Did + özne + V1?","<b>Did</b> you <b>see</b> the jets?"]])}
+<div class="ex"><span class="no">Did you watched?</span> → <span class="ok">Did you watch?</span><br><span class="no">She didn't went.</span> → <span class="ok">She didn't go.</span><br>Did ve didn't kullanıldıysa geçmiş bilgisini zaten onlar taşır; fiil yalın kalır.</div>
+<div class="sig"><span>yesterday</span><span>last week</span><span>two years ago</span><span>in 2019</span><span>when I was six</span></div>`},
+time:{t:"Zaman ifadeleri",h:`<h3>Zaman ifadeleri</h3>${tbl(["İfade","Nasıl kullanılır","Örnek"],[["ago","süre + ago (… önce)","two days <b>ago</b>, an hour <b>ago</b>, a year <b>ago</b>"],["last","last + zaman (geçen …)","<b>last</b> night, <b>last</b> week, <b>last</b> Monday, <b>last</b> summer"],["yesterday","yesterday (+ morning / afternoon / evening)","<b>yesterday</b>, <b>yesterday</b> morning"],["in","yıl, ay, mevsim","<b>in</b> 2015, <b>in</b> May, <b>in</b> summer"],["on","gün, tarih","<b>on</b> Saturday, <b>on</b> 9 December"],["at","saat","<b>at</b> 8 o'clock, <b>at</b> night"],["for","süre (… boyunca)","<b>for</b> three years"]])}
+<div class="ex"><span class="no">yesterday night</span> → <span class="ok">last night</span><br><span class="no">last yesterday</span> → <span class="ok">yesterday</span><br><span class="no">two days before</span> (bugünden sayarken) → <span class="ok">two days ago</span></div>`},
+past:{t:"Düzenli fiiller",h:`<h3>Düzenli fiiller: -ed yazım kuralları</h3>${tbl(["Kural","Örnek"],[["Çoğu fiil: -ed","want → want<b>ed</b>, visit → visit<b>ed</b>, watch → watch<b>ed</b>"],["-e ile bitiyorsa: -d","like → like<b>d</b>, dance → dance<b>d</b>, live → live<b>d</b>"],["Sessiz + y: y düşer, -ied","study → stud<b>ied</b>, cry → cr<b>ied</b>, carry → carr<b>ied</b>"],["Sesli + y: -ed","play → play<b>ed</b>, enjoy → enjoy<b>ed</b>"],["Kısa sesli + tek sessiz (tek hece): son harf ikilenir","stop → sto<b>pp</b>ed, plan → pla<b>nn</b>ed, clap → cla<b>pp</b>ed"]])}
+<p>İstisna: open → open<b>ed</b> (vurgu ilk hecede, ikilenmez). travel → travelled (İngiliz) / traveled (Amerikan), ikisi de doğru.</p><p>Düzensiz fiiller bu kurallara uymaz; ezberlenir. Listesi Düzensiz fiiller konusunda.</p>`},
+verbs:{t:"Düzensiz fiiller",h:null},
+vocab:{t:"15 ünite kelimesi",h:null},
+ra:{t:"R&A yöntemi",h:`<h3>Restate the Question and Answer the Question (R&amp;A)</h3><ol><li>Soruyu oku ve soru kelimesini bul: Who, What, Where, When, Why, How.</li><li><b>Restate:</b> sorudaki kelimeleri cevabının içinde tekrar kullan.</li><li><b>Answer:</b> metindeki doğru bilgiyi ekle. Why sorusuna <b>because</b> ile cevap ver.</li><li><b>Kontrol:</b> büyük harf, nokta, aynı zaman. Did ile soru → V2 ile cevap. Does ile soru → V1(+s) ile cevap. Is … doing → is … -ing ile cevap.</li></ol>
+<div class="ex">Q: Where did Elif go last summer?<br><span class="no">Avanos.</span> (sadece bilgi, cümle değil)<br><span class="no">Elif goes to Avanos.</span> (zaman yanlış)<br><span class="ok">Last summer, Elif went to Avanos.</span></div>
+<div class="ex">Q: Why was Ali at home on Saturday?<br><span class="ok">Ali was at home on Saturday because he was ill.</span></div>`},
+tm:{t:"Teach Me Sentence",h:`<h3>Teach Me Sentence</h3><p>Okulun tanımı: kelimenin anlamını <b>bildiğini gösteren</b> cümle. Sınavda kelimelerin için böyle bir cümle yazacaksın.</p>
+<div class="ex"><span class="ok">Good example:</span> My big, furry, brown dog likes to play outside.<br><span class="no">Bad example:</span> I have a dog.</div>
+<h4>İyi cümle için ipuçları</h4><ul><li>Kelimeyi doğru anlamıyla kullan.</li><li>Kim, ne, nerede, ne zaman, neden: en az iki ayrıntı ekle.</li><li>Okuyan kişi kelimeyi bilmese bile cümleden anlamını tahmin edebilmeli.</li><li>En az 10 kelime yaz, büyük harfle başla, noktayla bitir.</li></ul>
+<div class="ex"><span class="no">The feast was good.</span><br><span class="ok">At my cousin's wedding there was a huge feast with kebabs, rice, salads and ten different desserts.</span></div>`},
+lis:{t:"Listening",h:`<h3>Listening</h3><p>Sınavda dinleme, yazılı sınavın başında yapılır. İki görev türü var: kayda göre eksik bilgiyi tamamlamak ve belirli bilgiyi dinleyip soruları cevaplamak.</p><ul><li>Dinlemeden önce soruları oku. Hangi bilgi aranıyor: sayı, isim, gün, yer?</li><li>Dinlerken kısa not al; tam cümle yazmaya çalışma.</li><li>Harf harf söylenen isimleri dikkatle yaz.</li><li>Sayıları rakamla ya da yazıyla yazabilirsin (15 ya da fifteen).</li></ul><p class="tip">Uygulamadaki kayıtlar tarayıcının İngilizce sesiyle okunur; ses tarayıcıya göre değişir.</p>`}
+};
+let BRsel="be";const BRK=["be","ten","time","past","verbs","vocab","ra","tm","lis"];
+function renderBrief(){$("#bnav").innerHTML=BRK.map(k=>`<button data-bk="${k}" aria-pressed="${k===BRsel}">${esc(BR[k].t)}</button>`).join("");
+let h=BR[BRsel].h;
+if(BRsel==="verbs")h=`<h3>Düzensiz fiiller (${IRR.length})</h3><p>V1 yalın hâl, V2 Simple Past, V3 past participle. Sınav için öncelik V2; V3 bonus görevde.</p><input class="vsrch" id="vq" type="search" placeholder="Fiil ara (ör. go, uçmak)" aria-label="Fiil ara"><div id="vt"></div>`;
+if(BRsel==="vocab")h=`<h3>Personal and Cultural Expression: 15 kelime</h3><p>Sınavda kelime kutusu olmayacak; kelimeyi ezbere ve doğru yazımla bilmen gerekiyor. Dinle düğmesi telaffuzu okur.</p><div class="vg">${VOC.map(v=>`<div class="vc"><div class="w"><b>${esc(v.w)}</b><span class="ps">${v.pos}</span><span class="trn">${esc(v.tr)}</span></div><div>${esc(v.d)}.</div><div class="s">${esc(v.ex)}</div><button class="sb" data-say="${esc(v.w+". "+v.ex)}">Dinle</button></div>`).join("")}</div>`;
+$("#bbody").innerHTML=h;if(BRsel==="verbs")vtab("")}
+function vtab(q){q=q.toLowerCase();$("#vt").innerHTML=tbl(["V1","V2","V3","Türkçe"],IRR.filter(v=>(v.join(" ")).toLowerCase().includes(q)).map(v=>[`<b>${v[0]}</b>`,v[1],v[2],v[3]]))}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-bk]");if(b){BRsel=b.dataset.bk;renderBrief()}});
+document.addEventListener("input",e=>{if(e.target.id==="vq")vtab(e.target.value)});
+
+/* Görev motoru */
+let R=null;
+function finalQs(){const pick=(id,n)=>shuf(B[id]).slice(0,n);const v=B.v2.slice(0,15);return shuf([...v,...pick("be",5),...pick("ten",6),...pick("time",4),...pick("reg",4),...shuf([...B.irr1,...B.irr2]).slice(0,6)])}
+function reviewQs(){const pool=["be","ten","time","reg","irr1","irr2","v1","v2"].flatMap(k=>B[k]);const weak=shuf(pool.filter(q=>(P.miss[q.id]||0)>0)).sort((a,b)=>(P.miss[b.id]||0)-(P.miss[a.id]||0)).slice(0,6);const rest=shuf(pool.filter(q=>!weak.includes(q))).slice(0,10-weak.length);return shuf([...weak,...rest])}
+function start(id){let qs,title;if(id==="final"){qs=finalQs();title="Final Uçuş Kontrolü"}else if(id==="rev"){qs=reviewQs();title="Tekrar uçuşu"}else{const m=MS.find(x=>x.id===id);qs=m.side?B[id].slice():shuf(B[id]);title=m.t}
+if(id==="v1")qs=qs.map(q=>{if(q.t!=="mc")return q;const i=VOC.findIndex(v=>v.w===q.o[0]);return Object.assign({},q,{o:[q.o[0],...others(i)]})});
+const m=MS.find(x=>x.id===id);
+R={id,title,side:m&&m.side,queue:qs.map(q=>Object.assign({},q)),total:qs.length,done:0,first:0,seen:new Set(),combo:0,wrong:[],xp:0,parts:0,fin:id==="final"};
+location.hash="gorev";route();renderQ()}
+function sidePanel(q){if(R.side==="read"){const T=TEXTS[q.side];return`<aside class="panel"><h4>${esc(T.t)}</h4><div class="txt">${T.p.map(p=>`<p>${esc(p)}</p>`).join("")}</div></aside>`}
+if(R.side==="lis"){const T=TRACKS[q.side],ok="speechSynthesis" in window;return`<aside class="panel"><h4>${esc(T.t)}</h4><p class="tip">Önce soruyu oku, sonra dinle. İstediğin kadar tekrar dinleyebilirsin.</p><div class="acts"><button class="btn pri" data-track="${q.side}" data-rate=".9" ${ok?"":"disabled"}>Dinle</button><button class="btn" data-track="${q.side}" data-rate=".7" ${ok?"":"disabled"}>Yavaş dinle</button><button class="btn" data-stop="1" ${ok?"":"disabled"}>Durdur</button></div><p class="tip lismsg" style="margin-top:8px">${ok?"":"Bu tarayıcı sesli okumayı desteklemiyor. Metni aşağıdan okuyarak çalış."}</p>${ok?"":`<div class="txt">${T.l.map(l=>`<p>${esc(l[1])}</p>`).join("")}</div>`}</aside>`}return""}
+const gapHTML=p=>esc(p).replace(/___/g,'<span class="gap"></span>');
+function renderQ(){const q=R.q=R.queue[0];R.ans=false;R.rev=false;const side=sidePanel(q),pct=Math.round(100*R.done/R.total);
+const kind=q.k||(q.t==="mc"?"Çoktan seçmeli":q.t==="w"?"Yaz":"Kendin yaz");let body="";
+if(q.t==="mc"){R.ord=shuf(q.o.map((_,i)=>i));body=`<div class="opts">${R.ord.map((k,j)=>`<button class="opt" data-o="${k}"><span class="k">${j+1}</span><span>${esc(q.o[k])}</span></button>`).join("")}</div>`}
+else if(q.t==="w")body=`<form class="wf" id="wf" autocomplete="off"><input id="wi" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Cevabını yaz" aria-label="Cevap"><button class="btn pri" type="submit">Kontrol et</button>${R.fin?"":`<button class="btn" type="button" id="hint">İpucu</button>`}</form>`;
+else body=`<textarea id="ta" placeholder="${q.t==="tm"?"Teach Me cümleni yaz":"Tam cümleyle cevabını yaz"}" aria-label="Cevap"></textarea><div class="acts"><button class="btn pri" id="selfgo">Kontrol et</button></div>`;
+$("#run").innerHTML=`<div class="rtop"><h3>${esc(R.title)}</h3><span class="combo${R.combo>=3?" hot":""}">Kombo ${R.combo}${R.combo>=6?" · 2×":R.combo>=3?" · 1,5×":""}</span><span class="tip">${R.done} / ${R.total} tamam</span><button class="btn" id="quit">Görevden çık</button></div><div class="pbar"><i style="width:${pct}%"></i></div>
+<div class="rgrid${side?" two":""}">${side}<div class="qc"><div class="qk">${esc(kind)}${q.tr&&q.t==="w"?` · ${esc(q.tr)}`:""}</div><div class="qp">${gapHTML(q.p)}</div>${body}<div id="fb"></div></div></div>`;
+const f=$("#wi")||$("#ta");if(f)f.focus({preventScroll:true})}
+function feedback(ok,extra){const q=R.q;const right=q.t==="mc"?q.o[0]:q.t==="w"?q.a[0]:q.model;
+$("#fb").innerHTML=`<div class="fb ${ok?"good":"bad"}"><b>${ok?(q._h?"Doğru! İpucu kullandığın için yarım XP, parça yok.":`Doğru! +${R.lastXp} XP · +1 parça`):R.fin?"Yanlış. Finalde ikinci şans yok.":"Yanlış. Bu soru görevin sonunda tekrar gelecek."}</b>${ok?"":`<p>Doğru cevap: <b>${esc(right)}</b></p>`}${extra||""}<p>${esc(q.ex||"")}</p></div><div class="acts"><button class="btn ol" id="nx">Devam</button></div>`;$("#nx").focus()}
+function grade(ok,extra){if(R.ans)return;R.ans=true;const q=R.q,first=!R.seen.has(q.id);R.seen.add(q.id);
+if(ok){R.combo++;const mult=R.combo>=6?2:R.combo>=3?1.5:1,xp=Math.round(10*mult*(q._h?.5:1));R.lastXp=xp;P.xp+=xp;R.xp+=xp;if(!q._h){P.parts++;R.parts++}if(first)R.first++;P.bestCombo=Math.max(P.bestCombo,R.combo);if(R.id==="rev"&&P.miss[q.id])P.miss[q.id]--}
+else{R.combo=0;P.miss[q.id]=(P.miss[q.id]||0)+1;if(!R.wrong.some(x=>x.id===q.id))R.wrong.push(q)}
+R.ok=ok;save();hud();feedback(ok,extra)}
+function next(){const q=R.queue.shift();if(R.ok||R.fin)R.done++;else{q._h=false;R.queue.push(q)}if(R.queue.length)renderQ();else finish()}
+const CHK_TM=["Kelimeyi doğru anlamıyla kullandım.","Cümlemde kelimenin anlamını gösteren en az iki ayrıntı var (kim, ne, nerede, neden).","Büyük harfle başladım, noktayla bitirdim."];
+document.addEventListener("submit",e=>{if(e.target.id!=="wf")return;e.preventDefault();if(R.ans)return;const inp=$("#wi"),v=norm(inp.value);if(!v){inp.focus();return}
+const ok=R.q.a.some(a=>norm(a)===v);inp.disabled=true;inp.classList.add(ok?"good":"bad");e.target.querySelectorAll("button").forEach(b=>b.disabled=true);grade(ok)});
+document.addEventListener("click",e=>{if(!R||!$("#v-run").classList.contains("on"))return;const t=e.target;
+const o=t.closest(".opt");if(o&&!R.ans){const k=+o.dataset.o,ok=k===0;document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const kk=+b.dataset.o;if(kk===0)b.classList.add("good");else if(kk===k)b.classList.add("bad")});grade(ok);return}
+if(t.id==="hint"){const a=R.q.a[0];R.q._h=true;t.disabled=true;$("#fb").innerHTML=`<div class="fb inf">İpucu: <b>${esc(a[0])}</b>… (${a.replace(/[^a-z]/gi,"").length} harf)</div>`;$("#wi").focus();return}
+if(t.id==="nx"){next();return}
+if(t.id==="quit"){R=null;location.hash="gorevler";return}
+if(t.id==="selfgo"){const q=R.q,v=$("#ta").value.trim(),n=v.split(/\s+/).filter(Boolean).length;
+if(q.t==="tm"){const stem=q.word.length>5?q.word.slice(0,-1):q.word;if(!v.toLowerCase().includes(stem)){$("#fb").innerHTML=`<div class="fb inf">Cümlende <b>${esc(q.word)}</b> kelimesi geçmeli.</div>`;return}if(n<10){$("#fb").innerHTML=`<div class="fb inf">Şu an ${n} kelime var. Ayrıntı ekleyerek en az 10 kelimeye çıkar.</div>`;return}}
+else if(n<4){$("#fb").innerHTML=`<div class="fb inf">Tek kelime yetmez. Sorudaki kelimeleri kullanarak tam cümle yaz.</div>`;return}
+$("#ta").readOnly=true;t.parentElement.remove();const chk=q.t==="tm"?CHK_TM:SELFCHK;
+$("#fb").innerHTML=`<div class="fb inf"><b>Örnek cevap:</b><p>${esc(q.model)}</p><p style="margin-top:8px">Kendi cevabını kontrol et:</p><ul class="chk">${chk.map(c=>`<li>${c}</li>`).join("")}</ul><div class="acts"><button class="btn pri" id="sOk">Hepsi tamam</button><button class="btn" id="sNo">Düzeltmem gerek</button></div></div>`;$("#sOk").focus();return}
+if(t.id==="sOk"||t.id==="sNo"){const ok=t.id==="sOk";const box=$("#fb").innerHTML;grade(ok);if(!ok)$("#fb .fb b").textContent="Sorun değil. Bu soru sonra tekrar gelecek; örnek cevaba bakarak yeniden yaz.";return}
+if(t.id==="again"){start(R.id);return}
+if(t.id==="home"){R=null;location.hash="gorevler"}});
+document.addEventListener("keydown",e=>{if(!R||R.ans||!$("#v-run").classList.contains("on")||R.q.t!=="mc")return;if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const n=+e.key;if(n>=1&&n<=R.ord.length){const b=document.querySelectorAll(".opt")[n-1];if(b)b.click()}});
+function finish(){const acc=R.first/R.total,stars=acc>=.9?3:acc>=.75?2:1,id=R.id;let head="",note="";
+if(id==="final"){const pass=R.first===R.total;if(pass&&!P.final){P.final=1;P.fuel+=3;note="Hangar ve Sorti açıldı. Başlangıç için +3 yakıt."}head=pass?"Final geçildi: %100":`Final: ${R.first} / ${R.total}`;if(!pass)note="Hangar için %100 gerekiyor. Yanlışlarını incele, ilgili görevleri tekrar uç ve yeniden dene."}
+else if(id==="rev"){P.fuel++;head="Tekrar uçuşu tamam";note="+1 yakıt kazandın."}
+else{const d=P.done[id];P.done[id]={stars:Math.max(stars,d?d.stars:0),n:(d?d.n:0)+1};head=MS.find(m=>m.id===id).t+" tamamlandı";if(acc===1&&R.total>=8&&award("perfect"))note="Yeni madalya: Kusursuz uçuş. "}
+const nm=checkMedals();save();hud();
+const medTxt=nm.length?"Yeni madalya: "+nm.map(x=>MED.find(m=>m[0]===x)[1]).join(", ")+".":"";
+$("#run").innerHTML=`<div class="rtop"><h3>${esc(head)}</h3></div>${id==="final"||id==="rev"?"":`<div class="big" aria-label="${stars} yıldız">${"★".repeat(stars)}<span style="color:var(--ln)">${"★".repeat(3-stars)}</span></div>`}
+<div class="sum"><div><b>${Math.round(acc*100)}%</b>ilk denemede doğru</div><div><b>+${R.xp}</b>XP</div><div><b>+${R.parts}</b>parça</div><div><b>${R.wrong.length}</b>farklı soruda hata</div></div>
+${note||medTxt?`<p class="fb good" style="max-width:70ch">${esc(note+" "+medTxt)}</p>`:""}
+${R.wrong.length?`<h4 style="font-size:22px;margin:16px 0 8px">Hata yaptığın sorular</h4><div class="wl">${R.wrong.map(q=>`<div>${esc(q.p)}<br><small>Doğru cevap:</small> <b>${esc(q.t==="mc"?q.o[0]:q.t==="w"?q.a[0]:q.model)}</b></div>`).join("")}</div>`:""}
+${id==="lis"?`<h4 style="font-size:22px;margin:16px 0 8px">Kayıt metinleri</h4><div class="wl">${TRACKS.map(T=>`<div><b>${esc(T.t)}</b><br>${T.l.map(l=>esc(l[1])).join("<br>")}</div>`).join("")}</div>`:""}
+<div class="acts"><button class="btn pri" id="again">Tekrar uç</button><button class="btn" id="home">Görevlere dön</button></div>`;$("#again").focus()}
+
+/* Hangar */
+function renderHangar(){const met=n=>`<span class="meter">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"f":""}"></i>`).join("")}</span>`;
+const lock=!P.final?`<div class="lockbox"><b>Hangar kilitli.</b> Final Uçuş Kontrolü'nü %100 ile geçince jet üretebilirsin. Şu an <b>${P.parts}</b> parçan birikti; görevleri tekrar uçarak daha fazla toplayabilirsin.</div>`:`<p class="tip" style="margin-bottom:12px">Her doğru cevap 1 parça. Ürettiğin jeti Sortide kullanırsın. Ölçüler kamuya açık değerlerdir${JETS.some(j=>j.est)?"; ≈ işaretli olanlar tahmindir":""}.</p>`;
+$("#hBody").innerHTML=lock+`<div class="hgr">${JETS.map(j=>{const own=P.jets.includes(j.id),act=P.act===j.id;return`<div class="jc${own?" own":""}${act?" act":""}"><div class="pic${own?"":" dim"}">${jetSVG(j.sh)}</div><h4>${esc(j.n)}</h4><div class="c">${esc(j.c)}</div><dl><dt>Uzunluk</dt><dd>${j.est?"≈ ":""}${nf(j.L,2)} m</dd><dt>Kanat açıklığı</dt><dd>${j.est?"≈ ":""}${nf(j.S,2)} m</dd><dt>Hız</dt><dd>${met(j.spd)}</dd><dt>Ateş gücü</dt><dd>${met(j.fire)}</dd></dl>${own?`<button class="btn ${act?"ol":""}" data-act="${j.id}" ${act?"disabled":""}>${act?"Aktif jet":"Aktif yap"}</button>`:`<button class="btn pri" data-build="${j.id}" ${P.final&&P.parts>=j.cost?"":"disabled"}>Üret · ${j.cost} parça</button>`}</div>`}).join("")}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-build]");if(b){const j=JETS.find(x=>x.id===b.dataset.build);if(P.final&&P.parts>=j.cost&&!P.jets.includes(j.id)){P.parts-=j.cost;P.jets.push(j.id);P.act=j.id;checkMedals();save();hud();renderHangar()}}
+const a=e.target.closest("[data-act]");if(a){P.act=a.dataset.act;save();renderHangar()}});
+
+/* Sorti */
+const G={on:false};
+function renderSorti(){if(!P.final){$("#sBody").innerHTML=`<div class="lockbox"><b>Sorti kilitli.</b> Final Uçuş Kontrolü'nü %100 ile geç, sonra hangarda bir jet üret.</div>`;return}
+if(!P.jets.length){$("#sBody").innerHTML=`<div class="lockbox"><b>Hangarda jet yok.</b> Parçalarınla önce bir jet üret. <a href="#hangar">Hangara git</a></div>`;return}
+$("#sBody").innerHTML=`<div class="sor"><div class="gfig" id="gfig"><canvas id="gcv" aria-label="Sorti oyun alanı"></canvas><div class="ghud"><span id="gS">Puan 0</span><span id="gT">60 sn</span><span id="gL">Can 3</span></div><div class="gov" id="gov"><div><h4>Kalkışa hazır</h4><p>60 saniye boyunca drone'ları vur. Ok tuşları veya A / D ile ya da parmağınla sürükleyerek yönet. Ateş otomatik.</p><button class="btn pri" id="gGo" ${P.fuel>0?"":"disabled"}>Kalkış · 1 yakıt</button>${P.fuel>0?"":`<p class="tip" style="margin-top:8px">Yakıtın bitti. Görevlerdeki Tekrar uçuşu her tamamlandığında +1 yakıt verir.</p>`}</div></div></div>
+<div class="side"><div class="box"><h4>Jetin</h4><div class="jsel">${P.jets.map(id=>{const j=JETS.find(x=>x.id===id);return`<button data-act2="${id}" aria-pressed="${P.act===id}">${jetSVG(j.sh)}<span>${esc(j.n)}</span></button>`}).join("")}</div></div><div class="box"><h4>Kayıtlar</h4><p class="tip">En iyi puan: <b>${P.best}</b><br>Yakıt: <b id="gF">${P.fuel}</b><br>Her 20 puan 1 XP.</p></div></div></div>`}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-act2]");if(a&&!G.on){P.act=a.dataset.act2;save();renderSorti()}if(e.target.id==="gGo")gStart()});
+function gStart(){if(P.fuel<1||G.on)return;P.fuel--;save();hud();if($("#gF"))$("#gF").textContent=P.fuel;const cv=$("#gcv"),fig=$("#gfig"),r=fig.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);const j=JETS.find(x=>x.id===P.act)||JETS.find(x=>x.id===P.jets[0]);
+Object.assign(G,{on:true,c,W:r.width,H:r.height,j,x:r.width/2,tx:null,lives:3,score:0,time:0,b:[],f:[],fire:0,spawn:0,inv:0,keys:{},last:performance.now(),pj:new Path2D(SH[j.sh]),pe:new Path2D(SH.sw)});
+$("#gov").style.display="none";requestAnimationFrame(gLoop)}
+function gDraw(p,x,y,s,rot,fill){const c=G.c;c.save();c.translate(x,y);c.rotate(rot);c.scale(s/100,s/100);c.translate(-50,-50);c.fillStyle=fill;c.strokeStyle="#1b1f18";c.lineWidth=2;c.fill(p);c.stroke(p);c.restore()}
+function gLoop(now){if(!G.on)return;const dt=Math.min(2,(now-G.last)/16.67);G.last=now;G.time+=dt/60;const{W,H,j}=G,c=G.c,sp=(3+j.spd*1.1)*dt;
+if(G.keys.l)G.x-=sp;if(G.keys.r)G.x+=sp;if(G.tx!=null){const d=G.tx-G.x;G.x+=Math.sign(d)*Math.min(Math.abs(d),sp*1.4)}G.x=Math.max(28,Math.min(W-28,G.x));const py=H-56;
+G.fire-=dt;if(G.fire<=0){G.fire=24-j.fire*3;const xs=j.sh==="fw"?[-14,0,14]:j.fire>=4?[-8,8]:[0];xs.forEach((o,i)=>G.b.push({x:G.x+o,y:py-26,vx:j.sh==="fw"?(i-1)*.8:0}))}
+G.spawn-=dt;if(G.spawn<=0){G.spawn=Math.max(16,48-G.time*0.6);G.f.push({x:20+Math.random()*(W-40),y:-20,v:1.3+Math.random()*1.1+G.time/40,w:Math.random()*2-1})}
+G.b.forEach(b=>{b.y-=9*dt;b.x+=b.vx*dt});G.f.forEach(f=>{f.y+=f.v*dt;f.x+=Math.sin(G.time*2+f.w*3)*.6*dt});
+for(const f of G.f){for(const b of G.b)if(!b.dead&&Math.hypot(b.x-f.x,b.y-f.y)<17){b.dead=1;f.dead=1;G.score+=10;break}
+if(!f.dead&&G.inv<=0&&Math.hypot(f.x-G.x,f.y-py)<28){f.dead=1;G.lives--;G.inv=90}}
+G.inv-=dt;G.b=G.b.filter(b=>!b.dead&&b.y>-10);G.f=G.f.filter(f=>!f.dead&&f.y<H+30);
+c.fillStyle="#e9ebe4";c.fillRect(0,0,W,H);c.strokeStyle="#cfd3c5";c.lineWidth=1;const off=(G.time*60*1.5)%32;c.beginPath();for(let x=0;x<W;x+=32){c.moveTo(x+.5,0);c.lineTo(x+.5,H)}for(let y=off-32;y<H;y+=32){c.moveTo(0,y+.5);c.lineTo(W,y+.5)}c.stroke();
+c.strokeStyle="#1b1f18";c.lineWidth=2.5;c.beginPath();G.b.forEach(b=>{c.moveTo(b.x,b.y);c.lineTo(b.x,b.y+9)});c.stroke();
+G.f.forEach(f=>gDraw(G.pe,f.x,f.y,30,Math.PI,"#e0532c"));
+if(G.inv<=0||Math.floor(G.inv/6)%2){c.fillStyle="#e0532c";c.beginPath();const fl=8+Math.random()*7;c.moveTo(G.x-5,py+24);c.lineTo(G.x,py+24+fl);c.lineTo(G.x+5,py+24);c.fill();gDraw(G.pj,G.x,py,j.sh==="fw"?70:56,0,"#3b4634")}
+const left=Math.max(0,60-G.time);$("#gS").textContent="Puan "+G.score;$("#gT").textContent=Math.ceil(left)+" sn";$("#gL").textContent="Can "+G.lives;
+if(left<=0||G.lives<=0){gEnd();return}requestAnimationFrame(gLoop)}
+function gEnd(){G.on=false;const xp=Math.floor(G.score/20),rec=G.score>P.best;P.xp+=xp;if(rec)P.best=G.score;const bb=document.querySelector(".box .tip b");if(bb)bb.textContent=P.best;const nm=checkMedals();save();hud();
+const ov=$("#gov");ov.style.display="grid";ov.innerHTML=`<div><h4>${G.lives<=0?"Jet düştü":"Görev tamam"}</h4><p>Puan: <b>${G.score}</b>${rec?" · yeni rekor":""} · +${xp} XP${nm.length?" · yeni madalya: "+nm.map(x=>MED.find(m=>m[0]===x)[1]).join(", "):""}</p><button class="btn pri" id="gGo" ${P.fuel>0?"":"disabled"}>Tekrar kalkış · 1 yakıt (kalan ${P.fuel})</button>${P.fuel>0?"":`<p class="tip" style="margin-top:8px">Yakıt için Görevler'deki Tekrar uçuşunu tamamla.</p>`}</div>`}
+window.addEventListener("keydown",e=>{if(!G.on)return;if(/^(ArrowLeft|a|A)$/.test(e.key)){G.keys.l=1;G.tx=null;e.preventDefault()}if(/^(ArrowRight|d|D)$/.test(e.key)){G.keys.r=1;G.tx=null;e.preventDefault()}});
+window.addEventListener("keyup",e=>{if(/^(ArrowLeft|a|A)$/.test(e.key))G.keys.l=0;if(/^(ArrowRight|d|D)$/.test(e.key))G.keys.r=0});
+document.addEventListener("pointerdown",e=>{if(G.on&&e.target.id==="gcv"){e.target.setPointerCapture(e.pointerId);G.tx=e.offsetX}});
+document.addEventListener("pointermove",e=>{if(G.on&&e.target.id==="gcv"&&(e.buttons||e.pointerType==="touch"))G.tx=e.offsetX});
+
+/* Yönlendirme */
+const VIEWS=["gorevler","brifing","hangar","sorti"];
+function route(){let h=location.hash.slice(1);if(h==="gorev"&&!R)h="gorevler";if(h!=="gorev"&&!VIEWS.includes(h))h="gorevler";
+if(h!=="sorti")G.on=false;if(h!=="gorev"&&"speechSynthesis" in window)speechSynthesis.cancel();
+document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===(h==="gorev"?"v-run":"v-"+h)));
+document.querySelectorAll(".nav a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===h?"page":"false"));
+if(h!=="gorev")R=null;
+if(h==="gorevler")renderHome();if(h==="brifing")renderBrief();if(h==="hangar")renderHangar();if(h==="sorti")renderSorti();window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+hud();route();
+}
+</script>
+</body>
+</html>

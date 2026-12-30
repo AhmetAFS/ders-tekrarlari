@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<script src="../../ortak/kopru.js"></script>
+<title>Haritasız Gün</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05080f">
+<link rel="preload" as="image" href="g/sh_k.webp">
+<link rel="preload" as="image" href="g/oy_mavi.webp">
+<link rel="stylesheet" href="yazi.css">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header id="ustc"><div class="uic">
+<button type="button" id="kimlik" data-a="git:kim"></button>
+<nav id="sekme" aria-label="Bölümler">
+<button type="button" data-a="git:us"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 3.5l9 8M6 10v10h12V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Karargâh</span></button>
+<button type="button" data-a="git:tim"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="4" fill="currentColor"/><circle cx="17" cy="9" r="3" fill="currentColor"/><path d="M1.5 20c0-4 3-6.5 6.500-6.500s6.500 2.500 6.500 6.500ZM16 20c0-2.500-.8-4.500-2-6 4-1.200 8.500 1 8.500 6Z" fill="currentColor"/></svg><span>Tim</span></button>
+<button type="button" data-a="git:oyunlar"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2.200"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="currentColor" stroke-width="2.200"/></svg><span>Oyunlar</span></button>
+<button type="button" data-a="git:karne"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-9h4v9ZM10 20V4h4v16ZM16 20v-6h4v6Z" fill="currentColor"/></svg><span>Karne</span></button>
+</nav>
+<div class="mur" title="Mürekkep"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500C8 8 5.500 11.300 5.500 15a6.500 6.500 0 0 0 13 0c0-3.700-2.500-7-6.500-12.500Z" fill="currentColor"/></svg><span id="murSay">0</span></div>
+<div class="tuslar" role="group" aria-label="Müzik ve ses"><button type="button" class="tus" id="muzTus" data-a="muzik"></button><button type="button" class="tus" id="sesTus" data-a="sesac"></button><button type="button" class="tus ince" id="muzAyar" data-a="muzAc" aria-label="Müzik seç ve düzeyini ayarla"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div id="muzPan" hidden></div>
+</div></header>
+<main id="app"><p class="yuk">Haritalar yükleniyor…</p></main>
+<div id="tostlar" aria-live="polite"></div>
+<dialog id="pen" aria-label="Bilgi penceresi"><div id="penIc"></div></dialog>
+<script src="ad.js"></script>
+<script src="harita.js"></script>
+<script src="cizim.js"></script>
+<script src="sekil.js"></script>
+<script src="veri.js"></script>
+<script src="ses.js"></script>
+<script src="soru.js"></script>
+<script src="mini.js"></script>
+<script src="oyun.js"></script>
+</body>
+</html>

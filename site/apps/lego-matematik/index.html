@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<script src="../../ortak/kopru.js"></script>
+<title>LEGO Matematik Atölyesi</title>
+<style>
+:root{--mavi:#1a3c70;--sari:#ffd23f;--yesil:#1f7a45;--kirmizi:#b3301f;--zemin:#e6eef8;--kart:#fff;--yazi:#1b2433;--cizgi:#b9c8de;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--zemin);color:var(--yazi);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:clamp(26px,7vw,38px);line-height:1.1;margin:0 0 8px;color:var(--mavi);text-wrap:balance}
+h2{font-size:20px;margin:28px 0 10px;color:var(--mavi)}
+p{margin:0 0 12px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+.atolye{display:grid;gap:18px 12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:26px}
+.tugla{position:relative;border:0;border-radius:6px;background:var(--r);color:#fff;padding:18px 16px 14px;text-align:left;min-height:104px;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.tugla::before{content:"";position:absolute;left:18px;top:-9px;width:168px;height:9px;background:repeating-linear-gradient(90deg,var(--r) 0 32px,transparent 32px 45px);filter:brightness(.88)}
+.tugla b{display:block;font-size:20px;line-height:1.2}
+.tugla:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.dolu{display:flex;gap:4px;margin-top:14px}
+.dolu i{flex:1;height:8px;border-radius:2px;background:rgba(255,255,255,.32)}
+.dolu i.d{background:#fff}.dolu i.t{background:var(--sari)}
+.soru{background:var(--kart);border:1px solid var(--cizgi);border-radius:8px;padding:16px;margin:0 0 12px}
+.soru.d{border-color:var(--yesil)}
+.soru .m{display:flex;gap:12px}
+.no{flex:none;width:32px;height:32px;border-radius:50%;background:var(--sari);color:var(--mavi);font-weight:800;display:grid;place-items:center}
+.d .no{background:var(--yesil);color:#fff}
+.alanlar{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 0}
+.alan{display:grid;gap:4px;font-size:15px;flex:1 1 150px;max-width:100%}
+.alan input{font-size:17px;padding:10px 12px;min-height:46px;width:100%;border:2px solid var(--cizgi);border-radius:6px;background:#fff}
+.alan input.ok{border-color:var(--yesil)}.alan input.no2{border-color:var(--kirmizi)}
+fieldset{border:0;padding:0;margin:0;flex:1 1 100%}legend{font-size:15px;padding:0 0 4px}
+.sec{display:flex;flex-wrap:wrap;gap:8px}
+.sec button{min-height:46px;padding:8px 14px;border:2px solid var(--cizgi);border-radius:6px;background:#fff}
+.sec button[aria-pressed=true]{border-color:var(--mavi);background:var(--mavi);color:#fff}
+.dugme{min-height:46px;padding:10px 18px;border-radius:6px;border:2px solid var(--mavi);background:var(--mavi);color:#fff;font-weight:700}
+.dugme.b{background:transparent;color:var(--mavi)}
+.sira{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sonuc{margin:14px 0 0;padding:12px 14px;border-radius:6px;background:#eef3fa}
+.sonuc.ok{background:#e0f3e7}.sonuc.hayir{background:#fbe7e3}
+.sonuc p:last-child{margin:0}
+table{border-collapse:collapse;margin:0 0 12px}th,td{border:1px solid var(--cizgi);padding:6px 14px;text-align:left;background:#fff}th{background:#ffe9a8}
+svg.sek{display:block;width:100%;max-width:320px;margin:12px 0 0;background:#fff;border:1px solid var(--cizgi);border-radius:6px}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script src="sorular.js"></script>
+<script>
+const KEY='lego-matematik-v1', $=s=>document.querySelector(s);
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const kaydet=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const ad=t=>t.replace(/\{AD(?::(\w+))?\}/g,(_,e)=>TU.ek(e));
+const sorular=a=>a.b.flatMap(b=>b.s);
+/* "1.488 parça", "0,60", "9 / 12" gibi yazımları eşitler */
+const sade=v=>String(v).toLocaleLowerCase('tr').replace(/[’']/g,'').replace(/(\d)\.(?=\d{3}(\D|$))/g,'$1').replace(/\s+/g,'').replace(/(parça|kutu|kişi|karo|birimküp|küp|öğrenci|kat|cm²|cm2|cm|°|derece)$/,'').replace(/^(\d+),(\d*?)0+$/,(m,a,b)=>b?a+','+b:a);
+function ana(){
+  const T=ATOLYE.map(a=>sorular(a).length).reduce((x,y)=>x+y),D=Object.values(S).filter(x=>x===1).length;
+  $('#m').innerHTML=`<h1>${TU.ek('in')} LEGO Matematik Atölyesi</h1><p>Ustabaşı, yanına kalem, cetvel ve hesap kâğıdı al. ${T} sorunun ${D} tanesini çözdün.</p><div class="atolye">${ATOLYE.map(a=>`<button class="tugla" style="--r:${a.r}" data-ac="${a.id}"><b>${a.t}</b><span class="dolu" role="img" aria-label="${sorular(a).filter((_,i)=>S[a.id+i]===1).length} / ${sorular(a).length} soru çözüldü">${sorular(a).map((_,i)=>`<i class="${S[a.id+i]===1?'d':S[a.id+i]===2?'t':''}"></i>`).join('')}</span></button>`).join('')}</div>`;
+}
+function atolye(id){
+  const a=ATOLYE.find(x=>x.id===id);let n=0;
+  $('#m').innerHTML=`<button class="dugme b" data-ana>Tüm atölyeler</button><h1 style="margin-top:18px">${a.t}</h1>`+a.b.map(b=>`<h2>${b.t}</h2>${b.on?ad(b.on):''}`+b.s.map(q=>{const i=n++,k=id+i;return `<section class="soru${S[k]===1?' d':''}" id="q${i}" data-k="${k}"><div class="m"><span class="no">${i+1}</span><div style="flex:1;min-width:0">${ad(q.q)}${q.svg||''}<div class="alanlar">${(q.f||[]).map((f,j)=>f.o?`<fieldset data-j="${j}"><legend>${f.l||'Seç'}</legend><div class="sec">${f.o.map(o=>`<button type="button" aria-pressed="false">${o}</button>`).join('')}</div></fieldset>`:`<label class="alan">${f.l||'Cevabın'}<input data-j="${j}" autocomplete="off" autocapitalize="off" enterkeyhint="done"></label>`).join('')}</div><div class="sira"><button class="dugme" data-bak="${i}">${q.f?'Kontrol et':'Cevabı göster'}</button></div><div class="son" aria-live="polite"></div></div></div></section>`}).join('')).join('');
+  $('#m').dataset.a=id;scrollTo(0,0);
+}
+const isaret=(k,v,el)=>{if(!(S[k]===1&&v===2))S[k]=v;kaydet();el.classList.toggle('d',S[k]===1)};
+function bak(i){
+  const a=ATOLYE.find(x=>x.id===$('#m').dataset.a),q=sorular(a)[i],el=$('#q'+i),son=el.querySelector('.son'),k=el.dataset.k;
+  if(!q.f){son.innerHTML=`<div class="sonuc"><p>${ad(q.c)}</p><p>Seninki nasıl?</p></div><div class="sira"><button class="dugme" data-kendi="1">Doğru yaptım</button><button class="dugme b" data-kendi="2">Tekrar bakacağım</button></div>`;return}
+  let bos=0,ok=true;
+  q.f.forEach((f,j)=>{let v;if(f.o){v=el.querySelector(`fieldset[data-j="${j}"] [aria-pressed=true]`)?.textContent||''}else{const n=el.querySelector(`input[data-j="${j}"]`);v=n.value}
+    if(!v.trim()){bos=1;return}const d=[].concat(f.a).some(x=>sade(x)===sade(v));if(!d)ok=false;if(!f.o){const n=el.querySelector(`input[data-j="${j}"]`);n.className=d?'ok':'no2'}});
+  if(bos){son.innerHTML='<p class="sonuc">Önce bütün cevap kutularını doldur.</p>';return}
+  isaret(k,ok?1:2,el);
+  son.innerHTML=ok?`<div class="sonuc ok"><p><b>Doğru.</b> ${ad(q.c)}</p></div>`:`<div class="sonuc hayir"><p><b>Olmadı.</b> İşlemini bir daha kontrol et, sonra yeniden dene.</p></div><div class="sira"><button class="dugme b" data-coz="${i}">Çözümü göster</button></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.ac)location.hash=d.ac;else if('ana' in d)location.hash='';else if(d.bak)bak(+d.bak);
+  else if(d.coz){const a=ATOLYE.find(x=>x.id===$('#m').dataset.a);b.parentNode.outerHTML=`<div class="sonuc"><p>${ad(sorular(a)[d.coz].c)}</p></div>`}
+  else if(d.kendi){const el=b.closest('.soru');isaret(el.dataset.k,+d.kendi,el);b.parentNode.outerHTML=`<p style="margin-top:12px"><b>${d.kendi==='1'?'Kaydedildi: çözüldü.':'Kaydedildi: tekrar bakılacak.'}</b></p>`}
+  else if(b.closest('.sec')){b.closest('.sec').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.alan input'))e.target.closest('.soru').querySelector('[data-bak]').click()});
+const yol=()=>{const h=location.hash.slice(1);ATOLYE.some(a=>a.id===h)?atolye(h):ana()};
+addEventListener('hashchange',yol);yol();
+</script>
+</body>
+</html>
