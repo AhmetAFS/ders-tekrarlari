@@ -52,5 +52,6 @@ def main():
     print(f"""  {{ id: '{uid}', ad: 'AD', konu: 'KONU', ders: 'DERS', sinif: 6, tur: 'tekrar', renk: '#1a5fb4', simge: 'tugla', yeni: '{datetime.date.today()}',
     ilerleme: oku => 0 }},""")
     print('\nSoruları günlük tekrara katmak için sayfaya window.TU_BANKA ekle ve araclar/banka.py çalıştır (README, 4. adım).')
+    print('Yayınlamadan önce site/surumler.js başına yeni sürüm notunu ekle.')
 
 main()

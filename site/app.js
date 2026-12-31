@@ -94,7 +94,14 @@ function form(p) {
   <label>Sınıfın<select name="sinif">${[4, 5, 6, 7, 8].map(n => `<option value="${n}" ${n === (p?.sinif || 6) ? 'selected' : ''}>${n}. sınıf</option>`).join('')}</select></label>
   <div class="sr"><button class="btn s">${p ? 'Kaydet' : 'Başla'}</button>${L.length ? '<button type="button" class="btn" data-a="vazgec">Vazgeç</button>' : '<button type="button" class="btn" data-a="yukleAc">Yedekten geri yükle</button>'}</div></form>${p ? '' : GIZ}</div>`;
 }
-function ciz() { ust(); A ? (location.hash === '#veli' ? veli() : us()) : L.length ? kapi() : form(); }
+/* yeni sürümden sonraki ilk girişte, bu profilin görmediği notlar bir kez açılır; notu olmayan eski profiller 1. sürümde sayılır */
+const surumNotu = S => S.map(s => `<section class="srm"><h3>${s.no}. sürüm <small>${tarih(s.t, { day: 'numeric', month: 'long', year: 'numeric' })}</small></h3><ul>${s.m.map(([b, a]) => `<li><b>${kac(b)}</b>${kac(a)}</li>`).join('')}</ul></section>`).join('');
+function yenilik() {
+  const m = meta(), g = m.surum || 1, S = SURUMLER.filter(s => s.no > g); if (!S.length || $('#pen').open) return;
+  pen(`<h2 tabindex="-1" autofocus>Tekrar Üssü yenilendi</h2><p>Sen yokken neler değişti:</p>${surumNotu(S)}<div class="yap"><button class="btn s" data-a="kapat">Tamam, devam et</button></div>`);
+  m.surum = SURUMLER[0].no; metaYaz(m);
+}
+function ciz() { ust(); if (!A) return L.length ? kapi() : form(); if (location.hash === '#veli') return veli(); us(); yenilik(); }
 addEventListener('hashchange', () => { if (A) { ciz(); scrollTo(0, 0); } });
 function sec(id) { if (location.hash) history.replaceState(null, '', location.pathname); A = L.find(p => p.id === id) || null; A ? localStorage.setItem('tu:aktif', id) : localStorage.removeItem('tu:aktif'); ciz(); scrollTo(0, 0); }
 
@@ -123,9 +130,10 @@ const kurulu = matchMedia('(display-mode: standalone)').matches || navigator.sta
 const pen = h => { const d = $('#pen'); d.innerHTML = h; if (!d.open) d.showModal(); };
 const IS = {
   sec: v => sec(v), yeni: () => { form(); scrollTo(0, 0); }, vazgec: ciz, suz: v => { SUZ = v; const y = scrollY; const s = $('.suz').scrollLeft; us(); $('.suz').scrollLeft = s; scrollTo(0, y); $(`.suz [data-v="${v}"]`).focus({ preventScroll: true }); },
-  profil: () => pen(`<h2>${kac(A.ad)}</h2><div class="lst"><button class="btn" data-a="degis">Başka profile geç</button><button class="btn" data-a="duzenle">Adı, karakteri, sınıfı düzenle</button><button class="btn" data-a="veli">Veli özeti</button><button class="btn" data-a="sinav">Sınav takvimi</button><button class="btn" data-a="yedek">Yedek al ya da başka cihaza taşı</button>${kurulu ? '' : '<button class="btn" data-a="kur">Telefona uygulama gibi ekle</button>'}<button class="btn t" data-a="silSor">Profili sil</button></div><button class="btn" data-a="kapat">Kapat</button>`),
+  profil: () => pen(`<h2>${kac(A.ad)}</h2><div class="lst"><button class="btn" data-a="degis">Başka profile geç</button><button class="btn" data-a="duzenle">Adı, karakteri, sınıfı düzenle</button><button class="btn" data-a="veli">Veli özeti</button><button class="btn" data-a="sinav">Sınav takvimi</button><button class="btn" data-a="surum">Neler yeni?</button><button class="btn" data-a="yedek">Yedek al ya da başka cihaza taşı</button>${kurulu ? '' : '<button class="btn" data-a="kur">Telefona uygulama gibi ekle</button>'}<button class="btn t" data-a="silSor">Profili sil</button></div><button class="btn" data-a="kapat">Kapat</button>`),
   kapat: () => $('#pen').close(), degis: () => { $('#pen').close(); sec(null); }, duzenle: () => { $('#pen').close(); form(A); scrollTo(0, 0); },
   yedek: () => pen(`<h2>Yedek al</h2><p>Yedeği güvenli bir yere kaydet. Başka cihazda devam etmek için orada Tekrar Üssü’nü açıp “Yedekten geri yükle”yi seç. İki cihaz kendiliğinden eşitlenmez.</p><div class="lst"><button class="btn s" data-a="dosya">Yedek dosyasını kaydet</button><button class="btn" data-a="kod">Yedek kodunu kopyala</button></div><button class="btn" data-a="kapat">Kapat</button>`),
+  surum: () => pen(`<h2 tabindex="-1" autofocus>Neler yeni?</h2>${surumNotu(SURUMLER)}<div class="yap"><button class="btn" data-a="kapat">Kapat</button></div>`),
   veli: () => { $('#pen').close(); location.hash = 'veli'; },
   yedekSonra: () => { const m = meta(); m.yedekErt = Date.now(); metaYaz(m); ciz(); },
   sinav: () => { const X = sinavlar(meta()); pen(`<h2>Sınav takvimi</h2>${X.length ? `<ul class="dl">${X.map(s => `<li><span><b>${kac(s.d)}</b><small>${tarih(s.t, { day: 'numeric', month: 'long', weekday: 'long' })}, ${kalan(s.n)}</small></span><button class="btn t" data-a="sinavSil" data-v="${kac(s.d)}|${s.t}" aria-label="${kac(s.d)} sınavını sil">Sil</button></li>`).join('')}</ul>` : '<p>Sınavı ekleyince günlük tekrar o derse ağırlık verir, son 10 günde ilgili uygulama öne geçer.</p>'}
@@ -151,8 +159,13 @@ document.addEventListener('submit', e => {
   if ((ad.match(/\p{L}/gu) || []).length < 2) return uy('Adını en az iki harfle yaz.');
   if (L.some(p => p.id !== id && p.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'))) return uy('Bu adla bir profil var. Başka bir ad ya da takma ad yaz.');
   const p = { id: id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ad, av: +f.get('av'), sinif: +f.get('sinif') };
-  const y = id ? L.map(x => x.id === id ? p : x) : [...L, p]; if (!koy('tu:profiller', y)) return; L = y; navigator.storage?.persist?.(); sec(p.id);
+  const y = id ? L.map(x => x.id === id ? p : x) : [...L, p]; if (!koy('tu:profiller', y)) return; L = y; if (!id) koy('tu:m:' + p.id, { surum: SURUMLER[0].no }); navigator.storage?.persist?.(); sec(p.id);
 });
 addEventListener('pageshow', e => { if (e.persisted) { L = al('tu:profiller', []); A = al2(); ciz(); } });
 ciz();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+/* ana ekrana eklenen uygulama günlerce açık kalabilir: öne gelince yeni sürüm aranır, varsa sayfa yenilenir */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const acilis = Date.now(), vardi = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => { }); }));
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (vardi && Date.now() - acilis > 6e4 && !$('#pen').open && !$('#pf')) location.reload(); });
+}

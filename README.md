@@ -7,6 +7,7 @@ Birden çok profil, telefon desteği, ana ekrana ekleme ve çevrimdışı açıl
 
 - `site/` yayınlanan klasör
   - `katalog.js` uygulama listesi
+  - `surumler.js` sürüm notları; her profil ilk girişinde görmediği notları bir kez görür
   - `app.js`, `app.css` ana ekran, profiller, sınav takvimi, veli özeti, yedek
   - `gunluk/` Bugünün tekrarı: `secim.js` seçim ve aralıklı tekrar kuralları, `gunluk.js` ekran, `banka.js` toplanan sorular (elle değiştirilmez)
   - `ortak/kopru.js` her uygulamanın kaydını profile göre ayırır, öğrencinin adını verir, dönüş çubuğunu koyar
@@ -15,7 +16,7 @@ Birden çok profil, telefon desteği, ana ekrana ekleme ve çevrimdışı açıl
 - `araclar/ekle.py` yeni uygulama ekleme aracı
 - `araclar/banka.py` soruları uygulamalardan toplayıp `site/gunluk/banka.js` dosyasını yazar (Google Chrome gerekir)
 
-Profil kaydı `tu:m:<profil>` içinde durur: `son` uygulamaların son açılışı, `gun` çalışılan günler, `sinav` sınav tarihleri, `yedek` son yedek zamanı.
+Profil kaydı `tu:m:<profil>` içinde durur: `son` uygulamaların son açılışı, `gun` çalışılan günler, `sinav` sınav tarihleri, `yedek` son yedek zamanı, `surum` görülen son sürüm notu.
 
 ## Yeni uygulama eklemek
 
@@ -24,7 +25,8 @@ Profil kaydı `tu:m:<profil>` içinde durur: `son` uygulamaların son açılış
 3. Yazdırdığı kaydı `site/katalog.js` listesine ekle, `ilerleme` hesabını yaz (0 ile 1 arası).
 4. Soruları günlük tekrara kat: uygulamanın sayfasına `window.TU_BANKA = () => [{ i: kimlik, k: konu, q: soru, o: [şıklar], d: doğru şık, e: açıklama }]` ekle (yazılı soruda `o` ve `d` yerine `y: [kabul edilen cevaplar]`), sonra `python3 araclar/banka.py` çalıştır. Zorlanılan soruların öne gelmesi için katalogda `durum` işlevini yaz. Soru metni değişince de aynı komutu çalıştır.
 5. Yerelde dene: `python3 -m http.server 8765 --directory site`
-6. `main` dalına gönder. GitHub Actions kendiliğinden yayınlar.
+6. `site/surumler.js` listesinin başına yeni sürümün kaydını ekle (düzeltme yayınlarında da). Kullanıcılar değişiklik özetini buradan görür.
+7. `main` dalına gönder. GitHub Actions kendiliğinden yayınlar.
 
 Yeni tank oyunu için `site/apps/gezegen-kuvvet/` klasörünü kopyala, `sorular.js` içindeki soruları, `BOL`, `CARDS` ve `AYAR` değerlerini değiştir. `AYAR.kayit` her oyunda farklı olmalı.
 

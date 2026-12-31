@@ -1,0 +1,13 @@
+/* Sürüm notları, en yeni en üstte. Yeni sürüm yayınlarken buraya bir kayıt ekle: her profil ilk girişinde görmediği notları bir kez görür.
+   no: bir önceki sayının bir fazlası, t: yayın tarihi, m: [başlık, kısa açıklama]. Çocuğun fark edeceği değişiklikleri yaz, en çok altı madde.
+   sw.js önbellek adını da buradaki sayıdan alır. */
+const SURUMLER = [
+  { no: 2, t: '2026-12-31', m: [
+    ['Bugünün tekrarı', 'Her gün bütün derslerden 10 karışık soru. Yanlış yaptıkların ertesi gün yeniden gelir.'],
+    ['Sınav takvimi', 'Sınav tarihini ekle, kaç gün kaldığını gör. Sınav yaklaşınca o ders öne geçer.'],
+    ['Veli özeti', 'Zorlandığın konular, çalıştığın günler ve sınav sonuçların tek sayfada.'],
+    ['Yedek hatırlatması', 'İlerlemen kaybolmasın diye arada bir yedek almanı hatırlatırız.'],
+    ['Daha rahat tank oyunları', 'Savaş alanı yan tutulan telefona sığıyor. Finalde yanlış yaptıklarını artık görebilirsin.'],
+    ['Daha okunaklı ekranlar', 'Yazılar ve düğmeler büyüdü, ilerleme yüzdesi sınavları da sayıyor.'],
+  ] },
+];
