@@ -211,7 +211,7 @@ function onden() {
   else if (EKR === 'sektor' || EKR === 'brifing') indir(sk(ARG[0])); else if (EKR === 'finalg') indir(['silgi2', ...SEKTOR.map(s => s.kah)]);
 }
 function ciz() { Oku.dur(); $('#app').innerHTML = EKRAN[EKR](...ARG); document.body.dataset.ekr = EKR; ust(); const k = $('#kure'); if (k && KURELI[EKR]) new Kure(k, KURELI[EKR]()); if (EKR === 'tanit') { kayitliCiz(); if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('#adGir').focus({ preventScroll: true }); } if (EKR === 'film') ses(ARG[0] === 1 ? 'boss' : ARG[0] === 3 ? 'kahraman' : 'sahne'); if (EKR === 'gorev') { Efk.bagla($('#efk')); sahneGun(true); soruCiz(); } setTimeout(onden, 700); }
-function git(e, ...a) { if (e === 'kim' && window.TU) return TU.cik(); /* profil seçimi Tekrar Üssü'nde */ if (!AKT && e !== 'tanit' && e !== 'kim') e = ogrL().length ? 'kim' : 'tanit'; EKR = e; ARG = a; CTRL = null; ciz(); scrollTo(0, 0); $('#muzPan').hidden = true; }
+function git(e, ...a) { if (e === 'kim' && window.TU) return TU.cik(); /* profil seçimi Tekrar Üssü'nde */ if (!AKT && e !== 'tanit' && e !== 'kim') e = ogrL().length ? 'kim' : 'tanit'; EKR = e; ARG = a; CTRL = null; window.TU?.molaGizle(e === 'oyun'); ciz(); scrollTo(0, 0); $('#muzPan').hidden = true; }
 
 /* ---- savaş efektleri: ışın, şok halkası, kıvılcım (tuval) ---- */
 const Efk = (() => {
@@ -318,7 +318,7 @@ const kartGoster = (s, n) => { const k = SEKTOR[s].kart[n]; pencere(`<article cl
 
 /* ---- eylemler ---- */
 const ACT = {
-  basla() { S.giris = 1; kaydet(); git('us'); }, git: (e, x) => git(e, ...(x != null ? [+x] : [])),
+  basla() { S.giris = 1; kaydet(); gorevAc(); }, git: (e, x) => git(e, ...(x != null ? [+x] : [])),
   sec(id) { if (!OGR[id]?.ad) return; sec(id); git(S.giris ? 'us' : 'film', ...(S.giris ? [] : [0])); }, yeni() { if (AKT) { bulutaYaz(AKT); AKT = null; } TAS = { ad: '', zr: 'mavi', duz: 0 }; S = BOS(); R = null; git('tanit'); }, duzenle() { TAS = { ad: S.ad, zr: S.zr, duz: 1 }; git('tanit'); },
   zirh(z) { TAS.zr = z; $$('.zrs button').forEach(b => b.setAttribute('aria-checked', b.dataset.a === 'zirh:' + z)); const g = $('.k3g .zg'); if (g) { g.src = `g/oy_${z}.webp`; oynat(g, [{ opacity: .2, filter: 'brightness(3)' }, { opacity: 1, filter: 'none' }], { duration: 340 }); } $('.tnt')?.style.setProperty('--z', ZIRH[z][1]); },
   ogrsil(id) { const o = OGR[id]; if (!o?.ad) return; pencere(`<h2>${kac(o.ad)} kaydı silinsin mi?</h2><p>Bu öğrencinin yıldızları, raporları ve kalemleri kalıcı olarak silinir. Geri alınamaz.</p><div class="cta">${dugme('Vazgeç', 'kapat', 'sari')}${dugme('Evet, sil', 'ogrsilt:' + id, 'beyaz')}</div>`); },
@@ -343,9 +343,15 @@ document.addEventListener('input', e => { if (e.target.id === 'muzVol') { AYAR.v
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#muzPan').hidden = true; if (EKR !== 'gorev' || $('#pen').open || e.ctrlKey || e.metaKey || e.altKey || MESGUL) return; if (e.target.closest?.('button,input,textarea,a,select')) { if (!/^[1-4a-d]$/i.test(e.key) || e.target.closest('input,textarea')) return; } CTRL?.tus?.(e.key); });
 
 /* ---- açılış: kayıtlı kimse yoksa tanışma, varsa "kim çıkıyor?"; yenilemede aynı öğrenciyle sürer ---- */
+/* çalışma programından açıldıysa doğrudan o bölüm gelir: b-<sektör>, final, yazili (yarım kalan ilk rapor) */
+let gorevK = window.TU?.gorev || '';
+function gorevAc() {
+  const g = gorevK; gorevK = ''; if (/^b-[0-6]$/.test(g)) return git('sektor', +g[2]); if (g === 'final') return git('finalg');
+  const i = g === 'yazili' ? SEKTOR.findIndex((s, i) => bitti(i) && s.rapor.some(r => S.rap[r.id] !== 2)) : -1; i < 0 ? git('us') : git('rapor', i);
+}
 function ac(d) {
   muzCiz(); if (!AKT) return git(ogrL().length ? 'kim' : 'tanit'); if (!d && !window.TU && oturum() !== AKT) return git('kim'); if (!S.giris) return git('film', 0);
   if (d?.e && EKRAN[d.e] && d.o === AKT) { if (d.e === 'gorev' && S.run) { R = S.run; return git('gorev'); } if (['us', 'tim', 'oyunlar', 'karne', 'sektor', 'brifing', 'rapor'].includes(d.e)) return git(d.e, ...(d.a || [])); }
-  git('us');
+  gorevAc();
 }
 const sicak = window.claude?.hot; sicak?.snapshot?.(() => ({ e: EKR, o: AKT, a: ARG.filter(x => typeof x !== 'object') })); sicak?.ready ? sicak.ready(ac) : ac(sicak?.data);

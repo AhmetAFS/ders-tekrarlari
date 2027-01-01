@@ -553,8 +553,8 @@ function bg(){cx.fillStyle="#dff3ff";cx.fillRect(0,0,360,460);cx.fillStyle="#d72
   cx.fillStyle="#fff";cx.beginPath();cx.moveTo(40,430);cx.lineTo(150,250);cx.lineTo(260,430);cx.fill();
   cx.fillStyle="#9fb7d9";cx.beginPath();cx.moveTo(40,430);cx.lineTo(118,302);cx.lineTo(135,318);cx.lineTo(150,300);cx.lineTo(166,318);cx.lineTo(182,302);cx.lineTo(260,430);cx.fill();
   cx.fillStyle="#8a5a3c";cx.fillRect(0,430,360,30);}
-function startGame(){stopGame();ac();G={x:180,items:[],score:0,lives:3,t:40,last:performance.now(),spawn:0,over:false};$("gStart").textContent="Yeniden başla";raf=requestAnimationFrame(loop);}
-function stopGame(){if(raf){cancelAnimationFrame(raf);raf=0;}keyL=keyR=false;}
+function startGame(){stopGame();ac();G={x:180,items:[],score:0,lives:3,t:40,last:performance.now(),spawn:0,over:false};$("gStart").textContent="Yeniden başla";TU.molaGizle(true);raf=requestAnimationFrame(loop);}
+function stopGame(){if(raf){cancelAnimationFrame(raf);raf=0;}keyL=keyR=false;TU.molaGizle(false);}
 function loop(now){if(!G)return;const dt=Math.min(.05,(now-G.last)/1000);G.last=now;
   if(!G.over){G.t-=dt;G.spawn-=dt;
     if(keyL)G.x-=300*dt;if(keyR)G.x+=300*dt;G.x=Math.max(34,Math.min(326,G.x));
@@ -563,7 +563,7 @@ function loop(now){if(!G)return;const dt=Math.min(.05,(now-G.last)/1000);G.last=
     for(const it of G.items){it.y+=it.v*dt;
       if(!it.hit&&it.y>388&&it.y<426&&Math.abs(it.x-G.x)<40){it.hit=true;if(it.bad){G.lives--;sfx("ouch");}else{G.score++;sfx("catch");}}}
     G.items=G.items.filter(it=>!it.hit&&it.y<470);
-    if(G.t<=0||G.lives<=0){G.over=true;if(G.score>S.best){S.best=G.score;G.rec=true;save();}sfx(G.rec?"win":"dish");if(G.rec)confetti();paintGameBest();}
+    if(G.t<=0||G.lives<=0){G.over=true;TU.molaGizle(false);if(G.score>S.best){S.best=G.score;G.rec=true;save();}sfx(G.rec?"win":"dish");if(G.rec)confetti();paintGameBest();}
   }
   bg();cx.textAlign="center";cx.font="30px serif";for(const it of G.items)cx.fillText(it.e,it.x,it.y);
   cx.font="44px serif";cx.fillText("🍽️",G.x,424);

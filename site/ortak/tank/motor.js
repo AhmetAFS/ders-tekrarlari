@@ -309,11 +309,11 @@ function mkTank(t,x,y,a,me){const s=stats(t);return {t,x,y,a,me,hp:s.hp,max:s.hp
 function startBattle(){
   stopBattle();const my=TANKS.find(t=>t.id===AS.my),op=TANKS.find(t=>t.id===AS.opp);
   GAME={P:mkTank(my,70,220,0,true),E:mkTank(op,690,220,Math.PI,false),bullets:[],sparks:[],over:null,endT:0,last:performance.now()};
-  document.getElementById('ov').hidden=true;Object.keys(KEYS).forEach(k=>KEYS[k]=false);
+  TU.molaGizle(true);document.getElementById('ov').hidden=true;Object.keys(KEYS).forEach(k=>KEYS[k]=false);
   document.querySelector('.savas').scrollIntoView({block:'center'});
   raf=requestAnimationFrame(loop);
 }
-function stopBattle(){cancelAnimationFrame(raf);raf=0;GAME=null}
+function stopBattle(){cancelAnimationFrame(raf);raf=0;GAME=null;TU.molaGizle(false)}
 const inRect=(x,y,o)=>x>o.x&&x<o.x+o.w&&y>o.y&&y<o.y+o.h;
 function hitsRect(cx,cy,r,o){const nx=Math.max(o.x,Math.min(cx,o.x+o.w)),ny=Math.max(o.y,Math.min(cy,o.y+o.h));return (cx-nx)**2+(cy-ny)**2<r*r}
 function tryMove(T,O,d){const nx=T.x+Math.cos(T.a)*d,ny=T.y+Math.sin(T.a)*d;if(nx<T.r||ny<T.r||nx>AW-T.r||ny>AH-T.r)return false;if(OBS.some(o=>hitsRect(nx,ny,T.r,o)))return false;if(Math.hypot(nx-O.x,ny-O.y)<T.r+O.r)return false;T.x=nx;T.y=ny;T.tread+=d;return true}
@@ -339,7 +339,7 @@ function loop(now){
   if(G.over&&now-G.endT>1100){showResult(G.over);return}
   raf=requestAnimationFrame(loop);
 }
-function showResult(r){const ov=document.getElementById('ov');if(!ov)return;const my=TANKS.find(t=>t.id===AS.my),op=TANKS.find(t=>t.id===AS.opp);ov.hidden=false;
+function showResult(r){TU.molaGizle(false);const ov=document.getElementById('ov');if(!ov)return;const my=TANKS.find(t=>t.id===AS.my),op=TANKS.find(t=>t.id===AS.opp);ov.hidden=false;
   ov.innerHTML=`<div><p class="big-msg celebrate">${r==='win'?'Kazandın!':'Bu sefer kaybettin.'}</p><p style="margin:8px 0 14px">${r==='win'?esc(my.name)+', '+esc(op.name)+' tankını yendi.':esc(op.name)+' daha güçlüydü. Başka bir tank kurmayı ya da farklı bir rakip seçmeyi dene.'}</p><div class="row" style="justify-content:center"><button class="btn primary" id="again" type="button">Tekrar savaş</button><button class="btn" id="gar" type="button">Garaja dön</button></div></div>`;
   document.getElementById('again').onclick=startBattle;document.getElementById('gar').onclick=()=>setView('garage');GAME=null}
 function drawTop(c,T){

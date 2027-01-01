@@ -788,6 +788,8 @@ document.addEventListener('keydown',e=>{
  else if(e.target.id==='rpin'){e.preventDefault();rpCheck();}
 });
 vHome();
+/* çalışma programından açıldıysa doğrudan o görev gelir */
+{const g=TU.gorev.replace(/^b-/,''),i=MODS.findIndex(m=>m.id===g);if(i>=0&&unlocked(i))vModule(g,'learn');}
 </script>
 
 </body></html>

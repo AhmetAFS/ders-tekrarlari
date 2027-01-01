@@ -1,4 +1,4 @@
-/* Tekrar Üssü ana ekranı: profiller, katalog, ilerleme, sınav takvimi, veli özeti, yedek. */
+/* Tekrar Üssü ana ekranı: profiller, katalog, ilerleme, sınav takvimi, veli özeti, yedek. Çalışma programının ekranları program.js içinde. */
 const $ = s => document.querySelector(s), kac = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const al = (k, y = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? y; } catch { return y; } };
 const koy = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { tost('Kaydedilemedi: tarayıcıda yer kalmamış ya da gizli sekme açık.'); return false; } };
@@ -13,6 +13,8 @@ const SIMGE = {
   konusma: sv('<path d="M6 10h40v26H24L13 46V36H6Z" fill="currentColor" fill-opacity=".25"/><path d="M52 22h6v26h-6v9l-10-9H29M15 19h22M15 27h13"/>'),
   sushi: sv('<path d="M8 36h48v7c0 6-4 9-9 9H17c-5 0-9-3-9-9Z"/><path d="M5 36c0-13 10-21 27-21s27 8 27 21Z" fill="currentColor" fill-opacity=".25"/><path d="M26 16v36h12V16M14 25l5-5M47 20l5 6"/>'),
   kubbe: sv('<path d="M10 50a20 20 0 0 1 40 0Z" fill="currentColor" fill-opacity=".25"/><path d="M4 50h56M30 30v20M17 35c4 4 6 9 6 15M43 35c-4 4-6 9-6 15"/><circle cx="51" cy="14" r="6"/>'),
+  defter: sv('<path d="M14 8h36v48H14Z" fill="currentColor" fill-opacity=".25"/><path d="M22 8v48M8 16h10M8 27h10M8 38h10M8 49h10M29 20h14M29 29h14M29 38h9"/>'),
+  kupa: sv('<path d="M19 9h26v16c0 9-5 15-13 15s-13-6-13-15Z" fill="currentColor" fill-opacity=".25"/><path d="M19 14H9c0 9 4 14 11 15M45 14h10c0 9-4 14-11 15M32 40v9M21 56h22M25 49h14v7H25Z"/>'),
   dunya: sv('<circle cx="32" cy="32" r="24" fill="currentColor" fill-opacity=".25"/><path d="M8 32h48M32 8c9 7 13 15 13 24s-4 17-13 24c-9-7-13-15-13-24S23 15 32 8ZM12 20h40M12 44h40"/>'),
 };
 const simge = u => SIMGE[u.simge] || kac(u.ad[0]);
@@ -57,11 +59,12 @@ function us() {
   const bg = new Date(), pzt = new Date(bg.getFullYear(), bg.getMonth(), bg.getDate() - (bg.getDay() + 6) % 7);
   const hf = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map((t, i) => [t, g.has(gunAd(new Date(pzt.getFullYear(), pzt.getMonth(), pzt.getDate() + i)))]), hs = hf.filter(x => x[1]).length;
   if (!D.includes(SUZ)) SUZ = 'Hepsi';
-  $('#ana').innerHTML = `<a class="devam${u.resim ? ' rs' : ''}" style="--r:${u.renk}" href="apps/${u.id}/?p=${A.id}">${u.resim ? `<img src="${u.resim}" alt="">` : simge(u)}<h1>${kac(u.ad)}</h1><p>${acil ? `${kac(sA.d)} sınavın ${kalan(sA.n)}. ${o ? `Yüzde ${o} tamamlandı.` : 'Hazırlanmaya buradan başla.'}` : son ? (o ? `Yüzde ${o} tamamlandı.` : 'Son açtığın uygulama.') : kac(u.konu)}</p><span class="git">${o === 100 ? 'Yeniden aç' : o || u === son ? 'Devam et' : 'Başla'}</span></a>
+  const P = plan(), gk = gorevKart(P), sinavNot = hafta.length ? `<div class="ytk" role="note"><p><b>Sınav tarihlerin belli.</b> Takvime ekleyelim, hangi gün ne çalışacağını program hazırlasın.</p><ul class="hft">${hafta.map(s => `<li><b>${tarih(s.t, { day: 'numeric', month: 'short' })}</b>${kac(s.d)}</li>`).join('')}</ul><div class="sr"><button class="btn s" data-a="haftaEkle">Hepsini takvime ekle</button><button class="btn" data-a="haftaYok">Benim sınavlarım değil</button></div></div>` : '';
+  $('#ana').innerHTML = `${gk || `<a class="devam${u.resim ? ' rs' : ''}" style="--r:${u.renk}" href="apps/${u.id}/?p=${A.id}">${u.resim ? `<img src="${u.resim}" alt="">` : simge(u)}<h1>${kac(u.ad)}</h1><p>${acil ? `${kac(sA.d)} sınavın ${kalan(sA.n)}. ${o ? `Yüzde ${o} tamamlandı.` : 'Hazırlanmaya buradan başla.'}` : son ? (o ? `Yüzde ${o} tamamlandı.` : 'Son açtığın uygulama.') : kac(u.konu)}</p><span class="git">${o === 100 ? 'Yeniden aç' : o || u === son ? 'Devam et' : 'Başla'}</span></a>`}
+  ${sinavNot}${programKart(P)}
   <div class="bugun"><a class="gnl${G ? ' ok' : ''}" href="gunluk/?p=${A.id}"><span><b>${G ? 'Bugünün tekrarı tamam' : 'Bugünün tekrarı'}</b><small>${G ? `${G.n} soruda ${G.d} doğru. İstersen bir tur daha yap.` : '10 karışık soru: zorlandıkların ve unutmaya başladıkların.'}</small></span><i aria-hidden="true">${G ? '✓' : '10'}</i></a>
-  <button class="snv" data-a="sinav"><span><b>${s0 ? `${kac(s0.d)} sınavı ${kalan(s0.n)}` : 'Sınav takvimi'}</b><small>${s0 ? tarih(s0.t, { day: 'numeric', month: 'long', weekday: 'long' }) + (X.length > 1 ? `, ${X.length - 1} sınav daha var` : '') : 'Sınav tarihini ekle, o dersi öne çıkaralım.'}</small></span></button></div>
-  ${hafta.length ? `<div class="ytk" role="note"><p><b>Sınav tarihlerin belli.</b> Takvime ekleyelim, sıradaki sınavın çalışması hep öne geçsin.</p><ul class="hft">${hafta.map(s => `<li><b>${tarih(s.t, { day: 'numeric', month: 'short' })}</b>${kac(s.d)}</li>`).join('')}</ul><div class="sr"><button class="btn s" data-a="haftaEkle">Hepsini takvime ekle</button><button class="btn" data-a="haftaYok">Benim sınavlarım değil</button></div></div>` : ''}
-  ${oneri ? `<div class="ytk" role="note"><p><b>${kac(oneri.ders)} sınavın ${tarih(oneri.sinav, { day: 'numeric', month: 'long', weekday: 'long' })} günü mü?</b> Takvime ekleyelim, ${kac(oneri.ad)} her gün sana görev versin.</p><div class="sr"><button class="btn s" data-a="oneriEkle" data-v="${oneri.id}">Takvime ekle</button><button class="btn" data-a="oneriYok" data-v="${oneri.id}">Benim sınavım değil</button></div></div>` : ''}
+  <button class="snv" data-a="sinav"><span><b>${s0 ? `${kac(s0.d)} sınavı ${kalan(s0.n)}` : 'Sınav takvimi'}</b><small>${s0 ? tarih(s0.t, { day: 'numeric', month: 'long', weekday: 'long' }) + (X.length > 1 ? `, ${X.length - 1} sınav daha var` : '') : 'Sınav tarihini ekle, çalışma programın hazırlansın.'}</small></span></button></div>
+  ${oneri ? `<div class="ytk" role="note"><p><b>${kac(oneri.ders)} sınavın ${tarih(oneri.sinav, { day: 'numeric', month: 'long', weekday: 'long' })} günü mü?</b> Takvime ekleyelim, ${kac(oneri.ad)} programına girsin.</p><div class="sr"><button class="btn s" data-a="oneriEkle" data-v="${oneri.id}">Takvime ekle</button><button class="btn" data-a="oneriYok" data-v="${oneri.id}">Benim sınavım değil</button></div></div>` : ''}
   ${yedekLazim(m) ? `<div class="ytk" role="note"><p><b>İlerlemeni yedekle.</b> ${m.yedek ? `Son yedek: ${tarih(gunAd(new Date(m.yedek)))}.` : 'Henüz hiç yedek almadın.'} Tarayıcı verisi silinirse kayıtların geri gelmez.</p><div class="sr"><button class="btn s" data-a="yedek">Yedek al</button><button class="btn" data-a="yedekSonra">Sonra</button></div></div>` : ''}
   <div class="hafta" role="img" aria-label="Bu hafta ${hs} gün çalıştın">${hf.map(([t, v]) => `<i class="${v ? 'v' : ''}">${t}</i>`).join('')}<span>${hs ? `Bu hafta ${hs} gün çalıştın` : 'Bu hafta ilk günün seni bekliyor'}</span></div>
   <div class="bas"><h2>Ders tekrarları</h2><div class="suz" role="group" aria-label="Derse göre süz">${D.map(d => `<button data-a="suz" data-v="${d}" aria-pressed="${d === SUZ}">${d}</button>`).join('')}</div></div>
@@ -84,6 +87,7 @@ function veli() {
   const dersler = [...new Set(KATALOG.map(u => u.ders))].map(d => [d, KATALOG.filter(u => u.ders === d)]);
   $('#ana').innerHTML = `<div class="veli"><a class="geri" href="#">Ana ekrana dön</a><h1>Veli özeti: ${kac(A.ad)}</h1><p class="acik">Bu sayfa yalnızca bu cihazdaki kayıtlardan hazırlanır.</p>
   <section><h2>Son dört hafta</h2><div class="dort" role="img" aria-label="Son dört haftada ${cal} gün çalışıldı">${gn.map(d => `<i class="${G.has(gunAd(d)) ? 'v' : ''}${d > b ? ' ilr3' : ''}">${d.getDate()}</i>`).join('')}</div><p>${cal ? `${cal} ayrı günde çalışıldı.` : 'Bu dönemde kayıtlı çalışma yok.'}</p></section>
+  ${programVeli(plan())}
   <section><h2>Zorlandığı konular</h2><div id="zor"><p>Hazırlanıyor…</p></div></section>
   <section><h2>Derslere göre durum</h2>${dersler.map(([d, L]) => `<h3>${d}</h3><ul class="dl">${L.map(u => { const o = Math.round(oran(u) * 100), t = m.son?.[u.id]; let s = ''; try { s = u.sonuc?.(oku(A)) || ''; } catch { } return `<li><span><b>${kac(u.ad)}</b><small>${[t ? 'Son çalışma: ' + tarih(gunAd(new Date(t))) : 'Henüz çalışılmadı', kac(s)].filter(Boolean).join('. ')}</small></span><em>%${o}</em><b class="cb" aria-hidden="true"><i style="width:${o}%"></i></b></li>`; }).join('')}</ul>`).join('')}</section>
   <section><h2>Günlük tekrar</h2>${g.length ? `<ul class="dl">${g.map(x => `<li><span><b>${tarih(x.t)}</b></span><em>${x.d} / ${x.n}</em><b class="cb" aria-hidden="true"><i style="width:${x.d / x.n * 100}%"></i></b></li>`).join('')}</ul>` : '<p>Henüz günlük tekrar yapılmadı.</p>'}</section>
@@ -109,7 +113,13 @@ function yenilik() {
   pen(`<h2 tabindex="-1" autofocus>Tekrar Üssü yenilendi</h2><p>Sen yokken neler değişti:</p>${surumNotu(S)}<div class="yap"><button class="btn s" data-a="kapat">Tamam, devam et</button></div>`);
   m.surum = SURUMLER[0].no; metaYaz(m);
 }
-function ciz() { ust(); if (!A) return L.length ? kapi() : form(); if (location.hash === '#veli') return veli(); us(); yenilik(); }
+/* mola düğmesi ve çalışma saati uyarısı seçili profile göre kurulur */
+let zamanK = null; function zaman() {
+  const k = A ? A.id + A.ad : ''; if (k === zamanK) return; zamanK = k;
+  TU_ZAMAN.kur(A && { id: A.id, ad: A.ad, kok: new URL('./', location.href).href, oku: meta, yaz: metaYaz, uyg: '', ilk: () => { const x = PLN?.G[0]?.L.find(x => !x.ok); return x && { ad: `${x.d}, ${x.u ? x.ad : x.ad.toLocaleLowerCase('tr')}`, dk: x.dk, url: gorevUrl(x), ac: gorevUrl(x) ? null : () => IS.gorev(x.id) }; } });
+}
+let cizilen = '', kirli = false;
+function ciz() { ust(); zaman(); cizilen = gunAd(new Date()); kirli = false; if (!A) return L.length ? kapi() : form(); if (location.hash === '#veli') return veli(); if (location.hash === '#program') return program(); us(); yenilik(); }
 addEventListener('hashchange', () => { if (A) { ciz(); scrollTo(0, 0); } });
 function sec(id) { if (location.hash) history.replaceState(null, '', location.pathname); A = L.find(p => p.id === id) || null; A ? localStorage.setItem('tu:aktif', id) : localStorage.removeItem('tu:aktif'); ciz(); scrollTo(0, 0); }
 
@@ -138,13 +148,13 @@ const kurulu = matchMedia('(display-mode: standalone)').matches || navigator.sta
 const pen = h => { const d = $('#pen'); d.innerHTML = h; if (!d.open) d.showModal(); };
 const IS = {
   sec: v => sec(v), yeni: () => { form(); scrollTo(0, 0); }, vazgec: ciz, suz: v => { SUZ = v; const y = scrollY; const s = $('.suz').scrollLeft; us(); $('.suz').scrollLeft = s; scrollTo(0, y); $(`.suz [data-v="${v}"]`).focus({ preventScroll: true }); },
-  profil: () => pen(`<h2>${kac(A.ad)}</h2><div class="lst"><button class="btn" data-a="degis">Başka profile geç</button><button class="btn" data-a="duzenle">Adı, karakteri, sınıfı düzenle</button><button class="btn" data-a="veli">Veli özeti</button><button class="btn" data-a="sinav">Sınav takvimi</button><button class="btn" data-a="surum">Neler yeni?</button><button class="btn" data-a="yedek">Yedek al ya da başka cihaza taşı</button>${kurulu ? '' : '<button class="btn" data-a="kur">Telefona uygulama gibi ekle</button>'}<button class="btn t" data-a="silSor">Profili sil</button></div><button class="btn" data-a="kapat">Kapat</button>`),
+  profil: () => pen(`<h2>${kac(A.ad)}</h2><div class="lst"><button class="btn" data-a="degis">Başka profile geç</button><button class="btn" data-a="duzenle">Adı, karakteri, sınıfı düzenle</button><button class="btn" data-a="veli">Veli özeti</button><button class="btn" data-a="programAc">Çalışma programı</button><button class="btn" data-a="sinav">Sınav takvimi</button><button class="btn" data-a="surum">Neler yeni?</button><button class="btn" data-a="yedek">Yedek al ya da başka cihaza taşı</button>${kurulu ? '' : '<button class="btn" data-a="kur">Telefona uygulama gibi ekle</button>'}<button class="btn t" data-a="silSor">Profili sil</button></div><button class="btn" data-a="kapat">Kapat</button>`),
   kapat: () => $('#pen').close(), degis: () => { $('#pen').close(); sec(null); }, duzenle: () => { $('#pen').close(); form(A); scrollTo(0, 0); },
   yedek: () => pen(`<h2>Yedek al</h2><p>Yedeği güvenli bir yere kaydet. Başka cihazda devam etmek için orada Tekrar Üssü’nü açıp “Yedekten geri yükle”yi seç. İki cihaz kendiliğinden eşitlenmez.</p><div class="lst"><button class="btn s" data-a="dosya">Yedek dosyasını kaydet</button><button class="btn" data-a="kod">Yedek kodunu kopyala</button></div><button class="btn" data-a="kapat">Kapat</button>`),
   surum: () => pen(`<h2 tabindex="-1" autofocus>Neler yeni?</h2>${surumNotu(SURUMLER)}<div class="yap"><button class="btn" data-a="kapat">Kapat</button></div>`),
-  veli: () => { $('#pen').close(); location.hash = 'veli'; },
+  veli: () => { $('#pen').close(); location.hash = 'veli'; }, programAc: () => { $('#pen').close(); location.hash = 'program'; },
   yedekSonra: () => { const m = meta(); m.yedekErt = Date.now(); metaYaz(m); ciz(); },
-  sinav: () => { const X = sinavlar(meta()); pen(`<h2>Sınav takvimi</h2>${X.length ? `<ul class="dl">${X.map(s => `<li><span><b>${kac(s.d)}</b><small>${tarih(s.t, { day: 'numeric', month: 'long', weekday: 'long' })}, ${kalan(s.n)}</small></span><button class="btn t" data-a="sinavSil" data-v="${kac(s.d)}|${s.t}" aria-label="${kac(s.d)} sınavını sil">Sil</button></li>`).join('')}</ul>` : '<p>Sınavı ekleyince günlük tekrar o derse ağırlık verir, son 10 günde ilgili uygulama öne geçer.</p>'}
+  sinav: () => { const X = sinavlar(meta()); pen(`<h2>Sınav takvimi</h2>${X.length ? `<ul class="dl">${X.map(s => `<li><span><b>${kac(s.d)}</b><small>${tarih(s.t, { day: 'numeric', month: 'long', weekday: 'long' })}, ${kalan(s.n)}</small></span><button class="btn t" data-a="sinavSil" data-v="${kac(s.d)}|${s.t}" aria-label="${kac(s.d)} sınavını sil">Sil</button></li>`).join('')}</ul>` : '<p>Sınavı ekleyince çalışma programın o güne göre kurulur, günlük tekrar da o derse ağırlık verir.</p>'}
     <form id="sf" class="sf"><label>Ders<select name="d">${[...new Set([...KATALOG.map(u => u.ders), ...SINAV_HAFTASI.L.map(s => s.d)])].map(d => `<option>${d}</option>`).join('')}</select></label><label>Tarih<input type="date" name="t" required min="${gunAd(new Date())}"></label><button class="btn s">Sınavı ekle</button></form><button class="btn" data-a="kapat">Kapat</button>`); },
   oneriEkle: v => { const u = KATALOG.find(x => x.id === v), m = meta(); m.sinav = [...(m.sinav || []), { d: u.ders, t: u.sinav }]; metaYaz(m); ciz(); scrollTo(0, 0); tost('Sınav takvime eklendi.'); },
   haftaEkle: () => { const m = meta(), E = haftaEksik(m); m.sinav = [...(m.sinav || []), ...E.map(({ d, t }) => ({ d, t }))]; metaYaz(m); ciz(); scrollTo(0, 0); tost(`${E.length} sınav takvime eklendi.`); },
@@ -163,6 +173,7 @@ const IS = {
   silSor: () => pen(`<h2>${kac(A.ad)} silinsin mi?</h2><p>Bu profilin bütün ilerlemesi bu cihazdan silinir ve geri alınamaz. Önce yedek almak isteyebilirsin.</p><div class="sr"><button class="btn t" data-a="sil">Profili sil</button><button class="btn" data-a="yedek">Yedek al</button><button class="btn" data-a="kapat">Vazgeç</button></div>`),
   sil: () => { veriSil(A.id); L = L.filter(p => p.id !== A.id); koy('tu:profiller', L); $('#pen').close(); sec(null); tost('Profil silindi.'); },
 };
+Object.assign(IS, PROGRAM_IS);
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) IS[b.dataset.a]?.(b.dataset.v); });
 document.addEventListener('change', e => { if (e.target.id === 'dsy' && e.target.files[0]) e.target.files[0].text().then(yukle); });
 document.addEventListener('submit', e => {
@@ -174,6 +185,10 @@ document.addEventListener('submit', e => {
   const y = id ? L.map(x => x.id === id ? p : x) : [...L, p]; if (!koy('tu:profiller', y)) return; L = y; if (!id) koy('tu:m:' + p.id, { surum: SURUMLER[0].no }); navigator.storage?.persist?.(); sec(p.id);
 });
 addEventListener('pageshow', e => { if (e.persisted) { L = al('tu:profiller', []); A = al2(); ciz(); } });
+/* gün değişince ya da başka sekmede görev bitince program yenilenir; açık pencere ve yazılan ad bozulmaz */
+addEventListener('storage', e => { if (A && e.key?.includes(A.id)) kirli = true; });
+const tazele = () => { if (A && !document.hidden && (kirli || cizilen !== gunAd(new Date())) && !$('#pen').open && !$('#pf') && !TU_ZAMAN.acikMi()) { const y = scrollY; ciz(); scrollTo(0, y); } };
+document.addEventListener('visibilitychange', tazele); setInterval(tazele, 60000);
 ciz();
 /* ana ekrana eklenen uygulama günlerce açık kalabilir: öne gelince yeni sürüm aranır, varsa sayfa yenilenir */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

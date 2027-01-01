@@ -135,10 +135,10 @@ function turSonu() {
   if (final) { kaz = d >= FG; S.fin = { en: Math.max(S.fin.en, d), ok: S.fin.ok || (kaz ? 1 : 0) }; }
   else { const y = Math.round(d / n * 100); ilk = !gecti(b) && y >= GECER; S.bol[b.id] = Math.max(S.bol[b.id] || 0, y); kaz = y >= GECER; }
   yaz();
-  $('#a').innerHTML = `<div class="ic"><div class="znf ${kaz ? '' : 'ol'}"><h1>${kaz ? (final ? 'Zafer!' : 'Bölge senin!') : final ? 'Fırtına yakaladı' : 'Az kaldı'}</h1></div><p class="plan" style="text-align:center">${n} sorunun ${d} tanesini ilk denemede bildin. ${kaz ? (final ? 'Adanın son kalanı sensin.' : 'Fırtına geri çekildi.') : final ? 'En az ${FG} doğru gerekiyor. Aşağıdakilere bakıp yeniden gir.' : `Bölge için yüzde ${GECER} gerekiyor.`}</p>
+  $('#a').innerHTML = `<div class="ic"><div class="znf ${kaz ? '' : 'ol'}"><h1>${kaz ? (final ? 'Zafer!' : 'Bölge senin!') : final ? 'Fırtına yakaladı' : 'Az kaldı'}</h1></div><p class="plan" style="text-align:center">${n} sorunun ${d} tanesini ilk denemede bildin. ${kaz ? (final ? 'Adanın son kalanı sensin.' : 'Fırtına geri çekildi.') : final ? `En az ${FG} doğru gerekiyor. Aşağıdakilere bakıp yeniden gir.` : `Bölge için yüzde ${GECER} gerekiyor.`}</p>
   ${ilk ? `<div class="odl">${gear(BOLGE.indexOf(b))}<div><h3>${b.odul[0]}</h3>${b.odul[1]}.</div></div>` : ''}
   ${Y.length ? `<h2 style="font-size:28px">Bunlara yeniden bak</h2><ul class="yl">${Y.map(q => `<li>${q.s}<small>${q.e}</small></li>`).join('')}</ul>` : ''}
-  <div class="bt">${kaz ? '<button class="b s" data-a="harita"><span>Haritaya dön</span></button>' : `<button class="b s" data-a="${final ? 'finalAc' : 'tur'}" data-v="${b?.id || ''}"><span>Yeniden dene</span></button>${final ? '' : `<button class="b" data-a="kart" data-v="${b.id}"><span>Kartlara bak</span></button>`}<button class="b" data-a="harita"><span>Haritaya dön</span></button>`}<button class="b" data-a="mac"><span>Maç biletini kullan</span></button></div></div>`;
+  <div class="bt">${kaz ? `${TU.gorev ? `<a class="b s" href="${TU.kok}"><span>Programa dön</span></a>` : ''}<button class="b${TU.gorev ? '' : ' s'}" data-a="harita"><span>Haritaya dön</span></button>` : `<button class="b s" data-a="${final ? 'finalAc' : 'tur'}" data-v="${b?.id || ''}"><span>Yeniden dene</span></button>${final ? '' : `<button class="b" data-a="kart" data-v="${b.id}"><span>Kartlara bak</span></button>`}<button class="b" data-a="harita"><span>Haritaya dön</span></button>`}<button class="b" data-a="mac"><span>Maç biletini kullan</span></button></div></div>`;
   T = null; scrollTo(0, 0);
 }
 
@@ -163,6 +163,8 @@ const IS = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) IS[b.dataset.a]?.(b.dataset.v, b); });
 document.addEventListener('keydown', e => { const n = +e.key; if (n && T && !T.bitti && !e.target.matches('input,textarea')) document.querySelectorAll('.sk button')[n - 1]?.click(); });
 harita();
+/* çalışma programından açıldıysa doğrudan o bölüm gelir: b-<bölge>, final, yazili */
+if (TU.gorev) { const b = BOLGE.find(b => 'b-' + b.id === TU.gorev), y = YAZILI.findIndex(y => S.yz[y.id] === undefined); if (b) bolge(b.id); else if (TU.gorev === 'final') IS.finalAc(); else if (TU.gorev.startsWith('yazili')) yazili(y < 0 ? undefined : y); }
 
 /* Günlük tekrar bankası için (araclar/banka.py) */
 window.TU_BANKA = () => BOLGE.flatMap(b => b.soru.filter(q => q.g !== 0 && !q.r).map(q => {

@@ -77,7 +77,7 @@ p{margin:0 0 12px}
 input[type=text],textarea{width:100%;min-height:56px;padding:12px 14px;border-radius:8px;border:3px solid var(--cizgi);background:#fff;color:var(--koyu);font-size:19px}textarea{min-height:150px;resize:vertical}
 form{display:grid;gap:12px}
 .sn{margin-top:16px;padding:14px 16px;border-radius:8px;background:#14532b}.sn.y{background:#6f1f18}.sn p:last-child{margin:0}.sn h3{font-size:27px;margin-bottom:5px}
-.ilt{position:sticky;bottom:0;margin:14px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--gece)}
+.ilt{position:sticky;bottom:0;margin:14px -16px 0;padding:10px max(16px,calc(var(--tu-mola-yer,0px) - (100vw - 100%)/2 + 16px)) calc(12px + env(safe-area-inset-bottom)) 16px;background:var(--gece)}
 /* sonuç */
 .znf{text-align:center;padding:14px 0 6px}.znf h1{font-size:clamp(66px,22vw,128px);color:var(--sari);text-shadow:0 6px 0 #a5600a;transform:rotate(-4deg);animation:gr .45s cubic-bezier(.2,1.6,.4,1) both}.znf.ol h1{font-size:clamp(44px,13vw,72px);color:#fff;text-shadow:0 5px 0 #0e1238}
 @keyframes gr{from{transform:rotate(-4deg) scale(.5);opacity:0}}
@@ -94,6 +94,7 @@ form{display:grid;gap:12px}
 .msj{position:absolute;left:50%;top:19%;transform:translateX(-50%);font:italic 800 32px/1.05 var(--baslik);text-align:center;text-shadow:0 3px 0 #10133f;pointer-events:none;width:80%}
 .dg{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:end;gap:14px}.dg button{border:0;border-radius:50%;touch-action:none;font:italic 800 21px/1 var(--baslik)}.dg .at{width:98px;height:98px;background:var(--sari);color:var(--koyu);font-size:27px}.dg .dv{width:78px;height:78px;background:#c98b4b;color:#271302}.dg .dv small{display:block;font-size:17px}.dg button:active{filter:brightness(1.15)}
 .ort{position:absolute;inset:0;display:grid;place-items:center;background:rgba(14,18,56,.82);overflow:auto;padding:16px}.ort>div{max-width:440px;width:100%;text-align:center}.ort h2{font-size:clamp(44px,12vw,68px);color:var(--sari);margin-bottom:8px}.ort p{font-size:18px}.ort .bt{justify-items:stretch}
+@media(min-width:901px) and (pointer:fine){.dg{right:calc(var(--tu-mola-yer,0px) + 14px)}}
 @media(min-width:620px){.sat{grid-template-columns:1fr 1fr}.pin span{font-size:16px}.hrt{max-width:620px;margin:0 auto}}
 @media(max-width:360px){.cnt{grid-template-columns:repeat(3,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

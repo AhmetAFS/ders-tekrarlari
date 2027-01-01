@@ -584,7 +584,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-act2]");if
 function gStart(){if(P.fuel<1||G.on)return;P.fuel--;save();hud();if($("#gF"))$("#gF").textContent=P.fuel;const cv=$("#gcv"),fig=$("#gfig"),r=fig.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
 cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);const j=JETS.find(x=>x.id===P.act)||JETS.find(x=>x.id===P.jets[0]);
 Object.assign(G,{on:true,c,W:r.width,H:r.height,j,x:r.width/2,tx:null,lives:3,score:0,time:0,b:[],f:[],fire:0,spawn:0,inv:0,keys:{},last:performance.now(),pj:new Path2D(SH[j.sh]),pe:new Path2D(SH.sw)});
-$("#gov").style.display="none";requestAnimationFrame(gLoop)}
+$("#gov").style.display="none";TU.molaGizle(true);requestAnimationFrame(gLoop)}
 function gDraw(p,x,y,s,rot,fill){const c=G.c;c.save();c.translate(x,y);c.rotate(rot);c.scale(s/100,s/100);c.translate(-50,-50);c.fillStyle=fill;c.strokeStyle="#1b1f18";c.lineWidth=2;c.fill(p);c.stroke(p);c.restore()}
 function gLoop(now){if(!G.on)return;const dt=Math.min(2,(now-G.last)/16.67);G.last=now;G.time+=dt/60;const{W,H,j}=G,c=G.c,sp=(3+j.spd*1.1)*dt;
 if(G.keys.l)G.x-=sp;if(G.keys.r)G.x+=sp;if(G.tx!=null){const d=G.tx-G.x;G.x+=Math.sign(d)*Math.min(Math.abs(d),sp*1.4)}G.x=Math.max(28,Math.min(W-28,G.x));const py=H-56;
@@ -600,7 +600,7 @@ G.f.forEach(f=>gDraw(G.pe,f.x,f.y,30,Math.PI,"#e0532c"));
 if(G.inv<=0||Math.floor(G.inv/6)%2){c.fillStyle="#e0532c";c.beginPath();const fl=8+Math.random()*7;c.moveTo(G.x-5,py+24);c.lineTo(G.x,py+24+fl);c.lineTo(G.x+5,py+24);c.fill();gDraw(G.pj,G.x,py,j.sh==="fw"?70:56,0,"#3b4634")}
 const left=Math.max(0,60-G.time);$("#gS").textContent="Puan "+G.score;$("#gT").textContent=Math.ceil(left)+" sn";$("#gL").textContent="Can "+G.lives;
 if(left<=0||G.lives<=0){gEnd();return}requestAnimationFrame(gLoop)}
-function gEnd(){G.on=false;const xp=Math.floor(G.score/20),rec=G.score>P.best;P.xp+=xp;if(rec)P.best=G.score;const bb=document.querySelector(".box .tip b");if(bb)bb.textContent=P.best;const nm=checkMedals();save();hud();
+function gEnd(){G.on=false;TU.molaGizle(false);const xp=Math.floor(G.score/20),rec=G.score>P.best;P.xp+=xp;if(rec)P.best=G.score;const bb=document.querySelector(".box .tip b");if(bb)bb.textContent=P.best;const nm=checkMedals();save();hud();
 const ov=$("#gov");ov.style.display="grid";ov.innerHTML=`<div><h4>${G.lives<=0?"Jet düştü":"Görev tamam"}</h4><p>Puan: <b>${G.score}</b>${rec?" · yeni rekor":""} · +${xp} XP${nm.length?" · yeni madalya: "+nm.map(x=>MED.find(m=>m[0]===x)[1]).join(", "):""}</p><button class="btn pri" id="gGo" ${P.fuel>0?"":"disabled"}>Tekrar kalkış · 1 yakıt (kalan ${P.fuel})</button>${P.fuel>0?"":`<p class="tip" style="margin-top:8px">Yakıt için Görevler'deki Tekrar uçuşunu tamamla.</p>`}</div>`}
 window.addEventListener("keydown",e=>{if(!G.on)return;if(/^(ArrowLeft|a|A)$/.test(e.key)){G.keys.l=1;G.tx=null;e.preventDefault()}if(/^(ArrowRight|d|D)$/.test(e.key)){G.keys.r=1;G.tx=null;e.preventDefault()}});
 window.addEventListener("keyup",e=>{if(/^(ArrowLeft|a|A)$/.test(e.key))G.keys.l=0;if(/^(ArrowRight|d|D)$/.test(e.key))G.keys.r=0});
@@ -610,13 +610,15 @@ document.addEventListener("pointermove",e=>{if(G.on&&e.target.id==="gcv"&&(e.but
 /* Yönlendirme */
 const VIEWS=["gorevler","brifing","hangar","sorti"];
 function route(){let h=location.hash.slice(1);if(h==="gorev"&&!R)h="gorevler";if(h!=="gorev"&&!VIEWS.includes(h))h="gorevler";
-if(h!=="sorti")G.on=false;if(h!=="gorev"&&"speechSynthesis" in window)speechSynthesis.cancel();
+if(h!=="sorti"){G.on=false;TU.molaGizle(false)}if(h!=="gorev"&&"speechSynthesis" in window)speechSynthesis.cancel();
 document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===(h==="gorev"?"v-run":"v-"+h)));
 document.querySelectorAll(".nav a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===h?"page":"false"));
 if(h!=="gorev")R=null;
 if(h==="gorevler")renderHome();if(h==="brifing")renderBrief();if(h==="hangar")renderHangar();if(h==="sorti")renderSorti();window.scrollTo(0,0)}
 window.addEventListener("hashchange",route);
 hud();route();
+/* çalışma programından açıldıysa doğrudan o görev başlar */
+{const g=TU.gorev.replace(/^b-/,"");if(g==="final"?core.every(m=>P.done[m.id]):MS.some(m=>m.id===g))start(g)}
 }
 </script>
 </body>

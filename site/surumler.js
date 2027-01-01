@@ -2,6 +2,13 @@
    no: bir önceki sayının bir fazlası, t: yayın tarihi, m: [başlık, kısa açıklama]. Çocuğun fark edeceği değişiklikleri yaz, en çok altı madde.
    sw.js önbellek adını da buradaki sayıdan alır. */
 const SURUMLER = [
+  { no: 6, t: '2027-01-01', m: [
+    ['Yeni: Bugünün programı', 'Sınav tarihlerine göre her gün ne çalışacağın hazır. Göreve dokun, doğru bölüm açılır, bitince kendi işaretlenir.'],
+    ['Süreyi sen ayarla', 'Eksi ve artı ile bugünün süresini değiştir. Program sayfasında her günü ayrı ayarlayabilir, görevi başka güne alabilirsin.'],
+    ['Kırmızı mola düğmesi', 'Ekranın köşesinde. Bas, 15 dakika 59 saniyelik geri sayım başlasın. Alarm çalınca Enter ile kaldığın yere dön.'],
+    ['Çalışma saati uyarısı', 'Hafta içi saat 17.00’de her gün başka bir mesajla haber verir. Saati program sayfasından değiştirebilirsin.'],
+    ['Veli özetinde program', 'Planlanan ve biten görevler, geride kalan ders.'],
+  ] },
   { no: 5, t: '2027-01-01', m: [
     ['Yeni: Buz Adası', 'İngilizce sınavı için. Flag Square’den Mirror Mall’a beş bölge; maçta yer buz, kayarsın.'],
     ['Yeni: Volkan Adası', 'Fen sınavı için. Kuvvet, tohumlar, sinir sistemi ve yansıma; maçta lav göllerine dikkat.'],

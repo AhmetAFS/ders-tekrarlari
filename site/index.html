@@ -8,6 +8,9 @@
 <meta name="theme-color" content="#10243a">
 <meta name="apple-mobile-web-app-title" content="Tekrar Üssü">
 <title>Tekrar Üssü</title>
+<script>/* açılırken bağlantı kopar da bir dosya gelmezse sayfa kendini yeniler, dakikada en çok bir kez (uygulamalarda kopru.js yapar) */
+addEventListener('error', e => { const d = e.target, a = d.tagName === 'SCRIPT' ? d.src : d.rel === 'stylesheet' ? d.href : ''; if (document.readyState === 'complete' || !a || !a.startsWith(location.origin)) return;
+  try { if (Date.now() - (sessionStorage.tuYenile || 0) < 6e4) return; sessionStorage.tuYenile = Date.now(); } catch { return; } location.reload(); }, true);</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikon/ikon-192.png">
 <link rel="apple-touch-icon" href="ikon/ikon-180.png">
@@ -24,6 +27,9 @@
 <noscript>Tekrar Üssü için JavaScript açık olmalı.</noscript>
 <script src="katalog.js"></script>
 <script src="surumler.js"></script>
+<script src="plan.js"></script>
+<script src="ortak/zaman.js"></script>
+<script src="program.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

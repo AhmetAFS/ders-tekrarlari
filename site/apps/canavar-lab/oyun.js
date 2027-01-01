@@ -125,7 +125,7 @@ function turSonu() {
   yaz();
   const bolum = fin ? ISTASYON.map(s => { const p = T.puan[s.h] || 0; return `<li><em>${s.h}</em><span>${s.konu}</span><b class="${p < 4 ? 'az' : ''}">${p}/5</b></li>`; }).join('') : '';
   $('#a').innerHTML = `<div class="ic snc"><div class="tup" style="--d:${kaz ? 100 : 35}%"><i></i>${canavar(S.m)}</div><h1>${fin ? `${top} / 30` : ilk ? 'Yeni parça!' : kaz ? 'Sehr gut!' : 'Az kaldı'}</h1><p class="plan">${fin ? (kaz ? 'Bu puanla sınava hazırsın.' : 'Hazır olmak için 24 puan hedefle. Düşük kalan bölüme dönüp bir tur çöz.') : `${n} sorunun ${d} tanesini ilk denemede bildin. ${kaz ? (ilk ? `<b>${b.acar[1]}.</b>` : '') : `İstasyon için yüzde ${GECER} gerekiyor.`}`}</p>${bolum ? `<ul class="bol">${bolum}</ul>` : ''}
-  <div class="bt">${ilk ? '<button class="b" data-a="duzen">Canavarı düzenle</button>' : ''}${kaz ? `<button class="b ${ilk ? 'a' : ''}" data-a="lab">Laboratuvara dön</button>` : `<button class="b" data-a="${fin ? 'deneme' : 'tur'}" data-v="${b?.id || ''}">Yeniden dene</button>${fin ? '' : `<button class="b a" data-a="kart" data-v="${b.id}">Kartlara bak</button>`}<button class="b a" data-a="lab">Laboratuvara dön</button>`}</div>
+  <div class="bt">${ilk ? `<button class="b${TU.gorev ? ' a' : ''}" data-a="duzen">Canavarı düzenle</button>` : ''}${kaz ? `${TU.gorev ? `<a class="b" href="${TU.kok}">Programa dön</a>` : ''}<button class="b ${ilk || TU.gorev ? 'a' : ''}" data-a="lab">Laboratuvara dön</button>` : `<button class="b" data-a="${fin ? 'deneme' : 'tur'}" data-v="${b?.id || ''}">Yeniden dene</button>${fin ? '' : `<button class="b a" data-a="kart" data-v="${b.id}">Kartlara bak</button>`}<button class="b a" data-a="lab">Laboratuvara dön</button>`}</div>
   ${Y.length ? `<h2 class="ar">Bunlara yeniden bak</h2><ul class="yl">${Y.map(q => `<li>${q.f ? figur(q.f, q.agri) : ''}<div>${q.f ? '' : q.s}<small>${q.e}</small></div></li>`).join('')}</ul>` : ''}</div>`;
   T = null; scrollTo(0, 0);
 }
@@ -182,3 +182,5 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 document.addEventListener('mousedown', e => { if (e.target.closest('[data-a=harf]')) e.preventDefault(); });
 document.addEventListener('keydown', e => { const n = +e.key; if (n && T && !T.bitti && !e.target.matches('input,textarea')) document.querySelectorAll('.sk button')[n - 1]?.click(); });
 lab();
+/* çalışma programından açıldıysa doğrudan o bölüm gelir */
+if (TU.gorev) { const b = ISTASYON.find(b => 'b-' + b.id === TU.gorev); if (b) ist(b.id); else if (TU.gorev === 'final') deneme(); else if (TU.gorev === 'yazili') yazma(); }

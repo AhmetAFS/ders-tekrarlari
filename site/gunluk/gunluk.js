@@ -3,9 +3,10 @@
   const $ = s => document.querySelector(s), kac = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const oku = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const ad = t => String(t).replace(/\{AD(?::(\w+))?\}/g, (_, e) => kac(TU.ek(e)));
+  const yalniz = TU.gorev.startsWith('u-') ? TU.gorev.slice(2).split('.') : null; // programdaki yanlış turu
   let T, sira, n, ilk, tekrar, cevap;
 
-  function basla() { T = turSec(oku, TU.meta(), TU.sinif); sira = T.slice(); n = 0; ilk = new Map(); tekrar = false; soru(); }
+  function basla() { T = turSec(oku, TU.meta(), TU.sinif, yalniz); sira = T.slice(); n = 0; ilk = new Map(); tekrar = false; soru(); }
   function yaz(x, ok) {
     if (ilk.has(x.id)) return; ilk.set(x.id, ok);
     const S = gunlukOku(oku), e = S.k[x.id] || [0, 0, 0], kutu = ok ? Math.min(5, (e[0] || (x.yeni ? 0 : 1)) + 1) : 0, b = gunYaz(new Date());
@@ -34,9 +35,10 @@
   }
   function son() {
     const d = [...ilk.values()].filter(Boolean).length, Y = T.filter(t => !ilk.get(t.id)), U = [...new Map(Y.map(t => [t.u.id + t.q.k, t])).values()];
+    if (yalniz) { const S = gunlukOku(oku), b = gunYaz(new Date()); yalniz.forEach(u => { S.y[u] = b; }); localStorage.setItem(GUNLUK_KAYIT, JSON.stringify(S)); }
     $('#g').innerHTML = `<div class="gb"><h1 class="bt">${T.length} soruda ${d} doğru</h1><p class="ac">${Y.length ? 'Yanlışların yarın yeniden gelecek. Bugün şu konulara bir göz at:' : 'Hepsini bildin. Bu sorular birkaç gün sonra seni yeniden yoklayacak.'}</p>
     ${U.length ? `<ul class="yk">${U.map(t => `<li><a href="../apps/${t.u.id}/"><b>${kac(t.q.k)}</b><span>${kac(t.u.ad)}</span></a></li>`).join('')}</ul>` : ''}
-    <div class="sr"><a class="btn s" href="${TU.kok}">Ana ekrana dön</a><button class="btn" data-a="yeni">Bir tur daha</button></div></div>`; scrollTo(0, 0);
+    <div class="sr"><a class="btn s" href="${TU.kok}">${yalniz ? 'Programa dön' : 'Ana ekrana dön'}</a><button class="btn" data-a="yeni">Bir tur daha</button></div></div>`; scrollTo(0, 0);
   }
   document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i !== undefined) bitir(+b.dataset.i === sira[0].q.d, +b.dataset.i); else if (b.dataset.a === 'ileri') soru(); else if (b.dataset.a === 'yeni') basla(); });
   document.addEventListener('submit', e => { e.preventDefault(); const v = e.target.elements.c.value; if (!v.trim()) return; bitir(sira[0].q.y.some(a => sadeYaz(a) === sadeYaz(v))); });

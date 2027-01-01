@@ -6,7 +6,7 @@ function macBaslat() {
   S.bilet--; yaz();
   const od = BOLGE.map(gecti), R = 1000, kok = document.createElement('div'); kok.id = 'mc';
   kok.innerHTML = `<canvas aria-label="Maç alanı"></canvas><div class="hud"><div><i id="hc"></i></div><div><i id="hk"></i></div><span id="hm"></span></div><div class="ust"><span class="msjr" id="hr" style="font-weight:700;text-align:right;text-shadow:0 1px 3px #000;line-height:1.25;padding-top:3px"></span><button data-m="dur">Dur</button></div><div class="msj" id="ms" aria-live="polite"></div><div class="dg"><button class="dv">Duvar<small>10</small></button><button class="at">Işın</button></div><div id="ort"></div>`;
-  document.body.append(kok); document.body.style.overflow = 'hidden'; $('#a').inert = true;
+  document.body.append(kok); document.body.style.overflow = 'hidden'; TU.molaGizle(true); $('#a').inert = true;
   const c = kok.querySelector('canvas'), x = c.getContext('2d'), rn = (a, b) => a + Math.random() * (b - a), uz = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const P = { x: 0, y: 0, a: -Math.PI / 2, can: 100, kal: od[1] ? 50 : 0, mal: 20, hiz: od[2] ? 205 : 168, menzil: od[0] ? 380 : 285, at: 0, kes: 0, vur: 0, hak: od[4] ? 1 : 0, adim: 0 };
   const yer = (en, sn) => { for (let i = 0; i < 60; i++) { const a = rn(0, 7), r = Math.sqrt(Math.random()) * R * .9, p = { x: Math.cos(a) * r, y: Math.sin(a) * r }; if (uz(p, P) > en && !N.some(o => uz(o, p) < sn)) return p; } return null; };
@@ -32,11 +32,11 @@ function macBaslat() {
   const kb = e => { const v = e.type === 'keydown', k = e.key.toLowerCase(); if (M.dur) return; if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'w', 'a', 's', 'd', 'e'].includes(k)) e.preventDefault(); tus[k] = v; if (k === ' ') ates = v; if (k === 'e' && v && !e.repeat) duvar(); if (k === 'escape' && v) durdur(); };
   addEventListener('keydown', kb); addEventListener('keyup', kb); addEventListener('resize', boyut);
   const gz = () => { if (document.hidden && !M.dur) durdur(); }; document.addEventListener('visibilitychange', gz);
-  const perde = (b, p, d) => { M.dur = true; ates = false; bt = null; for (const k in tus) tus[k] = false; $('#ort').innerHTML = `<div class="ort"><div role="dialog" aria-label="${b}"><h2>${b}</h2>${p}<div class="bt">${d}</div></div></div>`; $('#ort button').focus(); };
+  const perde = (b, p, d) => { M.dur = true; TU.molaGizle(false); ates = false; bt = null; for (const k in tus) tus[k] = false; $('#ort').innerHTML = `<div class="ort"><div role="dialog" aria-label="${b}"><h2>${b}</h2>${p}<div class="bt">${d}</div></div></div>`; $('#ort button').focus(); };
   const dgm = (m, y, s) => `<button class="b ${s || ''}" data-m="${m}"><span>${y}</span></button>`;
-  const durdur = () => M.bitti || perde('Mola', '<p>Maç seni bekliyor.</p>', dgm('sur', 'Devam et', 's') + dgm('cik', 'Maçtan çık'));
-  kok.addEventListener('click', e => { const m = e.target.closest('[data-m]')?.dataset.m; if (m === 'dur') durdur(); if (m === 'sur') { $('#ort').innerHTML = ''; M.dur = false; son = 0; } if (m === 'cik') cik(); if (m === 'tekrar') { cik(); macBaslat(); } });
-  function cik() { cancelAnimationFrame(raf); removeEventListener('keydown', kb); removeEventListener('keyup', kb); removeEventListener('resize', boyut); document.removeEventListener('visibilitychange', gz); kok.remove(); document.body.style.overflow = ''; $('#a').inert = false; M = null; harita(); }
+  const durdur = () => M.bitti || perde('Maç durdu', '<p>Robotlar yerinde bekliyor.</p>', dgm('sur', 'Devam et', 's') + dgm('cik', 'Maçtan çık'));
+  kok.addEventListener('click', e => { const m = e.target.closest('[data-m]')?.dataset.m; if (m === 'dur') durdur(); if (m === 'sur') { $('#ort').innerHTML = ''; M.dur = false; son = 0; TU.molaGizle(true); } if (m === 'cik') cik(); if (m === 'tekrar') { cik(); macBaslat(); } });
+  function cik() { cancelAnimationFrame(raf); TU.molaGizle(false); removeEventListener('keydown', kb); removeEventListener('keyup', kb); removeEventListener('resize', boyut); document.removeEventListener('visibilitychange', gz); kok.remove(); document.body.style.overflow = ''; $('#a').inert = false; M = null; harita(); }
   function bit(z) { M.bitti = true; if (z) { S.zafer++; S.xp += 20; yaz(); } const k = S.bilet ? dgm('tekrar', `Yeni maç (${S.bilet} bilet)`) : '';
     perde(z ? 'Zafer!' : 'Fırtına kazandı', `<p>${z ? `Son kalan sensin, 20 puan kazandın. Toplam zaferin: ${S.zafer}.` : `${kalan()} robot kalmıştı. ${od.every(Boolean) ? 'Duvarları siper yap, çemberin içinde kal.' : 'Yeni bölge kazanırsan çantana güçlü bir eşya eklenir.'}`}</p>`, dgm('cik', 'Haritaya dön', 's') + k); }
   function hasar(n) { if (M.bitti) return; const k = Math.min(P.kal, n); P.kal -= k; P.can -= n - k; P.vur = .2; if (P.can > 0) return; if (P.hak) { P.hak = 0; P.can = 60; P.x = cem.x; P.y = cem.y; I.length = 0; return mesaj('Yedek paraşüt açıldı!'); } P.can = 0; bit(false); }
