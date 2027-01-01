@@ -1,5 +1,7 @@
-/* Fırtına Adası: harita, kartlar, soru turları, yazılı provası, final. Maç mac.js içinde. */
-const ANAHTAR = 'firtina-adasi-v1', GECER = 80, $ = s => document.querySelector(s);
+/* Ada oyunlarının ortak motoru: harita, kartlar, soru turları, yazılı provası, final. Maç mac.js içinde.
+   Her adanın veri.js dosyası AYAR, BOLGE (beş bölge) ve YAZILI verir; ayrıntı README.md içinde. */
+const ANAHTAR = AYAR.kayit, GECER = 75, FN = AYAR.final * BOLGE.length, FG = Math.ceil(FN * .8), HAK = FN - FG, SORUM = {}; BOLGE.forEach(b => b.soru.forEach(q => SORUM[q.id] = { ...q, b }));
+const $ = s => document.querySelector(s);
 /* q: soru → [doğru, yanlış, seri]; kart: okunan bölge; bol: bölgenin en iyi yüzdesi; yz: yazılı → işaretlenen ölçüt; fin: finalin en iyisi */
 let S = { q: {}, kart: {}, bol: {}, yz: {}, fin: { en: 0, ok: 0 }, xp: 0, bilet: 0, zafer: 0, kiy: 0 };
 try { const k = JSON.parse(localStorage.getItem(ANAHTAR)); if (k) S = { ...S, ...k }; } catch { }
@@ -7,6 +9,12 @@ const yaz = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(S)); } ca
 const kar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const sade = v => String(v).replace(/[İIı]/g, 'i').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
 const kacis = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* metinli sorular karışırken aynı metnin soruları yan yana kalır */
+const karMetin = L => { const g = new Map(); kar(L).forEach(q => { const k = q.x || q.id; g.set(k, [...(g.get(k) || []), q]); }); return [...g.values()].flat(); };
+/* okunuş: AYAR.ses dilinde ses yoksa düğmeler gizli kalır */
+let SES = null; const sesBul = () => { try { const v = speechSynthesis.getVoices().filter(x => x.lang.toLowerCase().startsWith(AYAR.ses)); SES = v.find(x => x.localService) || v[0] || null; } catch { } document.documentElement.classList.toggle('sesli', !!SES); };
+if (AYAR.ses && 'speechSynthesis' in window) { sesBul(); speechSynthesis.addEventListener?.('voiceschanged', sesBul); }
+const soyle = t => { if (!SES) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = SES; u.lang = SES.lang; u.rate = .88; speechSynthesis.speak(u); };
 const gecti = b => (S.bol[b.id] || 0) >= GECER, hepsi = () => BOLGE.every(gecti);
 
 const sv = (v, i) => `<svg viewBox="0 0 ${v}" aria-hidden="true">${i}</svg>`;
@@ -30,29 +38,18 @@ const KIY = [['Kâşif', 0, '#2f8fff', '#ffcf5a'], ['Orman', 100, '#2fa354', '#d
 const kisi = i => sv('36 42', `<path d="M8 41V26q0-7 10-7t10 7v15z" fill="${KIY[i][2]}"/><path d="M12 21h12l-2 20h-8z" fill="${KIY[i][3]}" opacity=".85"/><circle cx="18" cy="12" r="8.500" fill="#f3bf93"/><path d="M8 12Q7 2 18 2t10 10q-5-5-10-5T8 12z" fill="${KIY[i][2]}"/><path d="M11 10h14v4H11z" fill="#14183f"/>`);
 
 /* ---- harita ---- */
-const sinavGun = () => { const b = new Date(), s = (TU.meta().sinav || []).filter(x => x.d === 'Din Kültürü').map(x => { const [y, a, g] = x.t.split('-').map(Number); return Math.round((Date.UTC(y, a - 1, g) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5); }).filter(n => n >= 0); return s.length ? Math.min(...s) : null; };
-const ADA = `<defs><radialGradient id="dz"><stop offset="0" stop-color="#4fd0e8"/><stop offset="1" stop-color="#1673b8"/></radialGradient></defs>
-<path d="M0 0h400v400H0z" fill="url(#dz)"/>
-<path d="M62 92Q84 34 152 46q40-22 92-6 78-14 102 52 34 42 12 96 24 62-20 108-28 70-104 60-52 28-96 2-82 8-102-60-36-50-8-104-8-58 34-102z" fill="#f4dc9a"/>
-<path d="M74 100Q94 50 154 60q42-20 88-4 70-12 92 46 30 42 10 90 20 56-20 96-26 58-94 50-46 24-88 0-72 6-90-50-32-46-6-96-6-50 28-92z" fill="#62c957"/>
-<path d="M66 190Q48 130 96 82q44-28 88 6-20 62-62 88-30 10-56 14z" fill="#3fa84b"/><path d="M220 62q60-16 108 36-6 50-54 54-46-40-54-90z" fill="#9bb36a"/><path d="M70 246q50-22 102 20-8 66-66 70-32-30-36-90z" fill="#d2a75c"/>
-<path d="M130 74q12 40-12 66t10 66 70 30 56 90" fill="none" stroke="#3db7e6" stroke-width="9" stroke-linecap="round"/><path d="M104 120q50 40 92 76 54-40 104-92M196 200l-86 92M200 200l100 96" fill="none" stroke="#eed9a0" stroke-width="7" stroke-dasharray="2 11" stroke-linecap="round"/>
-<g fill="#2b7f3a"><path d="m60 156 10-24 10 24zM76 168l10-24 10 24zM92 64l8-20 8 20zM138 104l8-20 8 20zM150 150l9-22 9 22zM330 190l9-22 9 22zM312 206l9-22 9 22zM232 300l9-22 9 22zM170 340l8-20 8 20zM52 226l8-20 8 20z"/></g>
-<g><path d="m292 60 8-40h14l8 40z" fill="#fff"/><path d="m296 42 2-10h18l2 10z" fill="#ff6b5e"/><path d="M298 12h18v9h-18z" fill="#ffe14a"/><path d="m316 16 54-12v22z" fill="#ffe14a" opacity=".5"/></g>
-<g><path d="M178 168h44v14h-44z" fill="#fff"/><path d="M182 168q0-20 18-22 18 2 18 22z" fill="#8bd3f5"/><path d="M164 182v-46l4-10 4 10v46zM228 182v-46l4-10 4 10v46z" fill="#fff"/><path d="M168 134q32 18 64 0" fill="none" stroke="#14183f" stroke-width="1.500"/><g fill="#ffe14a"><circle cx="178" cy="139" r="2.800"/><circle cx="189" cy="143" r="2.800"/><circle cx="200" cy="144" r="2.800"/><circle cx="211" cy="143" r="2.800"/><circle cx="222" cy="139" r="2.800"/></g></g>
-<path d="M84 270v-32h8v7h8v-7h14v7h8v-7h8v32z" fill="#8d8fb0"/><path d="M102 270v-12h11v12z" fill="#14183f"/><path d="M107 238v-16l16 6-16 6" fill="#ff6b5e"/>
-<path d="M288 268h74v7h-74zM300 275v16M318 275v16M336 275v16M354 275v16" fill="#a8703a" stroke="#a8703a" stroke-width="4"/><path d="M334 250h36l-7 14h-22z" fill="#ff6b5e"/><path d="M350 250v-28l17 22z" fill="#fff"/>`;
+const sinavGun = () => { const b = new Date(), s = (TU.meta().sinav || []).filter(x => x.d === AYAR.ders).map(x => { const [y, a, g] = x.t.split('-').map(Number); return Math.round((Date.UTC(y, a - 1, g) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5); }).filter(n => n >= 0); return s.length ? Math.min(...s) : null; };
 function harita() {
   const n = BOLGE.filter(gecti).length, sira = BOLGE.find(b => !gecti(b)), g = sinavGun(), kl = BOLGE.length - n;
   const bugun = g === null ? '' : g === 0 ? 'Sınav bugün. Kartlara son bir kez göz at, gerisi sende.' : kl ? `Bugünün görevi: <b>${BOLGE.filter(b => !gecti(b)).slice(0, Math.ceil(kl / Math.max(1, g - 1))).map(b => b.ad).join(' ve ')}</b>` : S.fin.ok ? 'Ada senin. Her gün bir final ya da yazılı provası yeter.' : 'Bugünün görevi: <b>Son Çember</b>';
   /* fırtına her kazanılan bölgede geri çekilir */
   const r = [128, 152, 176, 202, 232, 300][n];
-  $('#a').innerHTML = `<div class="ic"><div class="hb"><h1>Fırtına Adası</h1>${g === null ? '' : `<div class="sv">${g ? `<b>${g} gün</b>sınava` : '<b>Bugün</b>sınav'}</div>`}</div>
-  <div class="hrt"><svg viewBox="0 0 400 400" role="img" aria-label="Ada haritası, ${n} bölge kurtarıldı">${ADA}<mask id="mk"><path d="M0 0h400v400H0z" fill="#fff"/><circle cx="200" cy="200" r="${r}" fill="#000"/></mask><path d="M0 0h400v400H0z" fill="#6a1fd0" opacity=".62" mask="url(#mk)"/><circle cx="200" cy="200" r="${r}" fill="none" stroke="#e3c2ff" stroke-width="4"/></svg>
+  $('#a').innerHTML = `<div class="ic"><div class="hb"><h1>${AYAR.ad}</h1>${g === null ? '' : `<div class="sv">${g ? `<b>${g} gün</b>sınava` : '<b>Bugün</b>sınav'}</div>`}</div>
+  <div class="hrt"><svg viewBox="0 0 400 400" role="img" aria-label="Ada haritası, ${n} bölge kurtarıldı">${AYAR.harita}<mask id="mk"><path d="M0 0h400v400H0z" fill="#fff"/><circle cx="200" cy="200" r="${r}" fill="#000"/></mask><path d="M0 0h400v400H0z" fill="${AYAR.pus}" opacity=".62" mask="url(#mk)"/><circle cx="200" cy="200" r="${r}" fill="none" stroke="#e3c2ff" stroke-width="4"/></svg>
   ${BOLGE.map(b => `<button class="pin ${gecti(b) ? 'ok' : b === sira ? 'sr' : ''}" style="left:${b.x}%;top:${b.y}%" data-a="bolge" data-v="${b.id}"><i>${gecti(b) ? IK.tik : IK.ok}</i><span>${b.ad}</span></button>`).join('')}</div>
   <p class="plan">${bugun || (n ? `Fırtınayı ${n} bölgeden sürdün. ${kl ? 'Sıradaki seni bekliyor.' : 'Son Çember açıldı.'}` : `${kacis(TU.ad)}, ada fırtınanın altında. Bir bölge kazan, fırtına geri çekilsin.`)}</p>
-  <button class="b s g" data-a="${sira ? 'bolge' : 'finalAc'}" data-v="${sira?.id || ''}"><span>${sira ? `${sira.ad}’${sira.id === 'ramazan' ? 'na' : 'ne'} atla` : S.fin.ok ? 'Son Çember’i yeniden oyna' : 'Son Çember’e gir'}</span></button>
-  <div class="sat"><button class="st" data-a="finalAc">${IK.sandik}<span><h3>Son Çember</h3><small>${hepsi() ? 'Final: 20 karışık soru, 4 hata hakkı.' : `Final. ${kl} bölge daha kazanınca açılır.`}</small></span><em>${S.fin.en ? S.fin.en + '/20' : ''}</em></button>
+  <button class="b s g" data-a="${sira ? 'bolge' : 'finalAc'}" data-v="${sira?.id || ''}"><span>${sira ? `${sira.ye} atla` : S.fin.ok ? 'Son Çember’i yeniden oyna' : 'Son Çember’e gir'}</span></button>
+  <div class="sat"><button class="st" data-a="finalAc">${IK.sandik}<span><h3>Son Çember</h3><small>${hepsi() ? `Final: ${FN} karışık soru, ${HAK} hata hakkı.` : `Final. ${kl} bölge daha kazanınca açılır.`}</small></span><em>${S.fin.en ? S.fin.en + '/' + FN : ''}</em></button>
   <button class="st" data-a="yazili">${IK.kalem}<span><h3>Yazılı provası</h3><small>Cevabını yaz, örnekle karşılaştır, kendini puanla.</small></span><em>${Object.keys(S.yz).length}/${YAZILI.length}</em></button>
   <button class="st" data-a="mac">${IK.mac}<span><h3>Maç</h3><small>${S.bilet ? 'Fırtına daralıyor, robotları temizle, son kalan ol.' : 'Bir soru turunu bitir, maç bileti kazan.'}</small></span><em>${S.bilet} bilet</em></button></div>
   <section class="alt"><h2>Çantan</h2><p>Her bölge maçta işine yarayan bir eşya verir.</p><ul class="cnt">${BOLGE.map((b, i) => `<li class="${gecti(b) ? '' : 'yok'}" style="--c:${GEAR[i][0]}">${gear(i)}${b.odul[0]}</li>`).join('')}</ul></section>
@@ -78,15 +75,15 @@ function kart(id, n = 0) {
 /* ---- soru turu ---- */
 let T = null;
 function turBaslat(tip, L, b) { T = { tip, b, L, sira: L.slice(), ilk: new Map(), tekrar: false }; soru(); }
-const bolgeTuru = id => { const b = BOLGE.find(x => x.id === id); turBaslat('bolge', kar(b.soru).map(q => SORUM[q.id]), b); };
-/* final: her bölgeden 4 soru, zorlanılanlar önce */
-const finalTuru = () => turBaslat('final', kar(BOLGE.flatMap(b => kar(b.soru).map(q => { const x = S.q[q.id] || [0, 0, 0]; return [SORUM[q.id], x[1] * 2 - x[2] + Math.random() * 2]; }).sort((a, c) => c[1] - a[1]).slice(0, 4).map(x => x[0]))));
+const bolgeTuru = id => { const b = BOLGE.find(x => x.id === id); turBaslat('bolge', karMetin(b.soru).map(q => SORUM[q.id]), b); };
+/* final: her bölgeden AYAR.final soru, zorlanılanlar önce */
+const finalTuru = () => turBaslat('final', karMetin(BOLGE.flatMap(b => kar(b.soru).map(q => { const x = S.q[q.id] || [0, 0, 0]; return [SORUM[q.id], x[1] * 2 - x[2] + Math.random() * 2]; }).sort((a, c) => c[1] - a[1]).slice(0, AYAR.final).map(x => x[0]))));
 function soru() {
   const q = T.sira[0]; if (!q) return turSonu();
   T.bitti = false; T.hata = 0; const y = [...T.ilk.values()].filter(v => !v).length;
-  $('#a').innerHTML = `<div class="ic">${ust('Turdan çık', T.tip === 'final' ? `<span class="klk" role="img" aria-label="${Math.max(0, 4 - y)} hata hakkın kaldı">Kalkan ${[0, 1, 2, 3].map(i => `<i class="${i < 4 - y ? '' : 'x'}"></i>`).join('')}</span>` : `<span>${T.b.ad}</span>`)}
+  $('#a').innerHTML = `<div class="ic">${ust('Turdan çık', T.tip === 'final' ? `<span class="klk" role="img" aria-label="${Math.max(0, HAK - y)} hata hakkın kaldı">Kalkan ${[...Array(HAK).keys()].map(i => `<i class="${i < HAK - y ? '' : 'x'}"></i>`).join('')}</span>` : `<span>${T.b.ad}</span>`)}
   <div class="cub" role="img" aria-label="${T.L.length} sorudan ${T.ilk.size} tanesi cevaplandı">${T.L.map(l => `<i class="${T.ilk.has(l.id) ? (T.ilk.get(l.id) ? 'd' : 'y') : l === q ? 's' : ''}"></i>`).join('')}</div>
-  ${T.tekrar ? '<p class="nr"><b>Bir daha dene</b></p>' : T.tip === 'final' ? `<p class="nr">${q.b.ad}</p>` : ''}<h2 class="so" tabindex="-1">${q.s}</h2><div id="al"></div><div id="sn" aria-live="polite"></div></div>`;
+  ${T.tekrar ? '<p class="nr"><b>Bir daha dene</b></p>' : T.tip === 'final' ? `<p class="nr">${q.b.ad}</p>` : ''}${q.x ? `<div class="mt"><p>${q.x}</p><button class="ses" data-a="ses" data-t="${kacis(q.x.replace(/<[^>]+>/g, ' '))}">Metni dinle</button></div>` : ''}<h2 class="so" tabindex="-1">${q.s}</h2>${q.r ? `<div class="rsm">${q.r}</div>` : ''}<div id="al"></div><div id="sn" aria-live="polite"></div></div>`;
   TIP[q.t]($('#al'), q); scrollTo(0, 0); $('.so').focus({ preventScroll: true });
 }
 function bitir(ok) {
@@ -135,10 +132,10 @@ const TIP = {
 function turSonu() {
   const d = [...T.ilk.values()].filter(Boolean).length, n = T.L.length, Y = T.L.filter(q => !T.ilk.get(q.id)), b = T.b, final = T.tip === 'final';
   let kaz, ilk = false; S.bilet = Math.min(5, S.bilet + 1);
-  if (final) { kaz = n - d <= 4; S.fin = { en: Math.max(S.fin.en, d), ok: S.fin.ok || (kaz ? 1 : 0) }; }
+  if (final) { kaz = d >= FG; S.fin = { en: Math.max(S.fin.en, d), ok: S.fin.ok || (kaz ? 1 : 0) }; }
   else { const y = Math.round(d / n * 100); ilk = !gecti(b) && y >= GECER; S.bol[b.id] = Math.max(S.bol[b.id] || 0, y); kaz = y >= GECER; }
   yaz();
-  $('#a').innerHTML = `<div class="ic"><div class="znf ${kaz ? '' : 'ol'}"><h1>${kaz ? (final ? 'Zafer!' : 'Bölge senin!') : final ? 'Fırtına yakaladı' : 'Az kaldı'}</h1></div><p class="plan" style="text-align:center">${n} sorunun ${d} tanesini ilk denemede bildin. ${kaz ? (final ? 'Adanın son kalanı sensin.' : 'Fırtına geri çekildi.') : final ? 'En az 16 doğru gerekiyor. Aşağıdakilere bakıp yeniden gir.' : `Bölge için yüzde ${GECER} gerekiyor.`}</p>
+  $('#a').innerHTML = `<div class="ic"><div class="znf ${kaz ? '' : 'ol'}"><h1>${kaz ? (final ? 'Zafer!' : 'Bölge senin!') : final ? 'Fırtına yakaladı' : 'Az kaldı'}</h1></div><p class="plan" style="text-align:center">${n} sorunun ${d} tanesini ilk denemede bildin. ${kaz ? (final ? 'Adanın son kalanı sensin.' : 'Fırtına geri çekildi.') : final ? 'En az ${FG} doğru gerekiyor. Aşağıdakilere bakıp yeniden gir.' : `Bölge için yüzde ${GECER} gerekiyor.`}</p>
   ${ilk ? `<div class="odl">${gear(BOLGE.indexOf(b))}<div><h3>${b.odul[0]}</h3>${b.odul[1]}.</div></div>` : ''}
   ${Y.length ? `<h2 style="font-size:28px">Bunlara yeniden bak</h2><ul class="yl">${Y.map(q => `<li>${q.s}<small>${q.e}</small></li>`).join('')}</ul>` : ''}
   <div class="bt">${kaz ? '<button class="b s" data-a="harita"><span>Haritaya dön</span></button>' : `<button class="b s" data-a="${final ? 'finalAc' : 'tur'}" data-v="${b?.id || ''}"><span>Yeniden dene</span></button>${final ? '' : `<button class="b" data-a="kart" data-v="${b.id}"><span>Kartlara bak</span></button>`}<button class="b" data-a="harita"><span>Haritaya dön</span></button>`}<button class="b" data-a="mac"><span>Maç biletini kullan</span></button></div></div>`;
@@ -147,15 +144,16 @@ function turSonu() {
 
 /* ---- yazılı provası ---- */
 function yazili(i) {
-  if (i === undefined) { $('#a').innerHTML = `<div class="ic">${ust('Haritaya dön')}<h1 class="bb">Yazılı provası</h1><p>Sınavdaki gibi tam cümleyle yaz. Sonra örnek cevabı aç ve kendini dürüstçe puanla.</p><div class="sat" style="grid-template-columns:1fr">${YAZILI.map((y, n) => `<button class="st" style="grid-template-columns:1fr auto" data-a="yz" data-v="${n}"><span>${y.s}</span><em>${S.yz[y.id] === undefined ? '' : `${S.yz[y.id]}/2`}</em></button>`).join('')}</div></div>`; return scrollTo(0, 0); }
+  if (i === undefined) { $('#a').innerHTML = `<div class="ic">${ust('Haritaya dön')}<h1 class="bb">Yazılı provası</h1><p>Sınavdaki gibi tam cümleyle yaz. Sonra örnek cevabı aç ve kendini dürüstçe puanla.</p><div class="sat" style="grid-template-columns:1fr">${YAZILI.map((y, n) => `<button class="st" style="grid-template-columns:1fr auto" data-a="yz" data-v="${n}"><span>${y.s}</span><em>${S.yz[y.id] === undefined ? '' : `${S.yz[y.id]}/${y.o.length}`}</em></button>`).join('')}</div></div>`; return scrollTo(0, 0); }
   const y = YAZILI[i];
-  $('#a').innerHTML = `<div class="ic">${ust('Haritaya dön', `<span>${+i + 1} / ${YAZILI.length}</span>`)}<h2 class="so" tabindex="-1">${y.s}</h2><form id="yz" data-i="${i}"><label><span class="gizli">Cevabın</span><textarea name="c" placeholder="Cevabını buraya yaz"></textarea></label><button class="b s"><span>Örnek cevabı gör</span></button></form><div id="sn"></div></div>`; scrollTo(0, 0);
+  $('#a').innerHTML = `<div class="ic">${ust('Haritaya dön', `<span>${+i + 1} / ${YAZILI.length}</span>`)}<h2 class="so" tabindex="-1">${y.s}</h2>${y.m ? `<div class="mt" style="margin-bottom:14px"><p>${y.m}</p></div>` : ''}<form id="yz" data-i="${i}"><label><span class="gizli">Cevabın</span><textarea name="c" placeholder="Cevabını buraya yaz"></textarea></label><button class="b s"><span>Örnek cevabı gör</span></button></form><div id="sn"></div></div>`; scrollTo(0, 0);
 }
 document.addEventListener('submit', e => { if (e.target.id !== 'yz') return; e.preventDefault(); const t = e.target.elements.c, i = +e.target.dataset.i, y = YAZILI[i];
   if (t.value.trim().length < 15) { $('#sn').innerHTML = '<p style="margin-top:12px" role="alert">Önce en az bir cümle yaz; örneğe sonra bakmak daha çok işe yarar.</p>'; return t.focus(); }
   t.readOnly = true; e.target.querySelector('button').remove(); $('#sn').innerHTML = `<div class="sn"><h3>Örnek cevap</h3><p>${y.c}</p></div><h3 style="font-size:26px;margin:20px 0 10px">Cevabında hangileri var?</h3><div class="sk">${y.o.map((o, n) => `<label class="olc"><input type="checkbox" value="${n}"><span>${o}</span></label>`).join('')}</div><div class="bt"><button class="b s" data-a="yzKaydet" data-v="${i}"><span>Puanımı kaydet</span></button></div>`; $('.sn').scrollIntoView({ block: 'nearest' }); });
 
 const IS = {
+  ses: (v, b) => soyle(b.dataset.t),
   harita, bolge, kart: (v, b) => kart(v, +(b.dataset.n || 0)), tur: bolgeTuru, ileri: soru, yazili: () => yazili(), yz: v => yazili(v),
   finalAc: () => { if (hepsi()) return finalTuru(); const b = BOLGE.find(x => !gecti(x)); $('#duyuru').textContent = 'Final için önce bütün bölgeleri kazan.'; bolge(b.id); },
   yzKaydet: v => { const y = YAZILI[v], p = document.querySelectorAll('#sn input:checked').length, ilk = S.yz[y.id] === undefined; S.yz[y.id] = p; if (ilk) { S.xp += 10; S.bilet = Math.min(5, S.bilet + 1); } yaz(); +v + 1 < YAZILI.length ? yazili(+v + 1) : yazili(); },
@@ -165,3 +163,9 @@ const IS = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) IS[b.dataset.a]?.(b.dataset.v, b); });
 document.addEventListener('keydown', e => { const n = +e.key; if (n && T && !T.bitti && !e.target.matches('input,textarea')) document.querySelectorAll('.sk button')[n - 1]?.click(); });
 harita();
+
+/* Günlük tekrar bankası için (araclar/banka.py) */
+window.TU_BANKA = () => BOLGE.flatMap(b => b.soru.filter(q => q.g !== 0 && !q.r).map(q => {
+  const x = { i: q.id, k: b.konu, q: q.s, e: q.e, x: q.x };
+  return q.t === 'sec' ? { ...x, o: q.o, d: 0 } : q.t === 'dy' ? { ...x, q: 'Doğru mu, yanlış mı?<br>' + q.s, o: ['Doğru', 'Yanlış'], d: q.d ? 0 : 1, s: 1 } : q.t === 'yaz' ? { ...x, y: q.y } : null;
+}).filter(Boolean));

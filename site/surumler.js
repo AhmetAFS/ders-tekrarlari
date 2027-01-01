@@ -2,6 +2,13 @@
    no: bir önceki sayının bir fazlası, t: yayın tarihi, m: [başlık, kısa açıklama]. Çocuğun fark edeceği değişiklikleri yaz, en çok altı madde.
    sw.js önbellek adını da buradaki sayıdan alır. */
 const SURUMLER = [
+  { no: 5, t: '2027-01-01', m: [
+    ['Yeni: Buz Adası', 'İngilizce sınavı için. Flag Square’den Mirror Mall’a beş bölge; maçta yer buz, kayarsın.'],
+    ['Yeni: Volkan Adası', 'Fen sınavı için. Kuvvet, tohumlar, sinir sistemi ve yansıma; maçta lav göllerine dikkat.'],
+    ['Sınav takvimin hazır', 'Yedi sınavı tek dokunuşla ekle. Sıradaki sınavın çalışması kendiliğinden öne geçer.'],
+    ['Ne zaman eklendi?', 'Her çalışmanın tarihi artık resminin üstünde yazıyor.'],
+    ['Daha kısa Fırtına Adası', 'Benzer sorular çıktı. Bir bölgeyi 8 soruda bitirebilirsin.'],
+  ] },
   { no: 4, t: '2027-01-01', m: [
     ['Yeni: Canavar Laboratuvarı', 'Almanca sınavı için. Altı istasyonu kazandıkça kendi canavarını kurarsın.'],
     ['Sınav kâğıdıyla aynı düzen', 'A’dan F’ye: vücut, ağrılar, cümle sırası, sein ve ihr, okuma, tanıtma. Sonunda 30 puanlık deneme var.'],

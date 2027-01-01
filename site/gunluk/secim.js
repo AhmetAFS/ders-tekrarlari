@@ -10,13 +10,15 @@ const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { 
 function turSec(oku, meta, sinif) {
   const S = gunlukOku(oku), bugun = gunNo(), U = KATALOG.filter(u => BANKA[u.id]);
   const yakin = new Set((meta.sinav || []).filter(s => { const f = gunNo(new Date(s.t + 'T12:00')) - bugun; return f >= 0 && f <= 14; }).map(s => s.d));
-  const ozel = new Set((meta.sinav || []).filter(s => U.some(u => u.ders === s.d && u.sinav === s.t)).map(s => s.d)), sinavda = u => yakin.has(u.ders) && (!ozel.has(u.ders) || (meta.sinav || []).some(s => s.d === u.ders && s.t === u.sinav));
+  const ozel = new Set((meta.sinav || []).filter(s => U.some(u => u.ders === s.d && u.sinav === s.t)).map(s => s.d)), sinavda = u => u.sinif === sinif && yakin.has(u.ders) && (!ozel.has(u.ders) || (meta.sinav || []).some(s => s.d === u.ders && s.t === u.sinav));
+  /* sınavı olan çalışma her zaman önde, sınavı en yakın olan en önde */
+  const kalanGun = u => Math.min(...(meta.sinav || []).filter(s => s.d === u.ders).map(s => gunNo(new Date(s.t + 'T12:00')) - bugun).filter(f => f >= 0));
   const H = { vade: [], zayif: [], gorulen: [], yeni: [] };
   for (const u of U) {
     let dr; try { dr = u.durum?.(oku) || (() => ''); } catch { dr = () => ''; }
-    const basladi = !!meta.son?.[u.id];
+    const basladi = !!meta.son?.[u.id], onem = sinavda(u) ? 8 - kalanGun(u) * .25 : (basladi ? 2 : 0) + (u.sinif === sinif ? 1 : 0);
     for (const q of BANKA[u.id]) {
-      const id = u.id + '|' + q.i, k = S.k[id], x = { id, u, q, on: (sinavda(u) ? 4 : 0) + (basladi ? 2 : 0) + (u.sinif === sinif ? 1 : 0) };
+      const id = u.id + '|' + q.i, k = S.k[id], x = { id, u, q, on: onem };
       if (k) { if (k[1] <= bugun) H.vade.push({ ...x, on: x.on + (k[0] === 0 ? 8 : 0) + Math.min(3, (bugun - k[1]) / 7) }); continue; }
       const d = dr(q.i); H[d === 'z' ? 'zayif' : d === 'g' ? 'gorulen' : 'yeni'].push({ ...x, yeni: d !== 'z' && d !== 'g' });
     }

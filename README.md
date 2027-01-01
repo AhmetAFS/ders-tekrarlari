@@ -12,7 +12,8 @@ Birden çok profil, telefon desteği, ana ekrana ekleme ve çevrimdışı açıl
   - `gunluk/` Bugünün tekrarı: `secim.js` seçim ve aralıklı tekrar kuralları, `gunluk.js` ekran, `banka.js` toplanan sorular (elle değiştirilmez)
   - `ortak/kopru.js` her uygulamanın kaydını profile göre ayırır, öğrencinin adını verir, dönüş çubuğunu koyar
   - `ortak/tank/` dört tank oyununun ortak motoru ve görünümü
-  - `apps/<id>/` uygulamalar; tank oyunlarında yalnızca `index.html` ve `sorular.js` vardır
+  - `ortak/ada/` ada oyunlarının (Fırtına, Volkan, Buz) ortak motoru, maçı ve görünümü
+  - `apps/<id>/` uygulamalar; ada oyunlarında `index.html`, `veri.js` ve `kapak.svg`, tank oyunlarında yalnızca `index.html` ve `sorular.js` vardır
 - `araclar/ekle.py` yeni uygulama ekleme aracı
 - `araclar/banka.py` soruları uygulamalardan toplayıp `site/gunluk/banka.js` dosyasını yazar (Google Chrome gerekir)
 
@@ -29,5 +30,9 @@ Profil kaydı `tu:m:<profil>` içinde durur: `son` uygulamaların son açılış
 7. `main` dalına gönder. GitHub Actions kendiliğinden yayınlar.
 
 Yeni tank oyunu için `site/apps/gezegen-kuvvet/` klasörünü kopyala, `sorular.js` içindeki soruları, `BOL`, `CARDS` ve `AYAR` değerlerini değiştir. `AYAR.kayit` her oyunda farklı olmalı.
+
+Yeni ada oyunu için `site/apps/buz-adasi/` klasörünü kopyala: `index.html` içindeki renkleri, `veri.js` içindeki `AYAR` (kayıt anahtarı, ders, final için bölge başına soru, harita, maç renkleri), tam beş `BOLGE` ve `YAZILI` değerlerini değiştir. Katalog kaydına `...ada(kayıt, final soru sayısı, yazılı sayısı)` ekle.
+
+Bir çalışmada yazılılarla birlikte en çok 50 soru olsun. Katalogdaki `eklendi` tarihi kart resminin üstünde görünür. Okulun sınav tarihleri `katalog.js` içindeki `SINAV_HAFTASI` listesindedir.
 
 Yayındaki bir uygulamanın `localStorage` anahtarını, klasör adını ya da soru kimliklerini değiştirme: öğrencilerin ilerlemesi kaybolur.

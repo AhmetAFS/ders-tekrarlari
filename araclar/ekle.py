@@ -49,7 +49,7 @@ def main():
         print('DİKKAT: viewport etiketi yok, telefonda küçük görünür')
     print('Kayıt anahtarları:', ', '.join(a or b for a, b in anahtarlar) or 'bulunamadı')
     print('\nsite/katalog.js içindeki KATALOG listesine ekle ve ilerleme hesabını uygulamanın kaydına göre yaz:\n')
-    print(f"""  {{ id: '{uid}', ad: 'AD', konu: 'KONU', ders: 'DERS', sinif: 6, tur: 'tekrar', renk: '#1a5fb4', simge: 'tugla', yeni: '{datetime.date.today()}',
+    print(f"""  {{ id: '{uid}', ad: 'AD', konu: 'KONU', ders: 'DERS', sinif: 6, tur: 'tekrar', renk: '#1a5fb4', simge: 'tugla', eklendi: '{datetime.date.today()}',
     ilerleme: oku => 0 }},""")
     print('\nSoruları günlük tekrara katmak için sayfaya window.TU_BANKA ekle ve araclar/banka.py çalıştır (README, 4. adım).')
     print('Yayınlamadan önce site/surumler.js başına yeni sürüm notunu ekle.')

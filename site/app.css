@@ -74,6 +74,9 @@ h2{font-size:23px;font-weight:800;letter-spacing:-.02em}
 .pst{position:relative;background:var(--r);display:grid;place-items:center;overflow:hidden;color:#fff;font-size:44px;font-weight:800}
 .pst svg{width:64px;height:64px}
 .pst img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pst time{position:absolute;left:6px;top:6px;background:#fff;color:#13233a;border-radius:5px;padding:2px 6px;font-size:12.5px;line-height:1.3;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.35);white-space:nowrap}
+.gz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hft{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 16px}.hft b{display:inline-block;min-width:62px;margin-right:6px}
 .kic{padding:14px 16px;display:grid;gap:3px;align-content:center}
 .kic h3{font-size:17px;font-weight:600;line-height:1.25}
 .kic small{font-size:14px;color:var(--sonuk);line-height:1.4}

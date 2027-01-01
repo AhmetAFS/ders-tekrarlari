@@ -1,8 +1,19 @@
-/* Fırtına Adası: kartlar ve sorular. Soru kimliklerini değiştirme, ilerleme ve günlük tekrar onlara bağlı.
+/* Fırtına Adası: kartlar ve sorular; oyun ortak/ada içinde. Soru kimliklerini değiştirme, ilerleme ve günlük tekrar onlara bağlı.
    t: sec (o[0] doğru) | dy (d) | yaz (y: kabul edilenler) | es (c: [sol, sağ]) | sira (l doğru sırada) | ayir (k: iki kutu, l: [metin, kutu]) | harf (k)
    e: açıklama. g: 0 ise günlük tekrara girmez (benzeri başka uygulamada var). */
+const AYAR = { kayit: 'firtina-adasi-v1', ad: 'Fırtına Adası', ders: 'Din Kültürü', final: 4, pus: '#6a1fd0', mac: {}, harita: `<defs><radialGradient id="dz"><stop offset="0" stop-color="#4fd0e8"/><stop offset="1" stop-color="#1673b8"/></radialGradient></defs>
+<path d="M0 0h400v400H0z" fill="url(#dz)"/>
+<path d="M62 92Q84 34 152 46q40-22 92-6 78-14 102 52 34 42 12 96 24 62-20 108-28 70-104 60-52 28-96 2-82 8-102-60-36-50-8-104-8-58 34-102z" fill="#f4dc9a"/>
+<path d="M74 100Q94 50 154 60q42-20 88-4 70-12 92 46 30 42 10 90 20 56-20 96-26 58-94 50-46 24-88 0-72 6-90-50-32-46-6-96-6-50 28-92z" fill="#62c957"/>
+<path d="M66 190Q48 130 96 82q44-28 88 6-20 62-62 88-30 10-56 14z" fill="#3fa84b"/><path d="M220 62q60-16 108 36-6 50-54 54-46-40-54-90z" fill="#9bb36a"/><path d="M70 246q50-22 102 20-8 66-66 70-32-30-36-90z" fill="#d2a75c"/>
+<path d="M130 74q12 40-12 66t10 66 70 30 56 90" fill="none" stroke="#3db7e6" stroke-width="9" stroke-linecap="round"/><path d="M104 120q50 40 92 76 54-40 104-92M196 200l-86 92M200 200l100 96" fill="none" stroke="#eed9a0" stroke-width="7" stroke-dasharray="2 11" stroke-linecap="round"/>
+<g fill="#2b7f3a"><path d="m60 156 10-24 10 24zM76 168l10-24 10 24zM92 64l8-20 8 20zM138 104l8-20 8 20zM150 150l9-22 9 22zM330 190l9-22 9 22zM312 206l9-22 9 22zM232 300l9-22 9 22zM170 340l8-20 8 20zM52 226l8-20 8 20z"/></g>
+<g><path d="m292 60 8-40h14l8 40z" fill="#fff"/><path d="m296 42 2-10h18l2 10z" fill="#ff6b5e"/><path d="M298 12h18v9h-18z" fill="#ffe14a"/><path d="m316 16 54-12v22z" fill="#ffe14a" opacity=".5"/></g>
+<g><path d="M178 168h44v14h-44z" fill="#fff"/><path d="M182 168q0-20 18-22 18 2 18 22z" fill="#8bd3f5"/><path d="M164 182v-46l4-10 4 10v46zM228 182v-46l4-10 4 10v46z" fill="#fff"/><path d="M168 134q32 18 64 0" fill="none" stroke="#14183f" stroke-width="1.500"/><g fill="#ffe14a"><circle cx="178" cy="139" r="2.800"/><circle cx="189" cy="143" r="2.800"/><circle cx="200" cy="144" r="2.800"/><circle cx="211" cy="143" r="2.800"/><circle cx="222" cy="139" r="2.800"/></g></g>
+<path d="M84 270v-32h8v7h8v-7h14v7h8v-7h8v32z" fill="#8d8fb0"/><path d="M102 270v-12h11v12z" fill="#14183f"/><path d="M107 238v-16l16 6-16 6" fill="#ff6b5e"/>
+<path d="M288 268h74v7h-74zM300 275v16M318 275v16M336 275v16M354 275v16" fill="#a8703a" stroke="#a8703a" stroke-width="4"/><path d="M334 250h36l-7 14h-22z" fill="#ff6b5e"/><path d="M350 250v-28l17 22z" fill="#fff"/>` };
 const BOLGE = [
-  { id: 'vahiy', ad: 'Vahiy Vadisi', konu: 'Vahiy ve peygamberler', x: 24, y: 27, odul: ['Uzun namlu', 'Işın daha uzağa gider'],
+  { id: 'vahiy', ad: 'Vahiy Vadisi', ye: 'Vahiy Vadisi’ne', konu: 'Vahiy ve peygamberler', x: 24, y: 27, odul: ['Uzun namlu', 'Işın daha uzağa gider'],
     kart: [
       { b: 'Akıl tek başına yeter mi?', m: '<p>Akıl büyük bir nimet: onunla hesap yapar, doğruyu yanlıştan ayırırız. Ama <b>“Ben kimim?”, “Nereden geldim?”, “Ölümden sonra ne var?”</b> gibi sorularda herkesin tahmini farklı çıkar.</p><p><b>Vahiy</b>, Allah’ın (cc) emir, yasak ve mesajlarını peygamberleri aracılığıyla insanlara bildirmesidir. Aklın yerine geçmez, ona yol gösterir.</p>' },
       { b: 'Vahiy ne için geldi?', m: '<p>Amacı, insanı <b>doğru yola yönlendirmek</b>; <b>dünyada ve ahirette mutlu</b> olmasını sağlamaktır.</p><p>Kur’an-ı Kerim <b>inanç, ibadet, ahlak ve toplum hayatı</b> hakkında mesajlar verir. Bazılarını geçmiş peygamberlerin ve milletlerin ibretli olaylarıyla, yani <b>kıssalarla</b> anlatır.</p>' },
@@ -12,36 +23,30 @@ const BOLGE = [
     soru: [
       { id: 'v1', t: 'sec', s: 'Kaan bir uzay belgeselinden sonra “Ölünce bize ne olacak?” diye merak etti. Bu soruda ona en güvenilir yolu ne gösterir?', o: ['Vahyin bildirdikleri', 'Daha güçlü bir teleskop', 'Sınıfta yapılan bir oylama', 'Kendi tahmini'], e: 'Ölümden sonrası gözlemle ya da tahminle bilinemez. Vahiy tam da böyle konularda yol gösterir.' },
       { id: 'v2', t: 'sec', s: 'Vahyin temel amacı nedir?', o: ['İnsanı doğru yola yönlendirip iki dünyada da mutlu etmek', 'İnsana yalnızca eski olayları öğretmek', 'İnsanın artık düşünmesine gerek bırakmamak', 'Bazı insanları ötekilerden üstün kılmak'], e: 'Vahiy doğru yolu gösterir; dünya ve ahiret mutluluğunu amaçlar.' },
-      { id: 'v3', t: 'dy', s: 'Vahiy geldiği için insanın aklını kullanmasına gerek kalmamıştır.', d: false, e: 'Akıl da vahiy de nimettir. Vahyi anlamak ve uygulamak için de akıl gerekir.' },
       { id: 'v4', t: 'sec', s: 'Kur’an-ı Kerim’de geçmiş peygamberlerden ve milletlerden söz eden ibretli olaylara ne ad verilir?', o: ['Kıssa', 'Mukabele', 'Fitre', 'Hicret'], e: 'Bu olaylara kıssa denir. Amaçları ders çıkarmamızı sağlamaktır.' },
       { id: 'v5', t: 'sec', s: 'Bir peygamberin, aralarında yaşadığı insanları iyi tanıması neyi kolaylaştırmıştır?', o: ['Onlarla sağlıklı iletişim kurup vahyi doğru iletmesini', 'Vahyi toplumun isteğine göre değiştirmesini', 'İbadetlerden muaf tutulmasını', 'Kendi fikirlerini vahiy diye anlatmasını'], e: 'Toplumunu tanıyan elçi, mesajı insanların anlayacağı biçimde ve eksiksiz ulaştırır.' },
       { id: 'v6', t: 'sec', s: 'Hangisi bir peygamberin görevi <b>olamaz</b>?', o: ['Vahyin beğenilmeyen yerlerini değiştirmek', 'İbadetlerin nasıl yapılacağını göstermek', 'İyi davrananları cennetle müjdelemek', 'İnsanları kötülüğe karşı uyarmak'], e: 'Peygamberler vahyi olduğu gibi iletir. Ekleme, çıkarma ya da değiştirme yapmaz.' },
       { id: 'v7', t: 'es', s: 'Her peygamberi, onunla anılan özelliğe bağla.', c: [['Hz. İbrahim (as)', 'Teslimiyet'], ['Hz. Eyyüb (as)', 'Sabır'], ['Hz. Yusuf (as)', 'İffet ve affedicilik'], ['Hz. Musa (as)', 'Zulme karşı mücadele'], ['Hz. Muhammed (sav)', 'Güzel ahlak']], e: 'İbrahim teslimiyet, Eyyüb sabır, Yusuf affedicilik, Musa zulme karşı mücadele, Hz. Muhammed (sav) güzel ahlak.' },
       { id: 'v8', t: 'harf', s: 'Allah’ın mesajlarını peygamberleri aracılığıyla bildirmesi', k: 'VAHİY', e: 'Vahiy.' },
-      { id: 'v9', t: 'yaz', s: 'Hz. Yakub ve Hz. Eyyüb, zorluklar karşısındaki hangi özellikleriyle anılır? Tek kelimeyle yaz.', y: ['sabır', 'sabırlı', 'sabırlı olmak', 'sabırları'], e: 'İkisi de sabrıyla örnek olmuştur.' },
-      { id: 'v10', t: 'dy', s: 'Peygamberler namaz ve oruç gibi ibadetleri yalnızca anlatmış, uygulamayı insanlara bırakmıştır.', d: false, e: 'İbadetleri kendileri yaparak göstermişlerdir. Böylece vahyin hayatta nasıl uygulanacağı görülmüştür.' },
       { id: 'v11', t: 'ayir', s: 'Hangi soruyu akıl ve gözlemle çözeriz, hangisinde vahyin yol göstermesine ihtiyaç duyarız?', k: ['Akıl ve gözlem', 'Vahiy yol gösterir'], l: [['12 elmayı 4 kişiye nasıl bölerim?', 0], ['Niçin yaratıldım?', 1], ['Su kaç derecede kaynar?', 0], ['Ölümden sonra hayat var mı?', 1]], e: 'Ölçülebilen konuları akıl ve gözlemle çözeriz. Yaratılış amacı ve ahiret gibi konularda vahiy yol gösterir.' },
     ] },
-  { id: 'felak', ad: 'Felak Feneri', konu: 'Felak suresi', x: 76, y: 24, odul: ['Fırtına kalkanı', 'Maça 50 kalkanla başlarsın'],
+  { id: 'felak', ad: 'Felak Feneri', ye: 'Felak Feneri’ne', konu: 'Felak suresi', x: 76, y: 24, odul: ['Fırtına kalkanı', 'Maça 50 kalkanla başlarsın'],
     kart: [
       { b: 'Adı nereden geliyor?', m: '<p><b>Felak</b>, “sabah aydınlığı, şafak” demektir; ilk ayette geçer. Sure <b>5 ayettir</b>.</p><p>Felak ve Nâs surelerine birlikte <b>Muavvizeteyn</b> denir: “kendileriyle Allah’a (cc) sığınılan” iki sure.</p>' },
       { b: 'Ne öğretiyor?', m: '<p>Sure bazı kötülükleri sayar ve bunlardan Allah’a (cc) sığınmayı öğretir. Sırayı unutma:</p><p class="iri">Önce tedbir, sonra dua</p><p>Namazda <b>Fatiha’dan sonra</b> okunabilir. Hz. Muhammed (sav), Felak ve Nâs’ın <b>sabah ve akşam üçer kez</b> okunmasını tavsiye etmiştir.</p>' },
       { b: 'Ayet ayet', m: '<ol class="ayet"><li><i>Ḳul eûzü birabbil felaḳ</i>De ki: “Sabahın Rabb’ine sığınırım;</li><li><i>Min şerri mâ ḫalaḳ</i>Yarattığı şeylerden gelebilecek kötülüklerden,</li><li><i>Ve min şerri ğâsiḳin iẕâ veḳab</i>Karanlığı çöktüğü zaman gecenin şerrinden,</li><li><i>Ve min şerrin neffâs̱âti fil uḳad</i>Düğümlere üfürenlerin şerrinden,</li><li><i>Ve min şerri ḥâsidin iẕâ ḥased</i>Kıskandığı vakit kıskanç kişinin şerrinden!”</li></ol>' },
     ],
     soru: [
-      { id: 'f1', t: 'sec', g: 0, s: 'Surenin adı olan “felak” günün hangi anını anlatır?', o: ['Sabahın aydınlanmasını', 'Güneşin batmasını', 'Öğle vaktini', 'Gece yarısını'], e: 'Felak, sabah aydınlığı ve şafak demektir.' },
       { id: 'f2', t: 'sira', s: 'Ayetlerin anlamlarını surede geçtiği sıraya diz.', l: ['De ki: “Sabahın Rabb’ine sığınırım;', 'Yarattığı şeylerden gelebilecek kötülüklerden,', 'Karanlığı çöktüğü zaman gecenin şerrinden,', 'Düğümlere üfürenlerin şerrinden,', 'Kıskandığı vakit kıskanç kişinin şerrinden!”'], e: 'Sıra: sabahın Rabb’i, yaratılanlar, gece, düğümlere üfürenler, kıskanç kişi.' },
       { id: 'f3', t: 'es', s: 'Ayetin okunuşunu anlamına bağla.', c: [['Ḳul eûzü birabbil felaḳ', 'Sabahın Rabb’ine sığınırım'], ['Min şerri mâ ḫalaḳ', 'Yarattıklarının kötülüğünden'], ['Ve min şerri ğâsiḳin iẕâ veḳab', 'Karanlık gecenin şerrinden'], ['Ve min şerrin neffâs̱âti fil uḳad', 'Düğümlere üfürenlerden'], ['Ve min şerri ḥâsidin iẕâ ḥased', 'Kıskanç kişinin şerrinden']], e: 'İpucu: “ḥâsid” haset eden, yani kıskanan; “felaḳ” sabah aydınlığı.' },
       { id: 'f4', t: 'yaz', g: 0, s: 'Felak suresiyle birlikte Muavvizeteyn adını alan öteki sure hangisidir?', y: ['nas', 'nâs', 'nas suresi', 'nâs suresi'], e: 'Nâs suresi.' },
       { id: 'f5', t: 'sec', s: 'Defne bisikletiyle dik bir yokuştan inecek. Hangisi Felak suresinin öğrettiği tavra en uygundur?', o: ['Kaskını takıp frenini kontrol eder, sonra dua eder', 'Kask takmaz, yalnızca dua eder', 'Kaskını takar, duaya gerek olmadığını düşünür', 'Korkar ve bir daha bisiklete binmez'], e: 'Önce elimizden gelen tedbiri alır, sonra Allah’a (cc) sığınırız. İkisi birlikte olur.' },
       { id: 'f6', t: 'sec', g: 0, s: 'Hz. Muhammed (sav), Felak ve Nâs surelerinin ne zaman okunmasını tavsiye etmiştir?', o: ['Sabah ve akşam üçer kez', 'Yalnızca cuma günleri', 'Öğlen birer kez', 'Yalnızca ramazan ayında'], e: 'Sabah ve akşam üçer defa okunmasını tavsiye etmiştir.' },
-      { id: 'f7', t: 'sec', g: 0, s: 'Hangisi Felak suresinde sığınılan kötülüklerden biri <b>değildir</b>?', o: ['Yolculuğun uzun sürmesi', 'Karanlığı çöken gecenin şerri', 'Kıskanç kişinin şerri', 'Düğümlere üfürenlerin şerri'], e: 'Surede yaratılanlar, gece, düğümlere üfürenler ve kıskanç kişi geçer.' },
-      { id: 'f8', t: 'dy', s: 'Felak suresi beş ayetten oluşur.', d: true, e: 'Evet, 5 ayettir.' },
       { id: 'f9', t: 'sec', s: 'Ela resim yarışmasını kazanınca bir arkadaşı onu çekemeyip kötülük düşündü. Bu durum surenin hangi ayetiyle ilgilidir?', o: ['5. ayet: kıskanç kişinin şerri', '3. ayet: gecenin şerri', '1. ayet: sabahın Rabb’i', '4. ayet: düğümlere üfürenler'], e: 'Son ayet, kıskandığı zaman kıskanç kişiden gelebilecek kötülükten sığınmayı öğretir.' },
       { id: 'f10', t: 'sec', s: 'Namaz kılan biri Felak suresini nerede okuyabilir?', o: ['Fatiha suresinden sonra', 'Fatiha suresinden önce', 'Selam verdikten sonra', 'Yalnızca secdede'], e: 'Namazda Fatiha’nın ardından okunabilir.' },
       { id: 'f11', t: 'harf', s: 'Sabah aydınlığı, şafak', k: 'FELAK', e: 'Felak.' },
     ] },
-  { id: 'ramazan', ad: 'Ramazan Meydanı', konu: 'Oruç, ramazan, Kadir Gecesi', x: 50, y: 52, odul: ['Hız botları', 'Daha hızlı koşarsın'],
+  { id: 'ramazan', ad: 'Ramazan Meydanı', ye: 'Ramazan Meydanı’na', konu: 'Oruç, ramazan, Kadir Gecesi', x: 50, y: 52, odul: ['Hız botları', 'Daha hızlı koşarsın'],
     kart: [
       { b: 'İbadet ve oruç', m: '<p>İnsan Allah’ı (cc) tanımak ve O’na kulluk etmek için yaratılmıştır. <b>İbadet</b>, Allah’ın rızasını kazanmak <b>niyetiyle</b> yapılan davranıştır.</p><p><b>Oruç</b> sözlükte “uzak durmak, kendini tutmak” demektir.</p><div class="cizgi"><span>Tan yeri ağarır<b>Oruç başlar</b></span><span>Güneş batar<b>Oruç açılır</b></span></div><p>Tan yerinin ağarması, güneş doğmadan önceki ilk aydınlıktır.</p>' },
       { b: 'Ramazan ayı', m: '<p><b>Hicri takvimin 9. ayıdır.</b> Hicri takvim hicretle başlar ve Ay’ın Dünya etrafında dolanmasına dayanır.</p><p>Bu ayda oruç tutmak <b>farzdır</b> ve İslam’ın beş temel esasından biridir.</p>' },
@@ -55,13 +60,10 @@ const BOLGE = [
       { id: 'r5', t: 'sec', s: 'Kur’an-ı Kerim’in ilk inen ayetleri hangileridir?', o: ['Alak suresinin ilk beş ayeti', 'Felak suresinin tamamı', 'Kadir suresinin ilk üç ayeti', 'Fatiha suresinin tamamı'], e: 'İlk vahiy, Alak suresinin ilk beş ayetidir.' },
       { id: 'r6', t: 'sec', s: 'Kadir Gecesi’ni özel kılan olay nedir?', o: ['Kur’an-ı Kerim’in indirilmeye başlanması', 'Hicretin başlaması', 'Oruç ayının sona ermesi', 'İlk mukabelenin yapılması'], e: 'Kur’an bu gecede indirilmeye başlanmıştır.' },
       { id: 'r7', t: 'yaz', s: 'Boşluğu tamamla: “Kadir Gecesi ____ aydan daha hayırlıdır.”', y: ['bin', '1000'], e: 'Kadir suresinde bin aydan daha hayırlı olduğu bildirilir.' },
-      { id: 'r8', t: 'sec', s: 'Ramazanda bir grup insan bir araya geliyor; biri Kur’an okuyor, diğerleri takip ediyor. Bu geleneğin adı nedir?', o: ['Mukabele', 'Teravih', 'İftar', 'Kıssa'], e: 'Kaynağı, Hz. Peygamber ile Cebrail’in (as) karşılıklı okumasıdır.' },
-      { id: 'r9', t: 'dy', s: 'Ramazan orucu sünnet olan bir ibadettir.', d: false, e: 'Ramazan orucu farzdır. Sünnet olan, oruç açarken dua etmektir.' },
       { id: 'r10', t: 'es', s: 'Kavramı ipucuna bağla.', c: [['Oruç', 'Ramazanda tutulması farz'], ['Kadir Gecesi', 'Bin aydan daha hayırlı'], ['Mukabele', 'Kur’an’ı karşılıklı okuma'], ['Teravih', 'Ramazana özgü gece namazı'], ['Hicri takvim', 'Hicretle başlar, Ay’a dayanır']], e: 'Bu beş kavram yazılıda en sık karışanlardandır.' },
-      { id: 'r11', t: 'harf', s: 'Oruç ve Kur’an ayı', k: 'RAMAZAN', e: 'Ramazan.' },
       { id: 'r12', t: 'sec', s: 'Hangisi “ibadet” tanımına uyar?', o: ['Allah’ın rızasını umarak yaşlı komşusuna yardım eden Ömer', 'Videosu beğenilsin diye yardım eden Can', 'Ceza almamak için odasını toplayan Su', 'Canı sıkıldığı için yürüyüşe çıkan Ege'], e: 'Bir davranışı ibadet yapan, Allah’ın rızasını kazanma niyetidir.' },
     ] },
-  { id: 'kazanim', ad: 'Kazanım Kalesi', konu: 'Orucun kazandırdıkları', x: 27, y: 75, odul: ['Çift ışın', 'Her atışta iki ışın çıkar'],
+  { id: 'kazanim', ad: 'Kazanım Kalesi', ye: 'Kazanım Kalesi’ne', konu: 'Orucun kazandırdıkları', x: 27, y: 75, odul: ['Çift ışın', 'Her atışta iki ışın çıkar'],
     kart: [
       { b: 'Sana ne kazandırır?', m: '<ul><li><b>Sabır ve irade:</b> Duygunu ve davranışını kontrol edersin.</li><li><b>Güzel ahlak:</b> Bencillik ve kibirden uzaklaşırsın.</li><li><b>Şükür:</b> Nimetin değerini bilir, israf etmezsin.</li><li><b>Sağlık:</b> Beslenmen düzene girer, vücudun dinlenir.</li><li><b>Manevi arınma:</b> Oruç, teravih, mukabele ve tövbe insanı temizler.</li></ul>' },
       { b: 'Topluma ne kazandırır?', m: '<ul><li><b>Yardımlaşma:</b> İftar davetleri, fitre ve sadaka.</li><li><b>Empati:</b> Aç kalanın hâlini daha iyi anlarız.</li><li><b>Birlik:</b> Aynı sofra, aynı saf.</li></ul><p>Kolay ayırma yolu: Fayda yalnız bana mı kalıyor (<b>bireysel</b>), başkasına da ulaşıyor mu (<b>toplumsal</b>)?</p>' },
@@ -73,14 +75,11 @@ const BOLGE = [
       { id: 'k3', t: 'sec', s: '“Oruç bir kalkandır” hadisine göre bu kalkan insanı en çok neye karşı korur?', o: ['Kötü söz ve davranışlara', 'Yağmura ve soğuğa', 'Zor sınavlara', 'Uykusuzluğa'], e: 'Hadisin devamı açıklar: Oruçlu saygısızlık yapmasın, kötü konuşmasın.' },
       { id: 'k4', t: 'sec', s: 'Hadisi tamamla: “Oruç ____ yarısıdır.”', o: ['sabrın', 'ilmin', 'temizliğin', 'cömertliğin'], e: '“Oruç sabrın yarısıdır.”' },
       { id: 'k5', t: 'sec', s: 'İftara bir saat kala Ela, “Her gün böyle aç kalan insanlar ne hissediyor?” diye düşündü. Bu düşünce hangi kazanımı gösterir?', o: ['Empati', 'İsraf', 'Kibir', 'Hoşgörüsüzlük'], e: 'Kendini başkasının yerine koymak empatidir. Paylaşma isteği de buradan doğar.' },
-      { id: 'k6', t: 'dy', s: 'Orucun yararı yalnızca oruç tutan kişiyedir.', d: false, e: 'Fitre, sadaka, iftar sofraları ve teravih topluma da yarar sağlar.' },
       { id: 'k7', t: 'yaz', s: 'Ramazan ayında ihtiyaç sahiplerine verilen, beş harfli yardımın adı nedir?', y: ['fitre', 'fıtra'], e: 'Fitre, yardımlaşma ve dayanışmayı güçlendirir.' },
       { id: 'k8', t: 'sec', s: 'Teneffüste biri oruçlu Yiğit’e kırıcı bir söz söyledi. Orucun kazandırdığı ahlaka en uygun davranış hangisidir?', o: ['“Ben oruçluyum” deyip sakince uzaklaşmak', 'Aynı sözle karşılık vermek', 'Sınıfta onu küçük düşürmek', 'İftardan sonra kavga etmek için sözleşmek'], e: 'Sabretmek ve kötü sözden uzak durmak. Oruç burada kalkan olur.' },
       { id: 'k9', t: 'sec', s: '“Oruç tutunuz ki sıhhat bulasınız.” Bu hadis orucun hangi yararını anlatır?', o: ['Sağlığa katkısını', 'Yardımlaşmaya katkısını', 'Takvimle ilişkisini', 'İsrafı önlemesini'], e: '“Sıhhat” sağlık demektir.' },
-      { id: 'k10', t: 'sec', s: 'Hangisi orucun <b>topluma</b> yararına örnektir?', o: ['Sokakta herkesin katıldığı iftar sofrası kurulması', 'Kişinin öfkesini tutmayı öğrenmesi', 'Kişinin daha düzenli beslenmesi', 'Kişinin kendi iradesini denemesi'], e: 'Ortak sofra birlik ve paylaşmayı artırır. Diğer üçü bireysel yarardır.' },
-      { id: 'k11', t: 'dy', s: 'Teravih namazı ve birlikte yapılan iftar, toplumda birlik duygusunu güçlendirir.', d: true, e: 'İnsanlar bir araya gelir, aynı duyguyu paylaşır.' },
     ] },
-  { id: 'iftar', ad: 'İftar İskelesi', konu: 'İftar duası', x: 75, y: 76, odul: ['Yedek paraşüt', 'Bir kez düşersen oyuna geri dönersin'],
+  { id: 'iftar', ad: 'İftar İskelesi', ye: 'İftar İskelesi’ne', konu: 'İftar duası', x: 75, y: 76, odul: ['Yedek paraşüt', 'Bir kez düşersen oyuna geri dönersin'],
     kart: [
       { b: 'Duanın hükmü', m: '<p>Oruç açarken dua etmek <b>sünnettir</b>. Hz. Peygamber, iftar vaktinde yapılan duanın geri çevrilmeyeceğini müjdelemiştir.</p><div class="cizgi"><span>Ramazan orucu<b>Farz</b></span><span>İftar duası<b>Sünnet</b></span></div>' },
       { b: 'Parça parça dua', m: '<ol class="ayet"><li><i>Allâhümme</i>Allah’ım!</li><li><i>leke sumtü</i>Senin rızan için oruç tuttum,</li><li><i>ve bike âmentü</i>sana inandım,</li><li><i>ve aleyke tevekkeltü</i>sana güvendim.</li><li><i>ve alâ rızḳıke eftartü</i>Senin rızkınla orucumu açtım.</li></ol>' },
@@ -90,12 +89,9 @@ const BOLGE = [
       { id: 'i1', t: 'sira', s: 'İftar duasını doğru sırayla kur.', l: ['Allâhümme', 'leke sumtü', 've bike âmentü', 've aleyke tevekkeltü', 've alâ rızḳıke eftartü'], e: 'Allâhümme leke sumtü ve bike âmentü ve aleyke tevekkeltü ve alâ rızḳıke eftartü.' },
       { id: 'i2', t: 'es', s: 'Duanın bölümünü anlamına bağla.', c: [['Allâhümme', 'Allah’ım!'], ['leke sumtü', 'Senin rızan için oruç tuttum'], ['ve bike âmentü', 'Sana inandım'], ['ve aleyke tevekkeltü', 'Sana güvendim'], ['ve alâ rızḳıke eftartü', 'Senin rızkınla orucumu açtım']], e: 'İpucu: âmentü iman, tevekkeltü tevekkül (güvenmek), rızk rızık.' },
       { id: 'i3', t: 'sec', s: 'Oruç açarken dua etmenin dinî hükmü nedir?', o: ['Sünnet', 'Farz', 'Yasak', 'Yalnızca çocuklara farz'], e: 'Oruç tutmak farz, iftarda dua etmek sünnettir.' },
-      { id: 'i4', t: 'dy', s: 'Ramazan orucunu tutmak farz, oruç açarken dua etmek sünnettir.', d: true, e: 'Bu ikisi yazılıda sık karıştırılır.' },
       { id: 'i5', t: 'sec', s: '“Senin rızkınla orucumu açtım” diyen kişi neyi kabul etmiş olur?', o: ['Nimetleri verenin Allah olduğunu', 'Yemeği kendi emeğine borçlu olduğunu', 'Orucun o gün zor geçtiğini', 'Ertesi gün oruç tutmayacağını'], e: 'Rızkı veren Allah’tır; bu cümle şükrü de içinde taşır.' },
       { id: 'i6', t: 'sec', s: 'İftar duasında hangisi <b>yer almaz</b>?', o: ['Hacca gitmeye niyet etmek', 'Allah’a inanmak', 'Allah’a güvenmek', 'Orucu Allah rızası için tutmak'], e: 'Duada iman, güven, Allah rızası ve rızık geçer; hacla ilgili bir söz yoktur.' },
       { id: 'i7', t: 'harf', s: 'Gün batınca oruç açmak', k: 'İFTAR', e: 'İftar.' },
-      { id: 'i8', t: 'harf', s: 'Oruç açarken dua etmenin hükmü', k: 'SÜNNET', e: 'Sünnet.' },
-      { id: 'i9', t: 'sec', s: 'Duada “sana güvendim” anlamına gelen bölüm hangisidir?', o: ['ve aleyke tevekkeltü', 've bike âmentü', 'leke sumtü', 'Allâhümme'], e: 'Tevekkeltü, tevekkül kelimesiyle aynı köktendir: Allah’a güvenmek.' },
       { id: 'i10', t: 'dy', s: 'Hz. Peygamber, iftar vaktinde yapılan duanın geri çevrilmeyeceğini müjdelemiştir.', d: true, e: 'Bu yüzden iftar vakti dua için değerli bir andır.' },
       { id: 'i11', t: 'yaz', s: 'Duadaki “leke sumtü” bölümü, hangi ibadeti Allah rızası için yaptığımızı söyler? Tek kelimeyle yaz.', y: ['oruç', 'oruc', 'orucu', 'oruç tutmak'], e: '“Senin rızan için oruç tuttum.”' },
     ] },
@@ -112,10 +108,3 @@ const YAZILI = [
   { id: 'y7', s: 'İftar duasının anlamını yaz ve bu duadan çıkardığın iki mesajı belirt.', o: ['Anlamını eksiksiz yazdım (rıza, inanç, güven, rızık)', 'İki ayrı mesaj yazdım'], c: '“Allah’ım! Senin rızan için oruç tuttum, sana inandım, sana güvendim. Senin rızkınla orucumu açtım.” Mesajlar: İbadet yalnızca Allah rızası için yapılır. Nimetleri veren Allah’tır, O’na şükredilir.' },
   { id: 'y8', s: 'Ramazanda ailene ya da çevrene yararlı olmak için yapabileceğin iki davranış yaz.', o: ['Gerçekten yapabileceğim bir davranış yazdım', 'Birincisinden farklı ikinci bir davranış yazdım'], c: 'Örnek: İftar sofrasını hazırlamaya yardım ederim. Harçlığımın bir kısmını ihtiyacı olan biri için ayırırım. Farklı uygun cevaplar da doğrudur.' },
 ];
-const SORUM = {}; BOLGE.forEach(b => b.soru.forEach(q => SORUM[q.id] = { ...q, b }));
-
-/* Günlük tekrar bankası için (araclar/banka.py) */
-window.TU_BANKA = () => BOLGE.flatMap(b => b.soru.filter(q => q.g !== 0).map(q => {
-  const x = { i: q.id, k: b.konu, q: q.s, e: q.e };
-  return q.t === 'sec' ? { ...x, o: q.o, d: 0 } : q.t === 'dy' ? { ...x, q: 'Doğru mu, yanlış mı?<br>' + q.s, o: ['Doğru', 'Yanlış'], d: q.d ? 0 : 1, s: 1 } : q.t === 'yaz' ? { ...x, y: q.y } : null;
-}).filter(Boolean));

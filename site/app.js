@@ -22,14 +22,14 @@ function al2() { const id = localStorage.getItem('tu:aktif'); return L.find(p =>
 const oku = p => k => al(`tu:p:${p.id}:${k}`);
 const oran = u => { try { return Math.max(0, Math.min(1, u.ilerleme?.(oku(A)) || 0)); } catch { return 0; } };
 const adTemiz = v => v.normalize('NFC').replace(/[^\p{L}\p{M}0-9 .'’-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 18).trim();
-const yeniMi = u => u.yeni && Date.now() - Date.parse(u.yeni) < 21 * 864e5;
+const yeniMi = u => u.eklendi && Date.now() - Date.parse(u.eklendi) < 21 * 864e5;
 const gunAd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 let tz; function tost(t) { $('#tost').textContent = t; clearTimeout(tz); tz = setTimeout(() => $('#tost').textContent = '', 4500); }
 
 function ust() {
   $('#ust').innerHTML = `<div class="ic"><div class="marka"><img src="ikon/ikon-192.png" alt="">Tekrar Üssü</div>${A ? `<button class="kim" data-a="profil" aria-label="${kac(A.ad)}, profil menüsü">${av(A.av)}<span>${kac(A.ad)}</span></button>` : ''}</div>`;
 }
-const kart = u => { const o = Math.round(oran(u) * 100); return `<a class="krt" href="apps/${u.id}/?p=${A.id}"><span class="pst" style="--r:${u.renk}">${u.resim ? `<img src="${u.resim}" alt="" loading="lazy">` : simge(u)}</span><span class="kic"><h3>${kac(u.ad)}${yeniMi(u) ? '<span class="yeni">Yeni</span>' : ''}</h3><small>${u.ders}, ${u.sinif}. sınıf</small><small>${kac(u.konu)}</small><span class="ilr">${o ? `<b role="img" aria-label="Yüzde ${o} tamamlandı"><i style="width:${o}%"></i></b>${o === 100 ? 'Bitti' : '%' + o}` : 'Başlanmadı'}</span></span></a>`; };
+const kart = u => { const o = Math.round(oran(u) * 100); return `<a class="krt" href="apps/${u.id}/?p=${A.id}"><span class="pst" style="--r:${u.renk}">${u.resim ? `<img src="${u.resim}" alt="" loading="lazy">` : simge(u)}${u.eklendi ? `<time datetime="${u.eklendi}"><span class="gz">Eklendi: </span>${tarih(u.eklendi, { day: 'numeric', month: 'short', year: 'numeric' })}</time>` : ''}</span><span class="kic"><h3>${kac(u.ad)}${yeniMi(u) ? '<span class="yeni">Yeni</span>' : ''}</h3><small>${u.ders}, ${u.sinif}. sınıf</small><small>${kac(u.konu)}</small><span class="ilr">${o ? `<b role="img" aria-label="Yüzde ${o} tamamlandı"><i style="width:${o}%"></i></b>${o === 100 ? 'Bitti' : '%' + o}` : 'Başlanmadı'}</span></span></a>`; };
 
 const meta = () => al('tu:m:' + A.id, {}), metaYaz = m => koy('tu:m:' + A.id, m);
 const gunSay = t => { const [y, a, g] = t.split('-').map(Number), b = new Date(); return Math.round((Date.UTC(y, a - 1, g) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5); };
@@ -42,20 +42,25 @@ const yedekGun = m => (m.gun || []).filter(g => !m.yedek || g > gunAd(new Date(m
 const yedekLazim = m => yedekGun(m) >= 4 && Date.now() - (m.yedekErt || 0) > 7 * 864e5;
 const yedeklendi = () => { const m = meta(); m.yedek = Date.now(); delete m.yedekErt; metaYaz(m); };
 
+/* sınav haftasından takvimde olmayan dersler; "benim değil" denen ders ya da hafta sorulmaz */
+const haftaEksik = m => { const H = SINAV_HAFTASI, r = m.sinavRed || []; return r.includes(H.id) ? [] : H.L.filter(s => s.s.includes(A.sinif) && gunSay(s.t) >= 0 && !(m.sinav || []).some(x => x.d === s.d && gunSay(x.t) >= 0) && !KATALOG.some(u => r.includes(u.id) && u.ders === s.d && u.sinav === s.t)); };
+
 function us() {
   const m = meta(), son = Object.entries(m.son || {}).sort((a, b) => b[1] - a[1]).map(([k]) => KATALOG.find(u => u.id === k)).find(Boolean);
   const T = KATALOG.filter(x => x.tur === 'tekrar'), D = ['Hepsi', ...new Set(T.map(x => x.ders))], X = sinavlar(m), s0 = X[0];
-  /* 10 gün içinde sınav varsa o dersin bitmemiş uygulaması öne geçer */
-  const acil = s0 && s0.n <= 10 && T.filter(x => x.ders === s0.d && oran(x) < 1).sort((a, b) => (b.sinav === s0.t) - (a.sinav === s0.t) || (b.sinif === A.sinif) - (a.sinif === A.sinif) || oran(b) - oran(a))[0];
-  /* çalışmanın sınav tarihi takvimde yoksa bir kez sorulur */
-  const oneri = T.find(x => x.sinav && x.sinif === A.sinif && gunSay(x.sinav) >= 0 && !(m.sinavRed || []).includes(x.id) && !(m.sinav || []).some(s => s.d === x.ders && gunSay(s.t) >= 0));
+  /* 10 gün içinde sınav varsa o dersin bitmemiş uygulaması öne geçer; bu sınıfa uygun çalışması olmayan ders atlanır */
+  const aday = s => T.filter(x => x.ders === s.d && x.sinif === A.sinif && oran(x) < 1).sort((a, b) => (b.sinav === s.t) - (a.sinav === s.t) || oran(b) - oran(a))[0];
+  const sA = X.find(s => s.n <= 10 && aday(s)), acil = sA && aday(sA);
+  /* okulun sınav haftası, yoksa çalışmanın kendi sınav tarihi takvimde değilse bir kez sorulur */
+  const hafta = haftaEksik(m), oneri = !hafta.length && T.find(x => x.sinav && x.sinif === A.sinif && gunSay(x.sinav) >= 0 && !(m.sinavRed || []).includes(x.id) && !(m.sinav || []).some(s => s.d === x.ders && gunSay(s.t) >= 0));
   const u = acil || son || KATALOG.find(x => x.sinif === A.sinif && x.tur === 'tekrar') || KATALOG[0], o = Math.round(oran(u) * 100), g = new Set(m.gun || []), G = gunluk();
   const bg = new Date(), pzt = new Date(bg.getFullYear(), bg.getMonth(), bg.getDate() - (bg.getDay() + 6) % 7);
   const hf = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map((t, i) => [t, g.has(gunAd(new Date(pzt.getFullYear(), pzt.getMonth(), pzt.getDate() + i)))]), hs = hf.filter(x => x[1]).length;
   if (!D.includes(SUZ)) SUZ = 'Hepsi';
-  $('#ana').innerHTML = `<a class="devam${u.resim ? ' rs' : ''}" style="--r:${u.renk}" href="apps/${u.id}/?p=${A.id}">${u.resim ? `<img src="${u.resim}" alt="">` : simge(u)}<h1>${kac(u.ad)}</h1><p>${acil ? `${kac(s0.d)} sınavın ${kalan(s0.n)}. ${o ? `Yüzde ${o} tamamlandı.` : 'Hazırlanmaya buradan başla.'}` : son ? (o ? `Yüzde ${o} tamamlandı.` : 'Son açtığın uygulama.') : kac(u.konu)}</p><span class="git">${o === 100 ? 'Yeniden aç' : o || u === son ? 'Devam et' : 'Başla'}</span></a>
+  $('#ana').innerHTML = `<a class="devam${u.resim ? ' rs' : ''}" style="--r:${u.renk}" href="apps/${u.id}/?p=${A.id}">${u.resim ? `<img src="${u.resim}" alt="">` : simge(u)}<h1>${kac(u.ad)}</h1><p>${acil ? `${kac(sA.d)} sınavın ${kalan(sA.n)}. ${o ? `Yüzde ${o} tamamlandı.` : 'Hazırlanmaya buradan başla.'}` : son ? (o ? `Yüzde ${o} tamamlandı.` : 'Son açtığın uygulama.') : kac(u.konu)}</p><span class="git">${o === 100 ? 'Yeniden aç' : o || u === son ? 'Devam et' : 'Başla'}</span></a>
   <div class="bugun"><a class="gnl${G ? ' ok' : ''}" href="gunluk/?p=${A.id}"><span><b>${G ? 'Bugünün tekrarı tamam' : 'Bugünün tekrarı'}</b><small>${G ? `${G.n} soruda ${G.d} doğru. İstersen bir tur daha yap.` : '10 karışık soru: zorlandıkların ve unutmaya başladıkların.'}</small></span><i aria-hidden="true">${G ? '✓' : '10'}</i></a>
   <button class="snv" data-a="sinav"><span><b>${s0 ? `${kac(s0.d)} sınavı ${kalan(s0.n)}` : 'Sınav takvimi'}</b><small>${s0 ? tarih(s0.t, { day: 'numeric', month: 'long', weekday: 'long' }) + (X.length > 1 ? `, ${X.length - 1} sınav daha var` : '') : 'Sınav tarihini ekle, o dersi öne çıkaralım.'}</small></span></button></div>
+  ${hafta.length ? `<div class="ytk" role="note"><p><b>Sınav tarihlerin belli.</b> Takvime ekleyelim, sıradaki sınavın çalışması hep öne geçsin.</p><ul class="hft">${hafta.map(s => `<li><b>${tarih(s.t, { day: 'numeric', month: 'short' })}</b>${kac(s.d)}</li>`).join('')}</ul><div class="sr"><button class="btn s" data-a="haftaEkle">Hepsini takvime ekle</button><button class="btn" data-a="haftaYok">Benim sınavlarım değil</button></div></div>` : ''}
   ${oneri ? `<div class="ytk" role="note"><p><b>${kac(oneri.ders)} sınavın ${tarih(oneri.sinav, { day: 'numeric', month: 'long', weekday: 'long' })} günü mü?</b> Takvime ekleyelim, ${kac(oneri.ad)} her gün sana görev versin.</p><div class="sr"><button class="btn s" data-a="oneriEkle" data-v="${oneri.id}">Takvime ekle</button><button class="btn" data-a="oneriYok" data-v="${oneri.id}">Benim sınavım değil</button></div></div>` : ''}
   ${yedekLazim(m) ? `<div class="ytk" role="note"><p><b>İlerlemeni yedekle.</b> ${m.yedek ? `Son yedek: ${tarih(gunAd(new Date(m.yedek)))}.` : 'Henüz hiç yedek almadın.'} Tarayıcı verisi silinirse kayıtların geri gelmez.</p><div class="sr"><button class="btn s" data-a="yedek">Yedek al</button><button class="btn" data-a="yedekSonra">Sonra</button></div></div>` : ''}
   <div class="hafta" role="img" aria-label="Bu hafta ${hs} gün çalıştın">${hf.map(([t, v]) => `<i class="${v ? 'v' : ''}">${t}</i>`).join('')}<span>${hs ? `Bu hafta ${hs} gün çalıştın` : 'Bu hafta ilk günün seni bekliyor'}</span></div>
@@ -140,8 +145,10 @@ const IS = {
   veli: () => { $('#pen').close(); location.hash = 'veli'; },
   yedekSonra: () => { const m = meta(); m.yedekErt = Date.now(); metaYaz(m); ciz(); },
   sinav: () => { const X = sinavlar(meta()); pen(`<h2>Sınav takvimi</h2>${X.length ? `<ul class="dl">${X.map(s => `<li><span><b>${kac(s.d)}</b><small>${tarih(s.t, { day: 'numeric', month: 'long', weekday: 'long' })}, ${kalan(s.n)}</small></span><button class="btn t" data-a="sinavSil" data-v="${kac(s.d)}|${s.t}" aria-label="${kac(s.d)} sınavını sil">Sil</button></li>`).join('')}</ul>` : '<p>Sınavı ekleyince günlük tekrar o derse ağırlık verir, son 10 günde ilgili uygulama öne geçer.</p>'}
-    <form id="sf" class="sf"><label>Ders<select name="d">${[...new Set(KATALOG.map(u => u.ders))].map(d => `<option>${d}</option>`).join('')}</select></label><label>Tarih<input type="date" name="t" required min="${gunAd(new Date())}"></label><button class="btn s">Sınavı ekle</button></form><button class="btn" data-a="kapat">Kapat</button>`); },
+    <form id="sf" class="sf"><label>Ders<select name="d">${[...new Set([...KATALOG.map(u => u.ders), ...SINAV_HAFTASI.L.map(s => s.d)])].map(d => `<option>${d}</option>`).join('')}</select></label><label>Tarih<input type="date" name="t" required min="${gunAd(new Date())}"></label><button class="btn s">Sınavı ekle</button></form><button class="btn" data-a="kapat">Kapat</button>`); },
   oneriEkle: v => { const u = KATALOG.find(x => x.id === v), m = meta(); m.sinav = [...(m.sinav || []), { d: u.ders, t: u.sinav }]; metaYaz(m); ciz(); scrollTo(0, 0); tost('Sınav takvime eklendi.'); },
+  haftaEkle: () => { const m = meta(), E = haftaEksik(m); m.sinav = [...(m.sinav || []), ...E.map(({ d, t }) => ({ d, t }))]; metaYaz(m); ciz(); scrollTo(0, 0); tost(`${E.length} sınav takvime eklendi.`); },
+  haftaYok: () => { const m = meta(), H = SINAV_HAFTASI; m.sinavRed = [...(m.sinavRed || []), H.id, ...KATALOG.filter(u => u.sinav && H.L.some(s => s.d === u.ders && s.t === u.sinav)).map(u => u.id)]; metaYaz(m); ciz(); },
   oneriYok: v => { const m = meta(); m.sinavRed = [...(m.sinavRed || []), v]; metaYaz(m); ciz(); },
   sinavSil: v => { const m = meta(); m.sinav = (m.sinav || []).filter(s => s.d + '|' + s.t !== v); metaYaz(m); ciz(); IS.sinav(); },
   dosya: async () => {
