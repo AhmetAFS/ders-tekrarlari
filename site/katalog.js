@@ -4,6 +4,7 @@
    tur      'tekrar' | 'proje'
    renk     kart rengi (üstünde beyaz yazı okunmalı)
    simge    app.js içindeki SIMGE adlarından biri (yoksa ilk harf görünür)
+   sinav    (isteğe bağlı) bu çalışmanın hazırladığı sınavın tarihi; ana ekran aynı sınıftaki profillere takvime eklemeyi önerir
    yeni     eklendiği tarih; 21 gün "Yeni" etiketi görünür
    ilerleme oku(anahtar) ile uygulamanın kendi kaydını alır, 0-1 arası sayı döndürür
    durum    (isteğe bağlı) oku alır; soru kimliğini 'z' (zorlandı), 'g' (gördü) ya da '' yapan işlev döndürür. Günlük tekrar ve veli özeti kullanır.
@@ -15,6 +16,10 @@ const tank = k => ({
   sonuc: oku => { const s = oku(k); return s?.finalPassed ? 'Final geçildi' : s?.finalBest ? `Finalde en iyi ${s.finalBest} doğru` : s?.testDone ? 'Sınav bitti, final bekliyor' : ''; },
 });
 const KATALOG = [
+  { id: 'firtina-adasi', ad: 'Fırtına Adası', konu: 'Vahiy, Felak suresi, ramazan, oruç, iftar duası', ders: 'Din Kültürü', sinif: 6, tur: 'tekrar', renk: '#4a1f9e', simge: 'ada', resim: 'apps/firtina-adasi/kapak.svg', sinav: '2027-01-06', yeni: '2027-01-01',
+    durum: oku => { const q = oku('firtina-adasi-v1')?.q || {}; return i => !q[i] ? '' : q[i][2] === 0 ? 'z' : 'g'; },
+    sonuc: oku => { const s = oku('firtina-adasi-v1'); if (!s) return ''; const n = Object.values(s.bol || {}).filter(y => y >= 80).length, y = Object.keys(s.yz || {}).length; return [s.fin?.ok ? `Final geçildi (${s.fin.en}/20)` : s.fin?.en ? `Finalde en iyi ${s.fin.en}/20` : `${n}/5 bölge kazanıldı`, y ? `${y} yazılı sorusu çalışıldı` : ''].filter(Boolean).join(', '); },
+    ilerleme: oku => { const s = oku('firtina-adasi-v1'); return s ? Math.min(1, Object.keys(s.kart || {}).length * .03 + Object.values(s.bol || {}).filter(y => y >= 80).length * .1 + Object.keys(s.yz || {}).length * .0125 + (s.fin?.ok ? .25 : 0)) : 0; } },
   { id: 'haritasiz-gun', ad: 'Haritasız Gün', konu: 'Evimiz Dünya: koordinat, iklim, nüfus, Türk dünyası', ders: 'Sosyal', sinif: 6, tur: 'tekrar', renk: '#0b1a33', simge: 'dunya', resim: 'apps/haritasiz-gun/g/sh_k.webp', yeni: '2026-12-27',
     durum: oku => { const d = oku('haritasiz-gun-2'), q = d?.ogr?.[d.akt]?.q || {}; return i => { const x = q[i.split('/')[0]]; return !x ? '' : x[2] === 0 ? 'z' : 'g'; }; },
     sonuc: oku => { const d = oku('haritasiz-gun-2'), s = d?.ogr?.[d.akt]; return s?.fin ? 'Final savaşı kazanıldı' : s ? `${s.sek.filter(x => x.y > 0).length} sektör kurtarıldı` : ''; },

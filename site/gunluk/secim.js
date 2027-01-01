@@ -10,12 +10,13 @@ const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { 
 function turSec(oku, meta, sinif) {
   const S = gunlukOku(oku), bugun = gunNo(), U = KATALOG.filter(u => BANKA[u.id]);
   const yakin = new Set((meta.sinav || []).filter(s => { const f = gunNo(new Date(s.t + 'T12:00')) - bugun; return f >= 0 && f <= 14; }).map(s => s.d));
+  const ozel = new Set((meta.sinav || []).filter(s => U.some(u => u.ders === s.d && u.sinav === s.t)).map(s => s.d)), sinavda = u => yakin.has(u.ders) && (!ozel.has(u.ders) || (meta.sinav || []).some(s => s.d === u.ders && s.t === u.sinav));
   const H = { vade: [], zayif: [], gorulen: [], yeni: [] };
   for (const u of U) {
     let dr; try { dr = u.durum?.(oku) || (() => ''); } catch { dr = () => ''; }
     const basladi = !!meta.son?.[u.id];
     for (const q of BANKA[u.id]) {
-      const id = u.id + '|' + q.i, k = S.k[id], x = { id, u, q, on: (yakin.has(u.ders) ? 4 : 0) + (basladi ? 2 : 0) + (u.sinif === sinif ? 1 : 0) };
+      const id = u.id + '|' + q.i, k = S.k[id], x = { id, u, q, on: (sinavda(u) ? 4 : 0) + (basladi ? 2 : 0) + (u.sinif === sinif ? 1 : 0) };
       if (k) { if (k[1] <= bugun) H.vade.push({ ...x, on: x.on + (k[0] === 0 ? 8 : 0) + Math.min(3, (bugun - k[1]) / 7) }); continue; }
       const d = dr(q.i); H[d === 'z' ? 'zayif' : d === 'g' ? 'gorulen' : 'yeni'].push({ ...x, yeni: d !== 'z' && d !== 'g' });
     }
@@ -23,7 +24,7 @@ function turSec(oku, meta, sinif) {
   const sec = [], say = {};
   const al = (L, n, enCok) => { for (const x of karistir(L).sort((a, b) => b.on - a.on)) { if (n <= 0 || sec.length >= TUR) return; if (sec.includes(x) || (say[x.u.id] || 0) >= enCok) continue; sec.push(x); say[x.u.id] = (say[x.u.id] || 0) + 1; n--; } };
   /* önce günü gelenler, sonra yanlışlar, sonra öğrenilenler; dersler karışsın diye uygulama başına sınır */
-  al(H.vade, 7, 4); al(H.zayif, 6, 4); al(H.gorulen, 6, 4); al(H.vade, 10, 10); al(H.zayif, 10, 10); al(H.gorulen, 10, 10); al(H.yeni, 10, 4); al(H.yeni, 10, 10);
+  al(H.vade, 7, 4); al(H.zayif, 6, 4); al(H.gorulen, 6, 4); al(H.vade, 10, 10); al(H.zayif, 10, 10); al(H.gorulen, 10, 6); al(H.yeni, 10, 4); al(H.gorulen, 10, 10); al(H.yeni, 10, 10);
   return karistir(sec);
 }
 /* yazılı cevapları eşitler: büyük/küçük harf, Türkçe işaret, binlik nokta, birim ve sondaki noktalama önemsiz */
