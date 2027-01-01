@@ -2,6 +2,13 @@
    no: bir önceki sayının bir fazlası, t: yayın tarihi, m: [başlık, kısa açıklama]. Çocuğun fark edeceği değişiklikleri yaz, en çok altı madde.
    sw.js önbellek adını da buradaki sayıdan alır. */
 const SURUMLER = [
+  { no: 4, t: '2027-01-01', m: [
+    ['Yeni: Canavar Laboratuvarı', 'Almanca sınavı için. Altı istasyonu kazandıkça kendi canavarını kurarsın.'],
+    ['Sınav kâğıdıyla aynı düzen', 'A’dan F’ye: vücut, ağrılar, cümle sırası, sein ve ihr, okuma, tanıtma. Sonunda 30 puanlık deneme var.'],
+    ['Yazma provası', 'Steckbrief’ten 5 cümle yaz. Hangi cümlen doğru, hangisi eksik hemen gör.'],
+    ['Almanca dinle', 'Cihazında Almanca ses varsa kelime ve cümlelerin okunuşunu dinleyebilirsin.'],
+    ['Canavar siparişi', 'Müşterinin Almanca tarifini oku, istediği canavarı kur.'],
+  ] },
   { no: 3, t: '2027-01-01', m: [
     ['Yeni: Fırtına Adası', 'Din Kültürü sınavı için bir ada macerası. Bölge kazandıkça fırtına geri çekilir.'],
     ['Beş bölge, bir final', 'Vahiy, Felak suresi, ramazan, orucun kazandırdıkları ve iftar duası. Sonunda Son Çember var.'],

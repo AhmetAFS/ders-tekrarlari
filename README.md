@@ -24,7 +24,7 @@ Profil kaydı `tu:m:<profil>` içinde durur: `son` uygulamaların son açılış
 2. Aracın uyarılarını düzelt. Sabit ad yerine JavaScript'te `TU.ad` ya da `TU.ek('in')` ("Deniz’in"), HTML'de `<span data-tu-ad="in"></span>` kullan. Kişi ve okul adlarını, sayfada geçmemesi gerekenler olarak `yasakli-kelimeler.txt` dosyasına satır satır yaz; bu dosya depoya girmez.
 3. Yazdırdığı kaydı `site/katalog.js` listesine ekle, `ilerleme` hesabını yaz (0 ile 1 arası).
 4. Soruları günlük tekrara kat: uygulamanın sayfasına `window.TU_BANKA = () => [{ i: kimlik, k: konu, q: soru, o: [şıklar], d: doğru şık, e: açıklama }]` ekle (yazılı soruda `o` ve `d` yerine `y: [kabul edilen cevaplar]`), sonra `python3 araclar/banka.py` çalıştır. Zorlanılan soruların öne gelmesi için katalogda `durum` işlevini yaz. Soru metni değişince de aynı komutu çalıştır.
-5. Yerelde dene: `python3 -m http.server 8765 --directory site`
+5. Yerelde dene: `python3 -m http.server 8791 --directory site`
 6. `site/surumler.js` listesinin başına yeni sürümün kaydını ekle (düzeltme yayınlarında da). Kullanıcılar değişiklik özetini buradan görür.
 7. `main` dalına gönder. GitHub Actions kendiliğinden yayınlar.
 

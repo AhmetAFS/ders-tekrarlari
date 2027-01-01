@@ -16,6 +16,10 @@ const tank = k => ({
   sonuc: oku => { const s = oku(k); return s?.finalPassed ? 'Final geçildi' : s?.finalBest ? `Finalde en iyi ${s.finalBest} doğru` : s?.testDone ? 'Sınav bitti, final bekliyor' : ''; },
 });
 const KATALOG = [
+  { id: 'canavar-lab', ad: 'Canavar Laboratuvarı', konu: 'Vücut, ağrılar, sein/ihr, cümle kurma, okuma, tanıtma', ders: 'Almanca', sinif: 6, tur: 'tekrar', renk: '#3d1a7c', simge: 'konusma', resim: 'apps/canavar-lab/kapak.svg', sinav: '2027-01-05', yeni: '2027-01-01',
+    durum: oku => { const q = oku('canavar-lab-v1')?.q || {}; return i => { const x = q[i.split(':')[0]]; return !x ? '' : x[2] === 0 ? 'z' : 'g'; }; },
+    sonuc: oku => { const s = oku('canavar-lab-v1'); if (!s) return ''; const n = Object.values(s.bol || {}).filter(y => y >= 80).length, y = Object.values(s.yz || {}).filter(x => x >= 5).length; return [s.fin?.en ? `Denemede en iyi ${s.fin.en}/30` : `${n}/6 istasyon kazanıldı`, y ? `${y} yazma görevi tamamlandı` : ''].filter(Boolean).join(', '); },
+    ilerleme: oku => { const s = oku('canavar-lab-v1'); return s ? Math.min(1, Object.keys(s.kart || {}).length * .02 + Object.values(s.bol || {}).filter(y => y >= 80).length * .09 + Object.values(s.yz || {}).filter(x => x >= 5).length * .02 + (s.fin?.ok ? .24 : 0)) : 0; } },
   { id: 'firtina-adasi', ad: 'Fırtına Adası', konu: 'Vahiy, Felak suresi, ramazan, oruç, iftar duası', ders: 'Din Kültürü', sinif: 6, tur: 'tekrar', renk: '#4a1f9e', simge: 'ada', resim: 'apps/firtina-adasi/kapak.svg', sinav: '2027-01-06', yeni: '2027-01-01',
     durum: oku => { const q = oku('firtina-adasi-v1')?.q || {}; return i => !q[i] ? '' : q[i][2] === 0 ? 'z' : 'g'; },
     sonuc: oku => { const s = oku('firtina-adasi-v1'); if (!s) return ''; const n = Object.values(s.bol || {}).filter(y => y >= 80).length, y = Object.keys(s.yz || {}).length; return [s.fin?.ok ? `Final geçildi (${s.fin.en}/20)` : s.fin?.en ? `Finalde en iyi ${s.fin.en}/20` : `${n}/5 bölge kazanıldı`, y ? `${y} yazılı sorusu çalışıldı` : ''].filter(Boolean).join(', '); },
