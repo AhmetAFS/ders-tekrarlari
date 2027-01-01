@@ -1,12 +1,13 @@
 /* Mola düğmesi ve çalışma saati uyarısı. Ana ekran doğrudan, uygulamalar kopru.js üzerinden yükler.
    Görünüm gölge ağacında durur: uygulamanın stili buraya, buradaki stil uygulamaya karışmaz.
+   Düğmenin önündeki titanyum kapı, rakam klavyesi ve anahtar konsol.js içindedir; buradan yüklenir. Mola yalnızca oradaki kırmızı düğmeyle başlar: bas().
    Kayıt tu:m içinde: mola { b: başlangıç, s: bitiş } · uyari { t: gösterildiği gün, i: kaç mesaj gösterildi, e: ertelendiyse yeniden çıkacağı an, k: kapatıldı }
    kur({ id, ad, kok, oku, yaz, ham, durdur, surdur, uyg, ilk }) profil değişince yeniden çağrılabilir; kur(null) düğmeyi gizler.
    ilk() sıradaki görevi verir: { ad, dk, url } ya da sayfası yoksa { ad, dk, ac: pencereyi açan işlev }.
    Sayfanın ayarları, html öğesinde CSS değişkeni olarak: --tu-mola: none küçük ve dokunmatik ekranda düğmeyi gizler (maç sırasında, TU.molaGizle), --tu-mola-alt düğmeyi yukarı taşır (alt menü varsa).
    --tu-mola-yer düğmenin sağda kapladığı genişliktir; alta yapışan düğmeler buna göre yer bırakır. */
 window.TU_ZAMAN = (() => {
-  const W = window, D = document, MOLA = (15 * 60 + 59) * 1000, ERTELE = 10;
+  const W = window, D = document, BURA = D.currentScript.src, MOLA = (15 * 60 + 59) * 1000, ERTELE = 10;
   let K = null, kok = null, $ = null, acik = false, bitti = false, yut = false, sonEl = Date.now(), gizli = 0, saat = 0, baslik = '', kaydir = 0, tamEkran = false, uyanik = null, uzak = false;
   const ham = () => K?.ham || W, kac = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const iki = n => String(n).padStart(2, '0'), gunYazi = d => `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`, saatYazi = d => `${iki(d.getHours())}.${iki(d.getMinutes())}`;
@@ -77,13 +78,11 @@ window.TU_ZAMAN = (() => {
   const hane = x => `<g class="hn" transform="translate(${x} 0)">${Object.entries(CUBUK).map(([k, p]) => `<polygon data-c="${k}" points="${p}"/>`).join('')}</g>`;
   const STIL = `
   :host{all:initial}*{box-sizing:border-box}[hidden]{display:none!important}button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .mb{--b:94px;position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--tu-mola-alt,0px));z-index:2147483000;width:var(--b);padding:0;border:0;background:none;perspective:340px;touch-action:manipulation;filter:drop-shadow(0 5px 9px rgba(0,0,0,.45))}
-  .mb svg{display:block;width:100%;height:auto}.mb .kub{transition:transform .09s}.mb.bs .kub{transform:translateY(5px) scale(.965)}
-  .mb .kpk{position:absolute;left:17%;right:17%;top:15%;height:calc(var(--b)*.66);border-radius:9%;transform-origin:50% 0;transition:transform .22s cubic-bezier(.3,.9,.4,1);background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.1) 34%,rgba(190,225,255,.2) 62%,rgba(255,255,255,.34));border:2px solid rgba(235,245,255,.78);box-shadow:inset 0 0 10px rgba(255,255,255,.35)}
+  .mb{--b:94px;position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--tu-mola-alt,0px));z-index:2147483000;width:var(--b);padding:0;border:0;background:none;touch-action:manipulation;filter:drop-shadow(0 5px 9px rgba(0,0,0,.45));transition:opacity .12s}.mb.giz{opacity:0;pointer-events:none}
+  .mb svg{display:block;width:100%;height:auto}
+  .mb .kpk{position:absolute;left:17%;right:17%;top:15%;height:calc(var(--b)*.66);border-radius:9%;background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.1) 34%,rgba(190,225,255,.2) 62%,rgba(255,255,255,.34));border:2px solid rgba(235,245,255,.78);box-shadow:inset 0 0 10px rgba(255,255,255,.35)}
   .mb .kpk::before{content:"";position:absolute;left:22%;right:22%;top:-7px;height:7px;border-radius:3px 3px 0 0;background:#aab3bf}
-  .mb.ac .kpk,.mb.bs .kpk,.mb:focus-visible .kpk{transform:rotateX(112deg)}@media(hover:hover){.mb:hover .kpk{transform:rotateX(112deg)}}
   .mb b{position:absolute;left:0;right:0;bottom:3px;margin:auto;width:fit-content;padding:1px 9px 2px;border-radius:4px;background:#14161b;color:#ffd21f;font:800 14px/1.25 system-ui,-apple-system,sans-serif;letter-spacing:.09em;white-space:nowrap}
-  .mb em{position:absolute;right:0;bottom:calc(100% + 8px);padding:7px 12px;border-radius:8px;background:#14161b;color:#fff;font:700 15px/1.25 system-ui,-apple-system,sans-serif;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .15s}.mb.ac em{opacity:1;visibility:visible}
   .mb:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:14px;box-shadow:0 0 0 6px #10243a}
   @media(max-width:900px),(pointer:coarse){.mb{display:var(--tu-mola,block)}}
   @media(max-width:640px),(max-height:520px){.mb{--b:70px;right:max(8px,env(safe-area-inset-right));bottom:calc(max(8px,env(safe-area-inset-bottom)) + var(--tu-mola-alt,0px))}.mb b{font-size:12.5px;padding:0 7px 1px;bottom:1px}}
@@ -105,24 +104,22 @@ window.TU_ZAMAN = (() => {
   .bnt{position:fixed;left:0;right:0;top:max(10px,env(safe-area-inset-top));margin:auto;width:fit-content;max-width:calc(100vw - 24px);z-index:2147483001;padding:12px 18px;border-radius:11px;background:#ffd23f;color:#13233a;font:700 16px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)}
   @media(max-width:480px){.uy{padding:20px}.uy .ust{gap:12px}.uy svg{width:64px;height:64px}.dg>*{flex:1 1 100%}}
   @media(max-height:430px){.say{grid-template-rows:12px 1fr 12px}.or{gap:8px}.rk{max-height:46vh}.or p:not(.sus){display:none}}
-  @media(prefers-reduced-motion:reduce){.yan{animation-duration:2.6s;animation-timing-function:ease-in-out}.uy svg{animation:none}.mb .kpk,.mb .kub{transition:none}}
+  @media(prefers-reduced-motion:reduce){.yan{animation-duration:2.6s;animation-timing-function:ease-in-out}.uy svg{animation:none}}
   @media print{.mb,.bnt{display:none}}`;
   const DUGME = `<svg viewBox="0 0 120 132" aria-hidden="true"><defs><pattern id="h" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0h10v20H0z" fill="#ffd21f"/><path d="M10 0h10v20H10z" fill="#15171b"/></pattern><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8794"/><stop offset=".5" stop-color="#4b535e"/><stop offset="1" stop-color="#2f353d"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f5f8"/><stop offset=".45" stop-color="#7f8a97"/><stop offset="1" stop-color="#e3e8ee"/></linearGradient><radialGradient id="k" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#ff8d7d"/><stop offset=".34" stop-color="#f3231a"/><stop offset=".8" stop-color="#b30a08"/><stop offset="1" stop-color="#7c0404"/></radialGradient></defs>
     <rect x="2" y="2" width="116" height="128" rx="15" fill="#15171b"/><rect x="5" y="5" width="110" height="122" rx="12" fill="url(#h)"/><rect x="16" y="16" width="88" height="88" rx="9" fill="url(#m)" stroke="#15171b" stroke-width="3"/>
     ${[[24, 24], [96, 24], [24, 96], [96, 96]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#c9d0d8" stroke="#2a2f36"/><path d="M${x - 2.500} ${y - 2.500}l5 5" stroke="#4a515b" stroke-width="1.500"/>`).join('')}
-    <circle cx="60" cy="61" r="35" fill="url(#c)" stroke="#20242a" stroke-width="2"/><circle cx="60" cy="61" r="29" fill="#1b0605"/><g class="kub"><circle cx="60" cy="63" r="26.500" fill="#6d0303"/><circle cx="60" cy="58" r="26.500" fill="url(#k)"/><ellipse cx="51" cy="46" rx="12" ry="7" fill="#fff" opacity=".5" transform="rotate(-24 51 46)"/></g></svg><span class="kpk"></span><b>MOLA</b><em>Kapak açık, şimdi bas!</em>`;
+    <circle cx="60" cy="61" r="35" fill="url(#c)" stroke="#20242a" stroke-width="2"/><circle cx="60" cy="61" r="29" fill="#1b0605"/><g class="kub"><circle cx="60" cy="63" r="26.500" fill="#6d0303"/><circle cx="60" cy="58" r="26.500" fill="url(#k)"/><ellipse cx="51" cy="46" rx="12" ry="7" fill="#fff" opacity=".5" transform="rotate(-24 51 46)"/></g></svg><span class="kpk"></span><b>MOLA</b>`;
   const MEGAFON = '<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M14 40h16v20H14q-6 0-6-6v-8q0-6 6-6z" fill="#e8402f"/><path d="M30 40 70 16v68L30 60z" fill="#ffd23f"/><path d="M70 16q10 0 10 34T70 84z" fill="#fff"/><path d="M20 60h14l6 22q1 5-4 5h-6q-4 0-5-4z" fill="#b92a1d"/><path d="M86 30l7-6M88 50h8M86 70l7 6" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>';
   function kabuk() {
     if (kok) return; const e = D.createElement('div'); e.id = 'tu-zaman'; kok = e.attachShadow({ mode: 'open' }); $ = s => kok.querySelector(s);
-    kok.innerHTML = `<style>${STIL}</style><button type="button" class="mb" aria-label="Mola ver: 15 dakika 59 saniyelik sayaç">${DUGME}</button><div class="bnt" role="status" hidden></div>
+    kok.innerHTML = `<style>${STIL}</style><button type="button" class="mb" aria-label="Mola düğmesi, şifreyle açılır">${DUGME}</button><div class="bnt" role="status" hidden></div>
     <dialog class="say" aria-label="Mola"><i></i><div class="or"></div><i></i></dialog><dialog class="uy" aria-label="Çalışma zamanı"></dialog>`;
     D.documentElement.append(e);
     const yer = W.matchMedia('(max-width:640px),(max-height:520px)'), yerYaz = () => D.documentElement.style.setProperty('--tu-mola-yer', yer.matches ? '88px' : '122px'); yerYaz(); yer.addEventListener?.('change', yerYaz);
-    const b = $('.mb'); let kp = 0; b.addEventListener('mousedown', o => o.preventDefault()); // odak yazı kutusunda kalır, mola bitince oraya dönülür
-    b.addEventListener('click', o => { if (acik || b.classList.contains('bs')) return; ses();
-      /* dokunmatik ekranda ilk dokunuş kapağı açar, ikincisi basar; böylece yanlışlıkla mola başlamaz */
-      if (o.pointerType === 'touch' && !b.classList.contains('ac')) { b.classList.add('ac'); clearTimeout(kp); kp = ham().setTimeout(() => b.classList.remove('ac'), 4000); return; }
-      b.classList.add('bs'); tikla(); tamEkranAc(); ham().setTimeout(() => { b.classList.remove('bs', 'ac'); molaBaslat(); }, 260); });
+    const b = $('.mb'); b.addEventListener('mousedown', o => o.preventDefault()); // odak yazı kutusunda kalır, mola bitince oraya dönülür
+    b.addEventListener('pointerenter', () => konsol().catch(() => { })); // ilk yükleme başarısız olduysa yeniden dener
+    b.addEventListener('click', o => konsol().then(k => k.tikla(o), () => banti('Mola düğmesi açılamadı. Bağlantını denetleyip yeniden dene.')));
     $('.say').addEventListener('cancel', o => o.preventDefault()); $('.say').addEventListener('close', () => { if (acik && !$('.say').open) $('.say').showModal(); });
     $('.say').addEventListener('click', o => { if (!acik) return; if (sesKapali()) sesAc(); if (o.target.closest('.er,.ent')) molaBitir(); });
     $('.uy').addEventListener('click', o => { const a = o.target.closest('[data-u]')?.dataset.u; if (!a) return; const f = ilkAc; uyariKapat(a === 'e'); if (a === 'b') f?.(); }); $('.uy').addEventListener('cancel', () => uyariKapat());
@@ -133,6 +130,15 @@ window.TU_ZAMAN = (() => {
     D.addEventListener('visibilitychange', () => { if (D.hidden) return; gizli = 0; if (acik) { tik(); uyanikTut(); } else bak(); });
     W.addEventListener('storage', o => { if (!K || o.key !== 'tu:m:' + K.id) return; const m = K.oku(); if (acik && !m.mola) molaBitir(true); else if (!acik && m.mola?.s > Date.now()) molaGoster(m.mola.s, 'uzak'); if ($('.uy').open && m.uyari?.k) uyariKapat(false, true); });
   }
+
+  /* ---- titanyum kapı: konsol.js. Şifreyi kilit.js sınar, ayarları kasa.js içindedir; ana ekranda ve rehberlerde bu ikisi zaten yüklüdür ---- */
+  const yukle = (u, son) => new Promise((ok, red) => { const s = D.createElement('script'); s.src = new URL(u, BURA).href; s.onload = ok; s.onerror = () => { s.remove(); if (son) red(); else ham().setTimeout(() => yukle(u, true).then(ok, red), 700); }; D.head.append(s); });
+  let konSoz = null;
+  const konsol = () => konSoz ||= Promise.all([['TU_KASA', 'kasa.js'], ['TU_KILIT', 'kilit.js'], ['TU_KONSOL', 'konsol.js']].map(([ad, u]) => W[ad] || yukle(u)))
+    .then(() => { TU_KONSOL.kur({ mb: $('.mb'), cizim: DUGME, hane: TU_KASA.sayi, dogru: TU_KILIT.dogru, bas, ham, ses }); return TU_KONSOL; }).catch(e => { konSoz = null; throw e; });
+  const kapiKapat = () => W.TU_KONSOL?.kapat(true);
+  let basiyor = false;
+  function bas() { if (acik || basiyor) return; basiyor = true; tikla(); tamEkranAc(); ham().setTimeout(() => { basiyor = false; molaBaslat(); }, 260); }
 
   /* ---- mola ---- */
   function tus(e) {
@@ -145,12 +151,12 @@ window.TU_ZAMAN = (() => {
     e.stopImmediatePropagation(); if (e.type !== 'keydown') return; if (sesKapali()) sesAc(); if (g) yut = true;
     if (e.key === 'Escape') e.preventDefault(); else if (bitti && g) { e.preventDefault(); if (!e.repeat) molaBitir(); }
   }
-  function tamEkranAc() { const h = D.documentElement; tamEkran = false; if (D.fullscreenElement || !h.requestFullscreen) return; try { h.requestFullscreen({ navigationUI: 'hide' }).then(() => { tamEkran = true; if (!acik && !$('.mb').classList.contains('bs')) D.exitFullscreen?.().catch(() => { }); }, () => { }); } catch { } }
+  function tamEkranAc() { const h = D.documentElement; tamEkran = false; if (D.fullscreenElement || !h.requestFullscreen) return; try { h.requestFullscreen({ navigationUI: 'hide' }).then(() => { tamEkran = true; if (!acik && !basiyor) D.exitFullscreen?.().catch(() => { }); }, () => { }); } catch { } }
   async function uyanikTut() { try { uyanik = await navigator.wakeLock?.request('screen'); } catch { } }
   function molaBaslat() { const b = Date.now(), s = b + MOLA; degis(m => { m.mola = { b, s }; }); molaGoster(s); }
   /* nasil: '' düğmeyle başladı, 'yenile' sayfa yenilendi, 'uzak' başka sekmede başladı (alarmı o sekme çalar) */
   function molaGoster(s, nasil = '') {
-    if (acik) return; if ($('.uy').open) uyariKapat(); acik = true; bitti = false; uzak = nasil === 'uzak'; saat = s; baslik = D.title; kaydir = W.scrollY; try { W.speechSynthesis?.cancel(); } catch { } K.durdur?.();
+    if (acik) return; if ($('.uy').open) uyariKapat(); kapiKapat(); acik = true; bitti = false; uzak = nasil === 'uzak'; saat = s; baslik = D.title; kaydir = W.scrollY; try { W.speechSynthesis?.cancel(); } catch { } K.durdur?.();
     $('.or').innerHTML = `<h2 tabindex="-1" autofocus>Mola bitimine kalan süre</h2><svg class="rk yan" viewBox="-8 0 340 110" role="timer" aria-label="Geri sayım"><g transform="skewX(-5) translate(6 0)">${hane(0)}${hane(80)}<rect class="v" x="153" y="30" width="13" height="13"/><rect class="v" x="153" y="68" width="13" height="13"/>${hane(178)}${hane(258)}</g></svg><p>Kalk, gerin, su iç, gözlerini dinlendir. Alarm saat ${saatYazi(new Date(s))} olunca çalacak.</p><p class="sus" hidden>Alarmın sesi için ekrana bir kez dokun.</p><button type="button" class="er">Molayı erken bitir</button>`;
     $('.mb').hidden = true; const d = $('.say'); if (!d.open) d.showModal(); uyanikTut(); tik(); if (!uzak && !bitti && ses()) alarmKur((saat - Date.now()) / 1000); if (nasil) ham().setTimeout(sesNot, 400);
     clearInterval(molaGoster.z); molaGoster.z = ham().setInterval(tik, 200);
@@ -193,7 +199,7 @@ window.TU_ZAMAN = (() => {
   let ilkAc = null; // ilk görevin sayfası yoksa (defter görevi) "Göreve başla" bunu çağırır
   function banti(t) { const e = $('.bnt'); e.textContent = t; e.hidden = false; ham().setTimeout(() => { e.hidden = true; }, 7000); }
   function uyariGoster([b, m], gec = '', deneme) {
-    const i = K.ilk?.(), d = $('.uy'); ilkAc = i?.ac; if (!d.open) baslik = D.title; d.dataset.deneme = deneme ? 1 : '';
+    kapiKapat(); const i = K.ilk?.(), d = $('.uy'); ilkAc = i?.ac; if (!d.open) baslik = D.title; d.dataset.deneme = deneme ? 1 : '';
     d.innerHTML = `<div class="ust">${MEGAFON}<h2 tabindex="-1" autofocus>${kac(b)}</h2></div><p>${kac(m)}</p>${gec ? `<p>${kac(gec)}</p>` : ''}${i ? `<p class="ilk">İlk görev: <b>${kac(i.ad)}</b>, ${i.dk} dakika</p>` : ''}<div class="dg"><a class="s" data-u="b" href="${kac(i?.url || K.kok)}">${i ? 'Göreve başla' : 'Programı aç'}</a>${deneme ? '<button type="button" data-u="k">Kapat</button>' : `<button type="button" data-u="e">${ERTELE} dakika ertele</button>`}</div>`;
     if (ilkAc || !i && !K.uyg) d.querySelector('a').outerHTML = `<button type="button" class="s" data-u="b">${i ? 'Göreve başla' : 'Tamam, başlıyorum'}</button>`;
     if (!d.open) d.showModal(); boru(); D.title = '⏰ ' + b; if (D.hidden) bildir(b, m);
@@ -202,7 +208,7 @@ window.TU_ZAMAN = (() => {
 
   let saatci = 0;
   function kur(k) {
-    K = k; kabuk(); $('.mb').hidden = !k || acik; if (!k) return; clearInterval(saatci); saatci = ham().setInterval(bak, 15000);
+    K = k; kabuk(); $('.mb').hidden = !k || acik; if (!k) return kapiKapat(); konsol().catch(() => { }); clearInterval(saatci); saatci = ham().setInterval(bak, 15000);
     const m = K.oku().mola; if (m) { if (m.s > Date.now() || Date.now() - m.s < 6e5) molaGoster(m.s, 'yenile'); else degis(x => { delete x.mola; }); } // süren mola yenilenen sayfada da sürer
     ham().setTimeout(bak, 900);
   }

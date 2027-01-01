@@ -4,7 +4,7 @@
    3) Üste "Üs" dönüş çubuğu koyar. Kendi düğmesini koyan uygulama <script data-cubuk="yok"> yazar.
    4) Mola düğmesini ve çalışma saati uyarısını (zaman.js) yükler; mola sürerken uygulamanın saatlerini, animasyonlarını ve seslerini dondurur.
    5) Programdan açıldıysa TU.gorev istenen bölümün kimliğidir (adresteki #g=...).
-   6) TU.molaGizle(true): maç oynanırken mola düğmesi küçük ve dokunmatik ekranlarda gizlenir; oyun bitince false verilir. */
+   6) TU.molaGizle(true): maç oynanırken mola düğmesi küçük ve dokunmatik ekranlarda gizlenir, bilgisayarda kapısı daha geç açılır; oyun bitince false verilir. */
 (() => {
   const betik = document.currentScript, KOK = new URL('../', betik.src);
   /* açılırken bağlantı kopar da uygulamanın bir dosyası gelmezse sayfa kendini yeniler, dakikada en çok bir kez */
@@ -59,7 +59,7 @@
   W.setTimeout = (f, ms, ...a) => typeof f === 'function' ? ekle(0, f, Math.max(0, +ms || 0), a) : ham.setTimeout(f, ms, ...a);
   W.setInterval = (f, ms, ...a) => typeof f === 'function' ? ekle(1, f, Math.max(4, +ms || 0), a) : ham.setInterval(f, ms, ...a);
   W.requestAnimationFrame = f => ekle(2, f, 0, []); W.clearTimeout = W.clearInterval = W.cancelAnimationFrame = sil2;
-  const cal = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { MD.add(this); if (!donuk) return cal.call(this); susan.push(this); return Promise.resolve(); };
+  const cal = HTMLMediaElement.prototype.play; ham.oynat = m => cal.call(m); HTMLMediaElement.prototype.play = function () { MD.add(this); if (!donuk) return cal.call(this); susan.push(this); return Promise.resolve(); };
   for (const k of ['AudioContext', 'webkitAudioContext']) if (W[k]) { const O = W[k]; W[k] = class extends O { constructor(...a) { super(...a); AC.add(this); } }; }
   function durdur() {
     if (donuk) return; donuk = true; const n = performance.now(); Z.forEach(z => { birak(z); z.kl = Math.max(0, z.kl - (n - z.b)); });

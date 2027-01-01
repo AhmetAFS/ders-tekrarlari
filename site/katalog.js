@@ -1,7 +1,7 @@
 /* TEKRAR ÜSSÜ KATALOĞU — yeni uygulama eklemek için bu listeye bir kayıt ekle (ayrıntı: README.md).
    id       site/apps/ altındaki klasör adı
    ad, konu, ders, sinif
-   tur      'tekrar' | 'proje'
+   tur      'tekrar' | 'proje' (proje rehberi şifreyle açılır ve ayrı eklenir: README, Proje rehberleri)
    renk     kart rengi (üstünde beyaz yazı okunmalı)
    simge    app.js içindeki SIMGE adlarından biri (yoksa ilk harf görünür)
    sinav    (isteğe bağlı) bu çalışmanın hazırladığı sınavın tarihi; ana ekran aynı sınıftaki profillere takvime eklemeyi önerir

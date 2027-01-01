@@ -220,7 +220,8 @@ textarea{width:100%;min-height:96px;border-radius:10px;border:1px solid var(--ln
 </main>
 
 <script>
-{
+/* { } bloğuna çevrilmesin: eski Safari bloktaki sabitleri işlevlere göstermez */
+(()=>{
 /*DATA*/
 const VOC=[
 {w:"traditional",pos:"adjective",tr:"geleneksel",d:"following ways of doing things that people have used for a very long time",ex:"My grandmother cooks traditional Turkish baklava for every Bayram, just like her mother did.",b1:"The folk dancers wore ___ costumes that people in their village have worn for hundreds of years.",b2:"On Bayram we eat baklava; it is a ___ dessert that Turkish families have made for hundreds of years."},
@@ -619,7 +620,7 @@ window.addEventListener("hashchange",route);
 hud();route();
 /* çalışma programından açıldıysa doğrudan o görev başlar */
 {const g=TU.gorev.replace(/^b-/,"");if(g==="final"?core.every(m=>P.done[m.id]):MS.some(m=>m.id===g))start(g)}
-}
+})();
 </script>
 </body>
 </html>

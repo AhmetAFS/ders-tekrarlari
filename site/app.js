@@ -1,4 +1,6 @@
 /* Tekrar Üssü ana ekranı: profiller, katalog, ilerleme, sınav takvimi, veli özeti, yedek. Çalışma programının ekranları program.js içinde. */
+/* yayından sonraki ilk dakikalarda önbellekteki eski index.html bu betikle açılabilir; eksik betik varsa sayfa bir kez yenilenir */
+if (!window.TU_KILIT) try { if (Date.now() - (sessionStorage.tuYenile || 0) > 6e4) { sessionStorage.tuYenile = Date.now(); location.reload(); } } catch { }
 const $ = s => document.querySelector(s), kac = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const al = (k, y = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? y; } catch { return y; } };
 const koy = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { tost('Kaydedilemedi: tarayıcıda yer kalmamış ya da gizli sekme açık.'); return false; } };
@@ -47,8 +49,11 @@ const yedeklendi = () => { const m = meta(); m.yedek = Date.now(); delete m.yede
 /* sınav haftasından takvimde olmayan dersler; "benim değil" denen ders ya da hafta sorulmaz */
 const haftaEksik = m => { const H = SINAV_HAFTASI, r = m.sinavRed || []; return r.includes(H.id) ? [] : H.L.filter(s => s.s.includes(A.sinif) && gunSay(s.t) >= 0 && !(m.sinav || []).some(x => x.d === s.d && gunSay(x.t) >= 0) && !KATALOG.some(u => r.includes(u.id) && u.ders === s.d && u.sinav === s.t)); };
 
+/* proje rehberleri şifreyle açılır (ortak/kilit.js); kilitliyken adları hiçbir ekranda görünmez */
+const gorunur = u => u.tur !== 'proje' || TU_KILIT.acik(A.id);
+
 function us() {
-  const m = meta(), son = Object.entries(m.son || {}).sort((a, b) => b[1] - a[1]).map(([k]) => KATALOG.find(u => u.id === k)).find(Boolean);
+  const PA = TU_KILIT.acik(A.id), m = meta(), son = Object.entries(m.son || {}).sort((a, b) => b[1] - a[1]).map(([k]) => KATALOG.find(u => u.id === k)).find(u => u && gorunur(u));
   const T = KATALOG.filter(x => x.tur === 'tekrar'), D = ['Hepsi', ...new Set(T.map(x => x.ders))], X = sinavlar(m), s0 = X[0];
   /* 10 gün içinde sınav varsa o dersin bitmemiş uygulaması öne geçer; bu sınıfa uygun çalışması olmayan ders atlanır */
   const aday = s => T.filter(x => x.ders === s.d && x.sinif === A.sinif && oran(x) < 1).sort((a, b) => (b.sinav === s.t) - (a.sinav === s.t) || oran(b) - oran(a))[0];
@@ -69,9 +74,12 @@ function us() {
   <div class="hafta" role="img" aria-label="Bu hafta ${hs} gün çalıştın">${hf.map(([t, v]) => `<i class="${v ? 'v' : ''}">${t}</i>`).join('')}<span>${hs ? `Bu hafta ${hs} gün çalıştın` : 'Bu hafta ilk günün seni bekliyor'}</span></div>
   <div class="bas"><h2>Ders tekrarları</h2><div class="suz" role="group" aria-label="Derse göre süz">${D.map(d => `<button data-a="suz" data-v="${d}" aria-pressed="${d === SUZ}">${d}</button>`).join('')}</div></div>
   <div class="izg">${T.filter(x => SUZ === 'Hepsi' || x.ders === SUZ).map(kart).join('')}</div>
-  <div class="bas"><h2>Proje rehberleri</h2></div><div class="izg">${KATALOG.filter(x => x.tur === 'proje').map(kart).join('')}</div>
+  <div class="bas yan"><h2 id="prj" tabindex="-1">Proje rehberleri</h2>${PA ? '<button class="btn" data-a="kilitle">Kilitle</button>' : ''}</div>${PA ? `<div class="izg">${KATALOG.filter(x => x.tur === 'proje').map(kart).join('')}</div>` : '<div id="klt"></div>'}
   <p class="alt"><a class="btn" href="#veli">Veli özetini aç</a></p>`;
+  if (!PA) TU_KILIT.kutu($('#klt'), A.id, prjCiz);
 }
+/* kilit açılınca ya da kapanınca sayfa yerinde kalır, odak bölüm başlığına geçer */
+const prjCiz = () => { const y = scrollY; ciz(); scrollTo(0, y); $('#prj')?.focus({ preventScroll: true }); };
 
 /* ---- veli özeti ---- */
 let bankaSoz; const bankaAl = () => bankaSoz ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'gunluk/banka.js'; s.onload = ok; s.onerror = () => { bankaSoz = null; no(); }; document.head.append(s); });
@@ -84,7 +92,7 @@ function zorlar() {
 function veli() {
   const m = meta(), G = new Set(m.gun || []), b = new Date(), X = sinavlar(m), g = (oku(A)('gunluk-v1')?.g || []).slice(-7).reverse();
   const pzt = new Date(b.getFullYear(), b.getMonth(), b.getDate() - (b.getDay() + 6) % 7 - 21), gn = [...Array(28)].map((_, i) => new Date(pzt.getFullYear(), pzt.getMonth(), pzt.getDate() + i)), cal = gn.filter(d => G.has(gunAd(d))).length;
-  const dersler = [...new Set(KATALOG.map(u => u.ders))].map(d => [d, KATALOG.filter(u => u.ders === d)]);
+  const K = KATALOG.filter(gorunur), dersler = [...new Set(K.map(u => u.ders))].map(d => [d, K.filter(u => u.ders === d)]);
   $('#ana').innerHTML = `<div class="veli"><a class="geri" href="#">Ana ekrana dön</a><h1>Veli özeti: ${kac(A.ad)}</h1><p class="acik">Bu sayfa yalnızca bu cihazdaki kayıtlardan hazırlanır.</p>
   <section><h2>Son dört hafta</h2><div class="dort" role="img" aria-label="Son dört haftada ${cal} gün çalışıldı">${gn.map(d => `<i class="${G.has(gunAd(d)) ? 'v' : ''}${d > b ? ' ilr3' : ''}">${d.getDate()}</i>`).join('')}</div><p>${cal ? `${cal} ayrı günde çalışıldı.` : 'Bu dönemde kayıtlı çalışma yok.'}</p></section>
   ${programVeli(plan())}
@@ -121,7 +129,7 @@ let zamanK = null; function zaman() {
 let cizilen = '', kirli = false;
 function ciz() { ust(); zaman(); cizilen = gunAd(new Date()); kirli = false; if (!A) return L.length ? kapi() : form(); if (location.hash === '#veli') return veli(); if (location.hash === '#program') return program(); us(); yenilik(); }
 addEventListener('hashchange', () => { if (A) { ciz(); scrollTo(0, 0); } });
-function sec(id) { if (location.hash) history.replaceState(null, '', location.pathname); A = L.find(p => p.id === id) || null; A ? localStorage.setItem('tu:aktif', id) : localStorage.removeItem('tu:aktif'); ciz(); scrollTo(0, 0); }
+function sec(id) { if (A?.id !== id) TU_KILIT.kilitle(); if (location.hash) history.replaceState(null, '', location.pathname); A = L.find(p => p.id === id) || null; A ? localStorage.setItem('tu:aktif', id) : localStorage.removeItem('tu:aktif'); ciz(); scrollTo(0, 0); }
 
 /* ---- yedek ---- */
 const veri = p => { const on = `tu:p:${p.id}:`, v = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(on)) v[k.slice(on.length)] = localStorage.getItem(k); } return { tekrarUssu: 1, tarih: new Date().toISOString(), profil: p, meta: al('tu:m:' + p.id, {}), veri: v }; };
@@ -170,6 +178,7 @@ const IS = {
   yukleAc: () => pen(`<h2>Yedekten geri yükle</h2><p>Yedek dosyasını seç ya da kodu yapıştır.</p><div class="lst"><label class="btn s">Dosya seç<input type="file" id="dsy" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label><textarea id="kd" rows="4" placeholder="TU2.…" aria-label="Yedek kodu"></textarea><button class="btn" data-a="kodYukle">Kodu yükle</button></div><button class="btn" data-a="kapat">Kapat</button>`),
   kodYukle: () => yukle($('#kd').value),
   kur: async () => { if (KUR) { $('#pen').close(); KUR.prompt(); KUR = null; return; } pen(`<h2>Telefona ekle</h2><p><b>iPhone, iPad:</b> Safari’de Paylaş düğmesine bas, “Ana Ekrana Ekle”yi seç.</p><p><b>Android:</b> Chrome’da ⋮ menüsünden “Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.</p><p>iPhone’da ana ekrandaki uygulama ayrı kayıt tutar. Önce ekle, sonra çalışmaya oradan başla; ilerlemen varsa yedekle taşı.</p><button class="btn" data-a="kapat">Kapat</button>`); },
+  kilitle: () => { TU_KILIT.kilitle(); prjCiz(); tost('Proje rehberleri kilitlendi.'); },
   silSor: () => pen(`<h2>${kac(A.ad)} silinsin mi?</h2><p>Bu profilin bütün ilerlemesi bu cihazdan silinir ve geri alınamaz. Önce yedek almak isteyebilirsin.</p><div class="sr"><button class="btn t" data-a="sil">Profili sil</button><button class="btn" data-a="yedek">Yedek al</button><button class="btn" data-a="kapat">Vazgeç</button></div>`),
   sil: () => { veriSil(A.id); L = L.filter(p => p.id !== A.id); koy('tu:profiller', L); $('#pen').close(); sec(null); tost('Profil silindi.'); },
 };
@@ -187,12 +196,14 @@ document.addEventListener('submit', e => {
 addEventListener('pageshow', e => { if (e.persisted) { L = al('tu:profiller', []); A = al2(); ciz(); } });
 /* gün değişince ya da başka sekmede görev bitince program yenilenir; açık pencere ve yazılan ad bozulmaz */
 addEventListener('storage', e => { if (A && e.key?.includes(A.id)) kirli = true; });
-const tazele = () => { if (A && !document.hidden && (kirli || cizilen !== gunAd(new Date())) && !$('#pen').open && !$('#pf') && !TU_ZAMAN.acikMi()) { const y = scrollY; ciz(); scrollTo(0, y); } };
+const tazele = () => { if (A && !document.hidden && (kirli || cizilen !== gunAd(new Date())) && !$('#pen').open && !$('#pf') && !$('#klts')?.value && !TU_ZAMAN.acikMi()) { const y = scrollY; ciz(); scrollTo(0, y); } };
 document.addEventListener('visibilitychange', tazele); setInterval(tazele, 60000);
 ciz();
 /* ana ekrana eklenen uygulama günlerce açık kalabilir: öne gelince yeni sürüm aranır, varsa sayfa yenilenir */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const acilis = Date.now(), vardi = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => { }); }));
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (vardi && Date.now() - acilis > 6e4 && !$('#pen').open && !$('#pf')) location.reload(); });
+  /* updateViaCache: sürüm numarası (surumler.js) da ağdan okunsun, eski sürümün önbelleği hemen silinsin */
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => { }); }));
+  const mesgul = () => $('#pen').open || $('#pf') || TU_ZAMAN.acikMi() || window.TU_KONSOL && TU_KONSOL.hal() !== 'kapali';
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (vardi && Date.now() - acilis > 6e4 && !mesgul()) location.reload(); });
 }

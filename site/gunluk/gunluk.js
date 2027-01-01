@@ -1,5 +1,6 @@
-/* Bugünün tekrarı: ekran. Seçim kuralları secim.js içinde. */
-{
+/* Bugünün tekrarı: ekran. Seçim kuralları secim.js içinde.
+   En dıştaki işlev { } bloğuna çevrilmesin: eski Safari bloktaki sabitleri işlevlere göstermez. */
+(() => {
   const $ = s => document.querySelector(s), kac = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const oku = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const ad = t => String(t).replace(/\{AD(?::(\w+))?\}/g, (_, e) => kac(TU.ek(e)));
@@ -44,4 +45,4 @@
   document.addEventListener('submit', e => { e.preventDefault(); const v = e.target.elements.c.value; if (!v.trim()) return; bitir(sira[0].q.y.some(a => sadeYaz(a) === sadeYaz(v))); });
   document.addEventListener('keydown', e => { const n = +e.key, b = !cevap && n && !e.target.matches('input') && document.querySelectorAll('.sk button')[n - 1]; if (b) b.click(); });
   basla();
-}
+})();

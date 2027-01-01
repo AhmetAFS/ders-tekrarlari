@@ -118,6 +118,14 @@ h2{font-size:23px;font-weight:800;letter-spacing:-.02em}
 }
 @media(hover:hover){.krt{transition:transform .15s}.krt:hover{transform:translateY(-3px)}}
 
+/* proje rehberlerinin kilidi; kutuyu ortak/kilit.js çizer */
+.yan{display:flex;align-items:center;justify-content:space-between;gap:12px}#prj:focus{outline:0}a.marka{color:inherit;text-decoration:none}
+.klt{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 14px;max-width:520px;padding:18px;border-radius:14px;background:var(--kart);border:1px solid var(--cizgi)}
+.klt>svg{width:52px;height:52px;color:var(--vurgu)}.klt b{font-size:18px;font-weight:800;letter-spacing:-.01em}.klt div p{color:var(--sonuk);font-size:15px}
+.klt>label{margin-top:8px;font-weight:600}.klt>label,.klt>.gir,.klt>.uy{grid-column:1/-1}.klt .uy:empty{display:none}
+.gir{display:grid;grid-template-columns:1fr auto;gap:10px}.gir input{-webkit-text-security:disc}.gir .btn{min-width:92px}
+.kapi #klt{margin:20px 0 8px}
+
 /* profil */
 .kapi{max-width:720px;margin:4vh auto 0}
 .kapi h1{font-size:clamp(30px,8vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
@@ -128,7 +136,7 @@ h2{font-size:23px;font-weight:800;letter-spacing:-.02em}
 .kisi .ekle .av{background:transparent;border:2px dashed var(--sonuk);color:var(--sonuk);font-size:36px}
 form.p{display:grid;gap:20px;margin-top:26px}
 form.p>label{display:grid;gap:6px;font-weight:600}
-input[type=text],input[type=date],input[type=time],select,textarea{width:100%;min-height:50px;padding:10px 14px;border-radius:10px;border:2px solid var(--cizgi);background:var(--kart);font-size:17px;font-weight:400}
+input[type=text],input[type=password],input[type=date],input[type=time],select,textarea{width:100%;min-height:50px;padding:10px 14px;border-radius:10px;border:2px solid var(--cizgi);background:var(--kart);font-size:17px;font-weight:400}
 fieldset{border:0;margin:0;padding:0}legend{font-weight:600;padding:0 0 8px}
 .avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;justify-items:center}
 .avs label{position:relative;display:block}

@@ -42,6 +42,8 @@ def main():
         for k in yasak:
             for m in re.finditer(rf'\b{re.escape(k)}', t):
                 print(f'DİKKAT {f.relative_to(KOK)}:{t.count(chr(10), 0, m.start()) + 1}: "{k}" geçiyor')
+        if re.search(r'(?:<script>|\A)\s*(?:/\*(?:(?!\*/).)*\*/\s*)*\{\s', t, re.S) and f.suffix != '.css' and f.suffix != '.json':
+            print(f'DİKKAT {f.relative_to(KOK)}: betik {{ }} bloğuyla başlıyor, Safari 16 açamaz; (() => {{ … }})() içine al')
         if 'claude.use' in t:
             print(f'DİKKAT {f.relative_to(KOK)}: claude.use yalnızca Claude içinde çalışır, web için yedeği olmalı')
         anahtarlar |= set(re.findall(r"""KEY\s*=\s*['"]([^'"]+)|setItem\(['"]([^'"]+)""", t))
@@ -51,7 +53,8 @@ def main():
     print('\nsite/katalog.js içindeki KATALOG listesine ekle ve ilerleme hesabını uygulamanın kaydına göre yaz:\n')
     print(f"""  {{ id: '{uid}', ad: 'AD', konu: 'KONU', ders: 'DERS', sinif: 6, tur: 'tekrar', renk: '#1a5fb4', simge: 'tugla', eklendi: '{datetime.date.today()}',
     ilerleme: oku => 0 }},""")
-    print('\nSoruları günlük tekrara katmak için sayfaya window.TU_BANKA ekle ve araclar/banka.py çalıştır (README, 4. adım).')
+    print('\nBu bir proje rehberiyse site/ altında bırakma, şifrelenmesi gerekir: README, Proje rehberleri.')
+    print('Soruları günlük tekrara katmak için sayfaya window.TU_BANKA ekle ve araclar/banka.py çalıştır (README, 4. adım).')
     print('Yayınlamadan önce site/surumler.js başına yeni sürüm notunu ekle.')
 
 main()
